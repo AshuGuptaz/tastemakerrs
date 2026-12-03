@@ -52,7 +52,8 @@ const providerSignal = () => AbortSignal.timeout(PROVIDER_TIMEOUT_MS);
 export async function sendEmail(opts: { to: string; subject: string; html: string; text?: string; replyTo?: string }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
-    logWarn("notify/email", `skipped (no RESEND_API_KEY): "${opts.subject}" → ${opts.to}`);
+    // No subject/recipient: the OTP subject contains the code, and both are PII.
+    logWarn("notify/email", "skipped (no RESEND_API_KEY)");
     return { skipped: true as const };
   }
   const from = process.env.RESEND_FROM || `${BRAND} <onboarding@resend.dev>`;
@@ -145,7 +146,7 @@ export async function sendSMS(opts: { to: string; body: string }) {
     } catch (e: unknown) { logError("notify/sms/msg91", e); return { ok: false as const }; }
   }
 
-  logWarn("notify/sms", `skipped (no provider) → ${to.slice(-4)}… : ${opts.body.slice(0, 40)}…`);
+  logWarn("notify/sms", `skipped (no provider) → …${to.slice(-4)}`);
   return { skipped: true as const };
 }
 

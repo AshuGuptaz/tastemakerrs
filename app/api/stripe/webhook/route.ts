@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   } catch (e: unknown) {
     // Most likely cause in production: dashboard signing secret != STRIPE_WEBHOOK_SECRET.
     logError("stripe/webhook", e instanceof Error ? e : new Error(String(e)), { phase: "signature" });
-    return NextResponse.json({ error: `Webhook error: ${e instanceof Error ? e.message : String(e)}` }, { status: 400 });
+    return NextResponse.json({ error: "invalid signature" }, { status: 400 });
   }
 
   await connectDB();

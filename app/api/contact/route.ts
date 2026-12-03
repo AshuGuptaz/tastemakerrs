@@ -72,10 +72,10 @@ export async function POST(req: Request) {
       text: `${data.name} <${data.email}> ${data.phone}\n\n${data.message}`,
     });
     emailed = "ok" in r && r.ok === true;
-    if (!emailed) logError("contact/POST", new Error("email send failed"), { to });
+    if (!emailed) logError("contact/POST", new Error("email send failed"));
   } else {
     // No email provider configured — fine as long as it's saved (see above).
-    logInfo("contact/POST", "no email provider configured; enquiry saved only", { from: data.email });
+    logInfo("contact/POST", "no email provider configured; enquiry saved only");
   }
 
   // Only a genuine total failure (neither a durable copy nor an email) should
