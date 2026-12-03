@@ -2,10 +2,11 @@ import { withSentryConfig } from "@sentry/nextjs";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Baseline hardening only — skipping CSP/Permissions-Policy here since a
-  // misconfigured CSP could silently break Razorpay's checkout modal, the
-  // Spline embed, or Google Maps autocomplete; those need to be scoped and
-  // tested deliberately rather than added blind.
+  poweredByHeader: false,
+  // Baseline hardening. The CSP deliberately has no script/style/connect/frame
+  // directives: a misconfigured one could silently break Razorpay's checkout
+  // modal, the Spline embed, or Google Maps autocomplete — scope and test those
+  // deliberately rather than adding them blind.
   async headers() {
     return [
       {
@@ -14,6 +15,10 @@ const nextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          // Only features the site never uses; payment is left alone for Razorpay.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), usb=()" },
         ],
       },
     ];
