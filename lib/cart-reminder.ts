@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { PRODUCTS } from "./products";
 
 /**
  * Abandoned-cart reminder rules — pure functions so they're unit-tested and the
@@ -14,6 +15,17 @@ export const MAX_AGE_H = 48;
 export const MIN_GAP_DAYS = 7;
 
 export type CartLine = { productId: string; qty: number; variant?: string | null };
+
+/**
+ * The synced cart ends up in an email, so names/prices come from the catalog,
+ * never from the client. Anything non-catalog is a custom cake.
+ */
+export function trustedCartLines<T extends { productId: string; name: string; price: number }>(items: T[]): T[] {
+  return items.map((i) => {
+    const product = PRODUCTS.find((p) => p.id === i.productId || p.slug === i.productId);
+    return product ? { ...i, name: product.name, price: product.price } : { ...i, name: "Custom cake" };
+  });
+}
 
 /** Order-independent fingerprint of cart contents. Equal carts → equal sig. */
 export function cartSignature(items: CartLine[]): string {

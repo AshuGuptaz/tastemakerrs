@@ -3,7 +3,7 @@ import { z } from "zod";
 import { connectDB } from "@/lib/mongodb";
 import { CartReminder } from "@/models/CartReminder";
 import { getCustomerFromCookies } from "@/lib/customer-server";
-import { cartSignature } from "@/lib/cart-reminder";
+import { cartSignature, trustedCartLines } from "@/lib/cart-reminder";
 import { rateLimit } from "@/lib/rate-limit";
 import { logError } from "@/lib/logger";
 
@@ -41,7 +41,7 @@ export async function PUT(req: Request) {
 
     const parsed = Body.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "Invalid cart" }, { status: 400 });
-    const { items } = parsed.data;
+    const items = trustedCartLines(parsed.data.items);
 
     await connectDB();
     const sig = cartSignature(items);

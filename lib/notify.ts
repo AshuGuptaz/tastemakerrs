@@ -13,6 +13,7 @@
  *   SMS_COUNTRY_CODE                       — default "91"
  */
 import { whatsappLink } from "./site";
+import { stripLinks } from "./safe-text";
 
 import { logError, logWarn } from "@/lib/logger";
 
@@ -180,7 +181,7 @@ function shell(inner: string) {
 
 export function otpEmailTemplate(code: string, name?: string) {
   return shell(`
-    <h1 style="margin:0 0 6px;font-size:22px;">Hi ${name ? escapeHtml(name) : "there"} 👋</h1>
+    <h1 style="margin:0 0 6px;font-size:22px;">Hi ${(name && escapeHtml(stripLinks(name))) || "there"} 👋</h1>
     <p style="margin:0 0 22px;color:#4E3127;font-size:15px;">Here's your verification code to confirm your order. It's valid for <b>10 minutes</b>.</p>
     <div style="text-align:center;margin:8px 0 22px;">
       <div style="display:inline-block;font-size:38px;font-weight:800;letter-spacing:10px;color:${ACCENT};background:#FAEFDB;border:1px dashed ${ACCENT};border-radius:16px;padding:16px 24px;">${code}</div>
@@ -211,7 +212,7 @@ export function orderEmailTemplate(order: {
     <div style="text-align:center;margin-bottom:18px;">
       <div style="font-size:40px;line-height:1;">🎂</div>
       <h1 style="margin:12px 0 4px;font-size:24px;">Your order is confirmed!</h1>
-      <p style="margin:0;color:#4E3127;font-size:15px;">Thank you, ${escapeHtml(order.name)} — we're already preheating the oven.</p>
+      <p style="margin:0;color:#4E3127;font-size:15px;">Thank you, ${escapeHtml(stripLinks(order.name))} — we're already preheating the oven.</p>
     </div>
     <div style="background:#FDF7EC;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
       <div style="font-size:12px;color:#7A5A4C;text-transform:uppercase;letter-spacing:.12em;font-weight:700;">Order</div>
@@ -228,7 +229,7 @@ export function orderEmailTemplate(order: {
       <span style="font-weight:800;font-size:22px;color:${ACCENT};">₹${order.total}</span>
     </div>
     ${order.schedule ? `<div style="margin:18px 0 0;padding:12px 14px;background:#FAEFDB;border-radius:12px;font-size:14px;color:${INK};">🗓️ <b>Scheduled delivery:</b> ${escapeHtml(order.schedule)}</div>` : ""}
-    ${order.gift?.recipientName ? `<p style="margin:12px 0 0;color:${ACCENT};font-size:14px;">🎁 This is a gift for ${escapeHtml(order.gift.recipientName)} — we'll pack it with your note.</p>` : ""}
+    ${order.gift?.recipientName ? `<p style="margin:12px 0 0;color:${ACCENT};font-size:14px;">🎁 This is a gift for ${escapeHtml(stripLinks(order.gift.recipientName))} — we'll pack it with your note.</p>` : ""}
     <p style="margin:18px 0 0;color:#4E3127;font-size:14px;">Delivering to: ${escapeHtml(order.address.street)}, ${escapeHtml(order.address.city)}, ${escapeHtml(order.address.state)} ${escapeHtml(order.address.pincode)}.</p>
     <p style="margin:8px 0 0;color:#7A5A4C;font-size:13px;">We'll be in touch with delivery updates. Questions? Reply to this email or <a href="${orderWhatsappUrl(order.id)}" style="color:#25D366;font-weight:700;text-decoration:none;">message us on WhatsApp</a>.</p>
   `);
@@ -248,13 +249,13 @@ export function occasionReminderEmailTemplate(o: {
   daysAway: number;
   code?: string;
 }) {
-  const who = o.recipientName ? escapeHtml(o.recipientName) + "’s" : "a special";
+  const who = o.recipientName ? escapeHtml(stripLinks(o.recipientName)) + "’s" : "a special";
   const when = o.daysAway <= 0 ? "today" : o.daysAway === 1 ? "tomorrow" : `in ${o.daysAway} days`;
   return shell(`
     <div style="text-align:center;margin-bottom:16px;">
       <div style="font-size:40px;line-height:1;">🎉</div>
-      <h1 style="margin:12px 0 4px;font-size:23px;">${who} ${escapeHtml(o.label)} is coming up!</h1>
-      <p style="margin:0;color:#4E3127;font-size:15px;">Hi ${o.greetingName ? escapeHtml(o.greetingName) : "there"} — it&apos;s ${when} (${escapeHtml(o.dateText)}). Beat the rush and order a fresh, hand-finished cake now.</p>
+      <h1 style="margin:12px 0 4px;font-size:23px;">${who} ${escapeHtml(stripLinks(o.label))} is coming up!</h1>
+      <p style="margin:0;color:#4E3127;font-size:15px;">Hi ${(o.greetingName && escapeHtml(stripLinks(o.greetingName))) || "there"} — it&apos;s ${when} (${escapeHtml(o.dateText)}). Beat the rush and order a fresh, hand-finished cake now.</p>
     </div>
     ${o.code ? `<div style="text-align:center;margin:8px 0 18px;"><div style="display:inline-block;font-size:15px;font-weight:700;color:${ACCENT};background:#FAEFDB;border:1px dashed ${ACCENT};border-radius:12px;padding:10px 18px;">Use code ${escapeHtml(o.code)} at checkout</div></div>` : ""}
     <div style="text-align:center;">
@@ -265,9 +266,9 @@ export function occasionReminderEmailTemplate(o: {
 }
 
 export function occasionReminderSmsTemplate(o: { label: string; recipientName?: string; daysAway: number; code?: string }) {
-  const who = o.recipientName ? `${o.recipientName}'s` : "a special";
+  const who = o.recipientName ? `${stripLinks(o.recipientName)}'s` : "a special";
   const when = o.daysAway <= 0 ? "today" : o.daysAway === 1 ? "tomorrow" : `in ${o.daysAway} days`;
-  return `🎉 ${who} ${o.label} is ${when}! Order a fresh ${BRAND} cake now${o.code ? ` — use ${o.code}` : ""}. ${SITE_URL}/menu 🎂`;
+  return `🎉 ${who} ${stripLinks(o.label)} is ${when}! Order a fresh ${BRAND} cake now${o.code ? ` — use ${o.code}` : ""}. ${SITE_URL}/menu 🎂`;
 }
 export function orderSmsTemplate(id: string, total: number) {
   return `Yay! Your ${BRAND} order #${id.slice(-8).toUpperCase()} is confirmed 🎂 Total ₹${total}. We're baking it fresh and will deliver soon. Thank you! 🧡`;
@@ -287,7 +288,7 @@ export function orderStatusEmailTemplate(o: {
     <div style="text-align:center;margin-bottom:16px;">
       <div style="font-size:40px;line-height:1;">${o.emoji}</div>
       <h1 style="margin:12px 0 4px;font-size:23px;">${escapeHtml(o.label)}</h1>
-      <p style="margin:0;color:#4E3127;font-size:15px;">Hi ${escapeHtml(o.name)} — ${escapeHtml(o.blurb)}</p>
+      <p style="margin:0;color:#4E3127;font-size:15px;">Hi ${escapeHtml(stripLinks(o.name))} — ${escapeHtml(o.blurb)}</p>
     </div>
     <div style="background:#FDF7EC;border-radius:16px;padding:14px 16px;margin-bottom:16px;text-align:center;">
       <div style="font-size:12px;color:#7A5A4C;text-transform:uppercase;letter-spacing:.12em;font-weight:700;">Order</div>
@@ -319,7 +320,7 @@ export function cartReminderEmailTemplate(o: {
     <div style="text-align:center;margin-bottom:16px;">
       <div style="font-size:40px;line-height:1;">🎂</div>
       <h1 style="margin:12px 0 4px;font-size:23px;">You left something sweet behind</h1>
-      <p style="margin:0;color:#4E3127;font-size:15px;">${o.name ? `Hi ${escapeHtml(o.name)} — your` : "Your"} cart is saved and waiting.</p>
+      <p style="margin:0;color:#4E3127;font-size:15px;">${o.name ? `Hi ${escapeHtml(stripLinks(o.name))} — your` : "Your"} cart is saved and waiting.</p>
     </div>
     <div style="background:#FDF7EC;border-radius:16px;padding:6px 16px;margin-bottom:8px;">${rows}${more > 0 ? `<div style="padding:8px 0;font-size:13px;color:#7A5A4C;">+ ${more} more item${more > 1 ? "s" : ""}</div>` : ""}</div>
     <p style="margin:12px 0 18px;text-align:center;color:#4E3127;font-size:14px;">Order before 12 noon for same-day delivery in Lucknow.</p>

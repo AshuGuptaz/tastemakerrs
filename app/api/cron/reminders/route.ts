@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { Customer } from "@/models/Customer";
 import { customerEmail, customerPhone } from "@/lib/customer";
+import { stripLinks } from "@/lib/safe-text";
 import { formatDeliveryDate } from "@/lib/fulfillment";
 import {
   emailConfigured,
@@ -81,7 +82,7 @@ export async function GET(req: Request) {
           emailConfigured() && email
             ? sendEmail({
                 to: email,
-                subject: `🎉 ${occ.recipientName ? occ.recipientName + "'s" : "A"} ${occ.label} is coming up`,
+                subject: stripLinks(`🎉 ${occ.recipientName ? occ.recipientName + "'s" : "A"} ${occ.label} is coming up`),
                 html: occasionReminderEmailTemplate({ greetingName: c.name, label: occ.label ?? "celebration", recipientName: occ.recipientName, dateText, daysAway: days, code }),
               })
             : Promise.resolve(null),
