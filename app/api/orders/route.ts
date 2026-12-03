@@ -27,8 +27,8 @@ const GiftSchema = z.object({
 });
 
 const FulfillmentSchema = z.object({
-  date: z.string().optional().default(""),
-  slot: z.string().optional().default(""),
+  date: z.string().max(20).optional().default(""),
+  slot: z.string().max(30).optional().default(""),
 });
 
 // Client no longer sends prices — server computes them from the catalog.
@@ -37,7 +37,7 @@ const Body = z.object({
   address: AddressSchema,
   gift: GiftSchema.optional(),
   fulfillment: FulfillmentSchema.optional(),
-  coupon: z.string().nullable().optional(),
+  coupon: z.string().max(40).nullable().optional(),
   paymentMethod: z.enum(["razorpay", "stripe"]),
 });
 

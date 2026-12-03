@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const Body = z.object({
-  otpId: z.string().min(1),
+  otpId: z.string().min(1).max(64),
   code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
 });
 

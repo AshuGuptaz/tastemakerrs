@@ -53,3 +53,12 @@ test("order without a coupon never touches the DB and is always fine", async () 
   assert.deepEqual(await orderCouponStillValid({ coupon: null, subtotal: 500 }), { ok: true });
   assert.deepEqual(await orderCouponStillValid({ coupon: "", subtotal: 500 }), { ok: true });
 });
+
+test("order address fields are length-capped", async () => {
+  const { AddressSchema } = await import("../lib/order-schema");
+  const ok = { name: "A", email: "a@b.com", phone: "9876543210", street: "1 Road", city: "Lucknow", state: "UP", pincode: "226001" };
+  assert.ok(AddressSchema.safeParse(ok).success);
+  for (const k of ["name", "street", "city", "state", "pincode", "notes"]) {
+    assert.ok(!AddressSchema.safeParse({ ...ok, [k]: "x".repeat(5000) }).success, k);
+  }
+});

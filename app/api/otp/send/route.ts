@@ -24,10 +24,10 @@ const Body = z.object({
   // Blank/omitted means "not provided" — a malformed non-blank value still fails.
   email: z.preprocess(
     (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.string().email().optional()
+    z.string().email().max(200).optional()
   ),
   phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
-  name: z.string().optional(),
+  name: z.string().max(100).optional(),
 });
 
 const COOLDOWN_MS = 30_000;

@@ -16,7 +16,7 @@ import {
 const ContactSchema = z.object({
   name: z.string().min(1).max(100),
   phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
-  email: z.string().email().optional().or(z.literal("")),
+  email: z.string().email().max(200).optional().or(z.literal("")),
 });
 
 const Body = z.object({
@@ -26,11 +26,18 @@ const Body = z.object({
   shape: z.string().min(1).max(50),
   eggless: z.boolean(),
   message: z.string().max(500).optional().default(""),
-  date: z.string().min(1),
+  date: z.string().min(1).max(50),
   // Data URL, base64-encoded — the client (app/custom-cake/page.tsx) caps the
   // raw file at 1.4MB for exactly this reason (base64 inflates ~4/3); keep
   // the two in sync or a passing client-side preview 400s here silently.
-  image: z.string().max(2_000_000).optional(),
+  // Photos only (HEIC for iPhones) — never SVG/HTML, and never a remote URL
+  // that whoever reviews the request might open.
+  image: z
+    .string()
+    .max(2_000_000)
+    .regex(/^data:image\/(jpeg|png|webp|gif|heic|heif|avif);base64,/)
+    .nullable()
+    .optional(),
   contact: ContactSchema,
   price: z.number().nonnegative().optional().default(0),
 });
@@ -53,7 +60,7 @@ export async function POST(req: Request) {
 
   try {
     await connectDB();
-    const doc = await CustomOrder.create({ ...data, status: "new" });
+    const doc = await CustomOrder.create({ ...data, image: data.image ?? undefined, status: "new" });
 
     // Notify staff a request came in — best-effort, must not fail the
     // customer's submission if delivery fails. Previously nothing alerted

@@ -23,7 +23,7 @@ export const CustomSchema = z.object({
 });
 
 export const ItemSchema = z.object({
-  productId: z.string().optional(),
+  productId: z.string().max(100).optional(),
   name: z.string().max(200),
   price: z.number().positive(),
   qty: z.number().int().min(1).max(50),
@@ -32,16 +32,16 @@ export const ItemSchema = z.object({
 });
 
 export const AddressSchema = z.object({
-  name: z.string().min(1),
+  name: z.string().min(1).max(100),
   // Stored lowercase: customer sessions carry a lowercased email, so exact
   // matching (account history) would miss "John@Gmail.com" otherwise.
-  email: z.string().trim().toLowerCase().email(),
+  email: z.string().trim().toLowerCase().email().max(200),
   phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
-  street: z.string().min(1),
-  city: z.string().min(1),
-  state: z.string().min(1),
-  pincode: z.string().min(4),
-  notes: z.string().optional().default(""),
+  street: z.string().min(1).max(300),
+  city: z.string().min(1).max(80),
+  state: z.string().min(1).max(80),
+  pincode: z.string().min(4).max(10),
+  notes: z.string().max(500).optional().default(""),
 });
 
 export const MAX_ITEMS = 30;
