@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GA_ID } from "@/lib/analytics";
+import { redactPath } from "@/lib/analytics-redact";
 
 // App Router navigations are client-side, so GA's automatic page_view only
 // sees the first load. Send one manually per route change.
@@ -13,9 +14,10 @@ function PageViews() {
   const qs = sp.toString();
   useEffect(() => {
     if (!GA_ID || !window.gtag) return;
+    const page_path = redactPath(pathname, qs);
     window.gtag("event", "page_view", {
-      page_path: qs ? `${pathname}?${qs}` : pathname,
-      page_location: window.location.href,
+      page_path,
+      page_location: window.location.origin + page_path,
     });
   }, [pathname, qs]);
   return null;
@@ -32,7 +34,7 @@ export default function Analytics() {
         function gtag(){dataLayer.push(arguments);}
         window.gtag = gtag;
         gtag('js', new Date());
-        gtag('config', '${GA_ID}', { send_page_view: false, anonymize_ip: true });
+        gtag('config', '${GA_ID}', { send_page_view: false, anonymize_ip: true, page_location: location.origin + '/' });
       `}</Script>
       <Suspense fallback={null}><PageViews /></Suspense>
     </>
