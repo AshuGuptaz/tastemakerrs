@@ -21,7 +21,7 @@ const MAX_ATTEMPTS = 5;
 
 export async function POST(req: Request) {
   try {
-    const { otpId, code } = Body.parse(await req.json());
+    const { otpId, code } = Body.parse(await req.json().catch(() => null));
     // Guard the ObjectId shape so a malformed id is a clean 400, not a CastError 500.
     if (!mongoose.isValidObjectId(otpId)) {
       return NextResponse.json({ ok: false, error: "This code is no longer valid. Request a new one." }, { status: 400 });

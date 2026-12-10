@@ -17,7 +17,7 @@ import { matchRazorpayOrderId, hasRazorpayOrderId } from "@/lib/razorpay-order";
  */
 export async function POST(req: Request) {
   try {
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderId } = await req.json();
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderId } = (await req.json().catch(() => null)) ?? {};
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !orderId) {
       return NextResponse.json({ ok: false, error: "Missing payment fields" }, { status: 400 });
     }

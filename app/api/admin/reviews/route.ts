@@ -62,7 +62,7 @@ export async function PATCH(req: Request) {
   const admin = await getAdminFromCookies();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    const { id, status } = PatchBody.parse(await req.json());
+    const { id, status } = PatchBody.parse(await req.json().catch(() => null));
     if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid review." }, { status: 400 });
     await connectDB();
     const r = await Review.findByIdAndUpdate(id, { $set: { status } }, { new: true });

@@ -101,7 +101,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });
     }
 
-    const input = Body.parse(await req.json());
+    const input = Body.parse(await req.json().catch(() => null));
 
     const product = PRODUCTS.find((p) => p.id === input.productId || p.slug === input.productId);
     if (!product) return NextResponse.json({ error: "Unknown product." }, { status: 400 });

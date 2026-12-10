@@ -19,7 +19,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   try {
     // Validate + whitelist fields (partial). $set on a plain object also blocks
     // operator injection like { "$where": "..." } in the body.
-    const data = ProductInput.partial().parse(await req.json());
+    const data = ProductInput.partial().parse(await req.json().catch(() => null));
     await connectDB();
     const updated = await Product.findByIdAndUpdate(params.id, { $set: data }, { new: true });
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });

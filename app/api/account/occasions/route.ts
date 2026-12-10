@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const claim = await getCustomerFromCookies();
   if (!claim) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   try {
-    const occ = OccasionBody.parse(await req.json());
+    const occ = OccasionBody.parse(await req.json().catch(() => null));
     // Reject impossible calendar dates (e.g. 31 Feb) up front.
     if (occ.day > new Date(2024, occ.month, 0).getDate()) {
       return NextResponse.json({ error: "That date doesn't exist for the chosen month." }, { status: 400 });

@@ -24,7 +24,7 @@ import { logError } from "@/lib/logger";
  */
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const orderId: string | undefined = body?.orderId;
     if (!orderId || !mongoose.isValidObjectId(orderId)) {
       return NextResponse.json({ error: "Valid orderId required" }, { status: 400 });

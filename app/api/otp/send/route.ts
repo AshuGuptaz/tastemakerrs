@@ -38,7 +38,7 @@ const NO_LIMIT = Promise.resolve({ allowed: true, remaining: Infinity, retryAfte
 
 export async function POST(req: Request) {
   try {
-    const { email, phone, name } = Body.parse(await req.json());
+    const { email, phone, name } = Body.parse(await req.json().catch(() => null));
 
     // If no delivery channel is configured in production, OTP is off — tell the
     // client to proceed without it so checkout never breaks before keys are set.

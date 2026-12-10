@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const claim = await getCustomerFromCookies();
   if (!claim) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   try {
-    const addr = AddressBody.parse(await req.json());
+    const addr = AddressBody.parse(await req.json().catch(() => null));
     await connectDB();
     const c = await Customer.findById(claim.cid);
     if (!c) return NextResponse.json({ error: "Not signed in" }, { status: 401 });

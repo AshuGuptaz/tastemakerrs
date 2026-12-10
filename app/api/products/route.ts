@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const admin = await getAdminFromCookies();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    const data = ProductInput.parse(await req.json());
+    const data = ProductInput.parse(await req.json().catch(() => null));
     await connectDB();
     const created = await Product.create(data);
     return NextResponse.json(created);

@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = Body.parse(await req.json());
+    const body = Body.parse(await req.json().catch(() => null));
 
     // A signed-in customer's session doubles as checkout proof (they proved the
     // channel via OTP at sign-in), so a returning customer checks out in one tap

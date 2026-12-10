@@ -20,7 +20,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     if (!mongoose.isValidObjectId(params.id)) {
       return NextResponse.json({ error: "Invalid order id" }, { status: 400 });
     }
-    const { status } = Body.parse(await req.json());
+    const { status } = Body.parse(await req.json().catch(() => null));
     const res = await updateOrderStatus(params.id, status);
     if (!res.ok) return NextResponse.json({ error: res.error || "Update failed" }, { status: res.error === "Order not found" ? 404 : 409 });
     return NextResponse.json({ ok: true, status });

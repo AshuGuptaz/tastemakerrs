@@ -15,7 +15,7 @@ export async function PATCH(req: Request) {
   const claim = await getCustomerFromCookies();
   if (!claim) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   try {
-    const { name } = Body.parse(await req.json());
+    const { name } = Body.parse(await req.json().catch(() => null));
     await connectDB();
     await Customer.updateOne({ _id: claim.cid }, { $set: { name } });
     return NextResponse.json({ ok: true, name });
