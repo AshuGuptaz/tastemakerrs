@@ -77,17 +77,18 @@ export async function GET(req: Request) {
 
         const code = occ.type === "birthday" ? "BDAY150" : undefined;
         const dateText = formatDeliveryDate(isoDate(date));
+        const label = occ.label || "celebration";
 
         const [emailRes, smsRes] = await Promise.all([
           emailConfigured() && email
             ? sendEmail({
                 to: email,
-                subject: stripLinks(`🎉 ${occ.recipientName ? occ.recipientName + "'s" : "A"} ${occ.label} is coming up`),
-                html: occasionReminderEmailTemplate({ greetingName: c.name, label: occ.label ?? "celebration", recipientName: occ.recipientName, dateText, daysAway: days, code }),
+                subject: stripLinks(`🎉 ${occ.recipientName ? occ.recipientName + "'s" : "A"} ${label} is coming up`),
+                html: occasionReminderEmailTemplate({ greetingName: c.name, label, recipientName: occ.recipientName, dateText, daysAway: days, code }),
               })
             : Promise.resolve(null),
           smsConfigured() && phone
-            ? sendSMS({ to: phone, body: occasionReminderSmsTemplate({ label: occ.label ?? "celebration", recipientName: occ.recipientName, daysAway: days, code }) })
+            ? sendSMS({ to: phone, body: occasionReminderSmsTemplate({ label, recipientName: occ.recipientName, daysAway: days, code }) })
             : Promise.resolve(null),
         ]);
 
