@@ -143,6 +143,20 @@ const OrderSchema = new Schema(
   { timestamps: true }
 );
 
+// Indexes for the hot lookups — without them every webhook, coupon check and the
+// admin list scans the whole collection.
+OrderSchema.index({ createdAt: -1 }); // admin list, newest first
+OrderSchema.index({ razorpayOrderId: 1 }, { sparse: true }); // razorpay verify / webhook
+OrderSchema.index({ razorpayOrderIds: 1 }, { sparse: true }); // …incl. earlier retry attempts
+OrderSchema.index({ razorpayPaymentId: 1 }, { sparse: true }); // razorpay refund webhook
+OrderSchema.index({ paymentIntentId: 1 }, { sparse: true }); // stripe refund webhook
+OrderSchema.index({ coupon: 1, paymentStatus: 1 }); // coupon usage limits
+// Coupon first-order / once-per-contact checks query with a case-insensitive
+// collation, and Mongo only uses an index whose collation matches the query's.
+const CI = { locale: "en", strength: 2 };
+OrderSchema.index({ "address.phone": 1 }, { collation: CI });
+OrderSchema.index({ "address.email": 1 }, { collation: CI });
+
 export const Order =
   (mongoose.models.Order as Model<IOrder>) ||
   (mongoose.model("Order", OrderSchema) as unknown as Model<IOrder>);
