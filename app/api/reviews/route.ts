@@ -38,21 +38,30 @@ export async function GET(req: Request) {
 
     // Aggregate so the photo data URLs (megabytes) never leave Mongo — only a count does.
     // Photos are then referenced by small cacheable URLs (see lib/review-photos).
-    const reviews = await Review.aggregate<{
-      _id: { toString(): string }; rating: number; title?: string; body: string; authorName: string; createdAt: Date; updatedAt: Date; photoCount: number;
-    }>([
-      { $match: { productId, status: "approved" } },
-      { $sort: { createdAt: -1 } },
-      { $limit: 100 },
-      { $project: { rating: 1, title: 1, body: 1, authorName: 1, createdAt: 1, updatedAt: 1, photoCount: { $size: { $ifNull: ["$photos", []] } } } },
+    // The list is capped at the newest 100, but the summary counts EVERY approved
+    // review — computing it from the capped list froze the count at 100 and skewed
+    // the average once a product passed that.
+    const [reviews, byStar] = await Promise.all([
+      Review.aggregate<{
+        _id: { toString(): string }; rating: number; title?: string; body: string; authorName: string; createdAt: Date; updatedAt: Date; photoCount: number;
+      }>([
+        { $match: { productId, status: "approved" } },
+        { $sort: { createdAt: -1 } },
+        { $limit: 100 },
+        { $project: { rating: 1, title: 1, body: 1, authorName: 1, createdAt: 1, updatedAt: 1, photoCount: { $size: { $ifNull: ["$photos", []] } } } },
+      ]),
+      Review.aggregate<{ _id: number; n: number }>([
+        { $match: { productId, status: "approved" } },
+        { $group: { _id: "$rating", n: { $sum: 1 } } },
+      ]),
     ]);
 
-    const count = reviews.length;
-    const average = count ? reviews.reduce((s, r) => s + r.rating, 0) / count : 0;
     const distribution = [1, 2, 3, 4, 5].reduce<Record<number, number>>((acc, star) => {
-      acc[star] = reviews.filter((r) => r.rating === star).length;
+      acc[star] = byStar.find((g) => g._id === star)?.n ?? 0;
       return acc;
     }, {});
+    const count = Object.values(distribution).reduce((s, n) => s + n, 0);
+    const average = count ? [1, 2, 3, 4, 5].reduce((s, star) => s + star * distribution[star], 0) / count : 0;
 
     // Purchase / already-reviewed state for the signed-in customer (best-effort).
     let canReview = false;
