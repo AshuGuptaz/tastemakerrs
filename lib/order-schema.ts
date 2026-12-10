@@ -40,7 +40,7 @@ export const AddressSchema = z.object({
   street: z.string().min(1).max(300),
   city: z.string().min(1).max(80),
   state: z.string().min(1).max(80),
-  pincode: z.string().min(4).max(10),
+  pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit pincode"),
   notes: z.string().max(500).optional().default(""),
 });
 

@@ -19,7 +19,7 @@ const AddressBody = z.object({
   street: z.string().trim().min(1).max(200),
   city: z.string().trim().min(1).max(80),
   state: z.string().trim().min(1).max(80),
-  pincode: z.string().trim().min(4).max(10),
+  pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit pincode"),
   notes: z.string().trim().max(300).optional().default(""),
   isDefault: z.boolean().optional().default(false),
 });

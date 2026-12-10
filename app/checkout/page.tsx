@@ -356,6 +356,11 @@ export default function CheckoutPage() {
       toast.error("Enter a valid 10-digit Indian mobile number");
       return false;
     }
+    if (!isValidPincode(addr.pincode.trim())) {
+      setErrorField("pincode");
+      toast.error("Enter a valid 6-digit pincode");
+      return false;
+    }
     if (!fulfillSlot) {
       toast.error("Please choose a delivery time slot");
       return false;

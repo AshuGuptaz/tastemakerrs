@@ -62,3 +62,12 @@ test("order address fields are length-capped", async () => {
     assert.ok(!AddressSchema.safeParse({ ...ok, [k]: "x".repeat(5000) }).success, k);
   }
 });
+
+test("order pincode must be a real 6-digit Indian pincode", async () => {
+  const { AddressSchema } = await import("../lib/order-schema");
+  const ok = { name: "A", email: "a@b.com", phone: "9876543210", street: "1 Road", city: "Lucknow", state: "UP", pincode: "226001" };
+  assert.equal(AddressSchema.parse({ ...ok, pincode: " 226001 " }).pincode, "226001");
+  for (const bad of ["abcd", "22600", "2260011", "026001", "22 600"]) {
+    assert.ok(!AddressSchema.safeParse({ ...ok, pincode: bad }).success, bad);
+  }
+});

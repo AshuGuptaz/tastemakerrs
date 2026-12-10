@@ -18,6 +18,7 @@ export default function AddressBook({ addresses, onChanged }: { addresses: Addre
       return toast.error("Please fill in every field.");
     }
     if (!/^[6-9]\d{9}$/.test(form.phone)) return toast.error("Enter a valid 10-digit mobile number");
+    if (!/^[1-9]\d{5}$/.test(form.pincode.trim())) return toast.error("Enter a valid 6-digit pincode");
     setBusy(true);
     try {
       const res = await fetch("/api/account/addresses", {
