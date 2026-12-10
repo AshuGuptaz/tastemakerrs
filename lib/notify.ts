@@ -14,6 +14,7 @@
  */
 import { whatsappLink } from "./site";
 import { stripLinks } from "./safe-text";
+import { formatINR } from "./format";
 
 import { logError, logWarn } from "@/lib/logger";
 
@@ -206,7 +207,7 @@ export function orderEmailTemplate(order: {
   const rows = order.items
     .map(
       (i) =>
-        `<tr><td style="padding:8px 0;color:${INK};">${escapeHtml(i.name)} <span style="color:#A88B7A;">× ${i.qty}</span></td><td style="padding:8px 0;text-align:right;font-weight:600;">₹${i.qty * i.price}</td></tr>`
+        `<tr><td style="padding:8px 0;color:${INK};">${escapeHtml(i.name)} <span style="color:#A88B7A;">× ${i.qty}</span></td><td style="padding:8px 0;text-align:right;font-weight:600;">${formatINR(i.qty * i.price)}</td></tr>`
     )
     .join("");
   return shell(`
@@ -221,13 +222,13 @@ export function orderEmailTemplate(order: {
     </div>
     <table style="width:100%;border-collapse:collapse;font-size:15px;">${rows}</table>
     <div style="border-top:1px solid #EBDCC3;margin-top:12px;padding-top:12px;font-size:14px;color:#4E3127;">
-      <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>₹${order.subtotal}</span></div>
-      <div style="display:flex;justify-content:space-between;"><span>Delivery</span><span>${order.delivery === 0 ? "FREE" : "₹" + order.delivery}</span></div>
-      ${order.discount > 0 ? `<div style="display:flex;justify-content:space-between;color:${ACCENT};"><span>Discount</span><span>− ₹${order.discount}</span></div>` : ""}
+      <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>${formatINR(order.subtotal)}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Delivery</span><span>${order.delivery === 0 ? "FREE" : formatINR(order.delivery)}</span></div>
+      ${order.discount > 0 ? `<div style="display:flex;justify-content:space-between;color:${ACCENT};"><span>Discount</span><span>− ${formatINR(order.discount)}</span></div>` : ""}
     </div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid ${INK};margin-top:10px;padding-top:10px;">
       <span style="font-weight:800;font-size:16px;">Total</span>
-      <span style="font-weight:800;font-size:22px;color:${ACCENT};">₹${order.total}</span>
+      <span style="font-weight:800;font-size:22px;color:${ACCENT};">${formatINR(order.total)}</span>
     </div>
     ${order.schedule ? `<div style="margin:18px 0 0;padding:12px 14px;background:#FAEFDB;border-radius:12px;font-size:14px;color:${INK};">🗓️ <b>Scheduled delivery:</b> ${escapeHtml(order.schedule)}</div>` : ""}
     ${order.gift?.recipientName ? `<p style="margin:12px 0 0;color:${ACCENT};font-size:14px;">🎁 This is a gift for ${escapeHtml(stripLinks(order.gift.recipientName))} — we'll pack it with your note.</p>` : ""}
@@ -272,7 +273,7 @@ export function occasionReminderSmsTemplate(o: { label: string; recipientName?: 
   return `🎉 ${who} ${stripLinks(o.label)} is ${when}! Order a fresh ${BRAND} cake now${o.code ? ` — use ${o.code}` : ""}. ${SITE_URL}/menu 🎂`;
 }
 export function orderSmsTemplate(id: string, total: number) {
-  return `Yay! Your ${BRAND} order #${id.slice(-8).toUpperCase()} is confirmed 🎂 Total ₹${total}. We're baking it fresh and will deliver soon. Thank you! 🧡`;
+  return `Yay! Your ${BRAND} order #${id.slice(-8).toUpperCase()} is confirmed 🎂 Total ${formatINR(total)}. We're baking it fresh and will deliver soon. Thank you! 🧡`;
 }
 
 /* ── Order status updates (live tracking) ── */
@@ -314,7 +315,7 @@ export function cartReminderEmailTemplate(o: {
   const rows = shown
     .map(
       (i) =>
-        `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EBDCC3;font-size:15px;"><span>${escapeHtml(i.name)}${i.qty > 1 ? ` × ${i.qty}` : ""}</span><span style="font-weight:700;">₹${i.price * i.qty}</span></div>`
+        `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EBDCC3;font-size:15px;"><span>${escapeHtml(i.name)}${i.qty > 1 ? ` × ${i.qty}` : ""}</span><span style="font-weight:700;">${formatINR(i.price * i.qty)}</span></div>`
     )
     .join("");
   return shell(`
@@ -360,7 +361,7 @@ export function customOrderAdminEmailTemplate(order: {
       <tr><td style="padding:6px 0;color:#7A5A4C;">Shape</td><td style="padding:6px 0;text-align:right;font-weight:600;">${escapeHtml(order.shape)}</td></tr>
       <tr><td style="padding:6px 0;color:#7A5A4C;">Eggless</td><td style="padding:6px 0;text-align:right;font-weight:600;">${order.eggless ? "Yes" : "No"}</td></tr>
       <tr><td style="padding:6px 0;color:#7A5A4C;">Delivery date</td><td style="padding:6px 0;text-align:right;font-weight:600;">${escapeHtml(order.date)}</td></tr>
-      <tr><td style="padding:6px 0;color:#7A5A4C;">Est. price</td><td style="padding:6px 0;text-align:right;font-weight:600;">₹${order.price}</td></tr>
+      <tr><td style="padding:6px 0;color:#7A5A4C;">Est. price</td><td style="padding:6px 0;text-align:right;font-weight:600;">${formatINR(order.price)}</td></tr>
       ${order.hasImage ? `<tr><td style="padding:6px 0;color:#7A5A4C;">Reference photo</td><td style="padding:6px 0;text-align:right;font-weight:600;">Attached ✓ (view in DB)</td></tr>` : ""}
     </table>
     ${order.message ? `<p style="margin:14px 0 0;padding:12px 14px;background:#FDF7EC;border-radius:12px;font-size:14px;color:${INK};">"${escapeHtml(order.message)}"</p>` : ""}
