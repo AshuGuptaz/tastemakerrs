@@ -36,7 +36,7 @@ export default function ProductDetail({
   useEffect(() => {
     recordView(product.id);
     trackViewItem({ id: product.id, name: product.name, price: product.price });
-  }, [product.id]);
+  }, [product.id, product.name, product.price]);
 
   function handleAdd() {
     add({ id: product.id, slug: product.slug, name: product.name, price: product.price, image: product.image }, qty);
