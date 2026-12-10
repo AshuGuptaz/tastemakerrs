@@ -114,7 +114,8 @@ export async function POST(req: Request) {
         // Only mark fully refunded — a partial refund must not drop the order
         // out of fulfillment (same rule as the Stripe refund handler).
         const fullyRefunded =
-          payment?.refund_status === "full" || (payment?.amount_refunded ?? 0) >= (payment?.amount ?? 0);
+          payment?.refund_status === "full" ||
+          (payment?.amount > 0 && (payment?.amount_refunded ?? 0) >= payment.amount); // no amount → not proof of a full refund
         if (razorpayPaymentId && fullyRefunded) {
           await Order.findOneAndUpdate(
             { razorpayPaymentId, paymentStatus: { $ne: "refunded" } },
