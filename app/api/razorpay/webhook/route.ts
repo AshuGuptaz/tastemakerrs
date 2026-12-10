@@ -61,65 +61,72 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid payload" }, { status: 400 });
   }
 
-  await connectDB();
+  // A DB failure here must be logged AND answered 500 so the provider retries —
+  // an uncaught throw would skip our logger, and a missed payment goes unnoticed.
+  try {
+    await connectDB();
 
-  switch (event.event) {
-    case "payment.captured": {
-      const payment = event.payload?.payment?.entity;
-      const razorpayOrderId = payment?.order_id;
-      const razorpayPaymentId = payment?.id;
-      if (razorpayOrderId && razorpayPaymentId) {
-        // Idempotent: only a pre-paid order matches, so a redelivered webhook
-        // (Razorpay retries on non-2xx, same as Stripe) can't re-trigger
-        // confirmation side-effects or resurrect a refunded order back to
-        // "paid" — the exact bug already fixed on the Stripe side.
-        const updated = await Order.findOneAndUpdate(
-          // ANY attempt's Razorpay order id: money collected on an older retry must still mark the order paid.
-          { ...matchRazorpayOrderId(razorpayOrderId), paymentStatus: { $in: ["unpaid", "failed"] } },
-          { paymentStatus: "paid", status: "paid", razorpayPaymentId },
-          { new: true }
-        );
-        if (updated) await sendOrderConfirmation(updated._id.toString());
-        else if (!(await Order.exists(matchRazorpayOrderId(razorpayOrderId)))) {
-          // Money was captured but no order carries this Razorpay order id — the one
-          // case that needs a human (reconcile/refund). "Already paid" is the benign
-          // no-op and is NOT reported.
-          logError("razorpay/webhook", new Error("payment.captured matches no order — reconcile or refund"), {
-            razorpayOrderId, razorpayPaymentId,
-          });
+    switch (event.event) {
+      case "payment.captured": {
+        const payment = event.payload?.payment?.entity;
+        const razorpayOrderId = payment?.order_id;
+        const razorpayPaymentId = payment?.id;
+        if (razorpayOrderId && razorpayPaymentId) {
+          // Idempotent: only a pre-paid order matches, so a redelivered webhook
+          // (Razorpay retries on non-2xx, same as Stripe) can't re-trigger
+          // confirmation side-effects or resurrect a refunded order back to
+          // "paid" — the exact bug already fixed on the Stripe side.
+          const updated = await Order.findOneAndUpdate(
+            // ANY attempt's Razorpay order id: money collected on an older retry must still mark the order paid.
+            { ...matchRazorpayOrderId(razorpayOrderId), paymentStatus: { $in: ["unpaid", "failed"] } },
+            { paymentStatus: "paid", status: "paid", razorpayPaymentId },
+            { new: true }
+          );
+          if (updated) await sendOrderConfirmation(updated._id.toString());
+          else if (!(await Order.exists(matchRazorpayOrderId(razorpayOrderId)))) {
+            // Money was captured but no order carries this Razorpay order id — the one
+            // case that needs a human (reconcile/refund). "Already paid" is the benign
+            // no-op and is NOT reported.
+            logError("razorpay/webhook", new Error("payment.captured matches no order — reconcile or refund"), {
+              razorpayOrderId, razorpayPaymentId,
+            });
+          }
         }
+        break;
       }
-      break;
-    }
-    case "payment.failed": {
-      const payment = event.payload?.payment?.entity;
-      const razorpayOrderId = payment?.order_id;
-      if (razorpayOrderId) {
-        // Only downgrade a still-unpaid order — if payment.captured already
-        // arrived (or the customer retried, which overwrites razorpayOrderId
-        // on the order with a fresh one), this correctly becomes a no-op.
-        await Order.findOneAndUpdate(
-          { razorpayOrderId, paymentStatus: "unpaid" },
-          { paymentStatus: "failed" }
-        );
+      case "payment.failed": {
+        const payment = event.payload?.payment?.entity;
+        const razorpayOrderId = payment?.order_id;
+        if (razorpayOrderId) {
+          // Only downgrade a still-unpaid order — if payment.captured already
+          // arrived (or the customer retried, which overwrites razorpayOrderId
+          // on the order with a fresh one), this correctly becomes a no-op.
+          await Order.findOneAndUpdate(
+            { razorpayOrderId, paymentStatus: "unpaid" },
+            { paymentStatus: "failed" }
+          );
+        }
+        break;
       }
-      break;
-    }
-    case "payment.refunded": {
-      const payment = event.payload?.payment?.entity;
-      const razorpayPaymentId = payment?.id;
-      // Only mark fully refunded — a partial refund must not drop the order
-      // out of fulfillment (same rule as the Stripe refund handler).
-      const fullyRefunded =
-        payment?.refund_status === "full" || (payment?.amount_refunded ?? 0) >= (payment?.amount ?? 0);
-      if (razorpayPaymentId && fullyRefunded) {
-        await Order.findOneAndUpdate(
-          { razorpayPaymentId, paymentStatus: { $ne: "refunded" } },
-          { paymentStatus: "refunded", status: "refunded" }
-        );
+      case "payment.refunded": {
+        const payment = event.payload?.payment?.entity;
+        const razorpayPaymentId = payment?.id;
+        // Only mark fully refunded — a partial refund must not drop the order
+        // out of fulfillment (same rule as the Stripe refund handler).
+        const fullyRefunded =
+          payment?.refund_status === "full" || (payment?.amount_refunded ?? 0) >= (payment?.amount ?? 0);
+        if (razorpayPaymentId && fullyRefunded) {
+          await Order.findOneAndUpdate(
+            { razorpayPaymentId, paymentStatus: { $ne: "refunded" } },
+            { paymentStatus: "refunded", status: "refunded" }
+          );
+        }
+        break;
       }
-      break;
     }
+  } catch (e) {
+    logError("razorpay/webhook", e, { phase: "db", event: event.event });
+    return NextResponse.json({ error: "temporary failure" }, { status: 500 });
   }
 
   return NextResponse.json({ status: "ok" });
