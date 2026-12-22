@@ -3,6 +3,10 @@
 import { useEffect, useRef } from "react";
 import { useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
+/** Fixed locale so server and client render the same grouping ("2,000"). */
+const format = (n: number, decimals: number) =>
+  n.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
 /**
  * Counts up to `value` the first time it scrolls into view.
  * Renders `prefix` + number + `suffix` (e.g. "2" + "K+", or "4.9" + "★").
@@ -33,7 +37,7 @@ export default function AnimatedCounter({
     if (prefersReduced) {
       mv.jump(value);
       if (ref.current) {
-        ref.current.textContent = `${prefix}${value.toFixed(decimals)}${suffix}`;
+        ref.current.textContent = `${prefix}${format(value, decimals)}${suffix}`;
       }
       return;
     }
@@ -43,12 +47,12 @@ export default function AnimatedCounter({
   useEffect(() => {
     return spring.on("change", (latest) => {
       if (ref.current) {
-        ref.current.textContent = `${prefix}${latest.toFixed(decimals)}${suffix}`;
+        ref.current.textContent = `${prefix}${format(latest, decimals)}${suffix}`;
       }
     });
   }, [spring, prefix, suffix, decimals]);
 
   // Default to the FINAL value so SSR / not-yet-scrolled / no-JS never show a
   // broken "0K+ / 0.0★ / 0%"; the count-up overwrites this once it scrolls in.
-  return <span ref={ref}>{`${prefix}${value.toFixed(decimals)}${suffix}`}</span>;
+  return <span ref={ref}>{`${prefix}${format(value, decimals)}${suffix}`}</span>;
 }

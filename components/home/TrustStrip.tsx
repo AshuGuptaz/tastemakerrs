@@ -1,20 +1,26 @@
-const FACTS = [
-  { fact: "4.9 out of 5", detail: "average customer rating" },
-  { fact: "2,000+ cakes", detail: "baked across Lucknow" },
-  { fact: "100% pure veg", detail: "FSSAI-certified kitchen" },
-  { fact: "Same day", detail: "when you order before noon" },
+import type { ReactNode } from "react";
+import AnimatedCounter from "@/components/AnimatedCounter";
+import Reveal from "@/components/ui/Reveal";
+
+const FACTS: { id: string; fact: ReactNode; detail: string }[] = [
+  { id: "rating", fact: <AnimatedCounter value={4.9} decimals={1} suffix=" / 5" />, detail: "average customer rating" },
+  { id: "cakes", fact: <AnimatedCounter value={2000} suffix="+" />, detail: "cakes baked across Lucknow" },
+  { id: "veg", fact: <AnimatedCounter value={100} suffix="%" />, detail: "pure veg, FSSAI-certified kitchen" },
+  { id: "delivery", fact: "Same day", detail: "delivery when you order before noon" },
 ];
 
-/** Plain facts under the hero, set as type. */
+/** Facts under the hero: they rise in one by one, count up, and carry the headline glint. */
 export default function TrustStrip() {
   return (
     <section className="border-b border-cream-300/70">
-      <dl className="container-x grid grid-cols-2 gap-x-6 gap-y-5 py-7 md:grid-cols-4 md:py-9">
-        {FACTS.map(({ fact, detail }) => (
-          <div key={fact}>
-            <dt className="font-display text-xl font-semibold text-cocoa md:text-2xl">{fact}</dt>
-            <dd className="mt-0.5 text-sm text-ink-mut">{detail}</dd>
-          </div>
+      <dl className="container-x grid grid-cols-2 gap-x-6 gap-y-7 py-8 md:grid-cols-4 md:py-12">
+        {FACTS.map(({ id, fact, detail }, i) => (
+          <Reveal key={id} delay={i * 0.12} y={32}>
+            <dt className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-semibold leading-tight tabular-nums">
+              <span className="text-gradient" style={{ animationDelay: `${1.6 + i * 0.25}s` }}>{fact}</span>
+            </dt>
+            <dd className="mt-1 text-sm text-ink-mut md:text-base">{detail}</dd>
+          </Reveal>
         ))}
       </dl>
     </section>
