@@ -7,7 +7,6 @@ export default function NotFound() {
   return (
     <>
       <PageHeader
-        eyebrow="404"
         titleSegments={[
           { text: "This page has" },
           { text: "crumbled.", className: "text-gradient" },

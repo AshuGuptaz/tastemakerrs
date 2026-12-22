@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Cookie, Hand, Heart, Leaf, Sparkles, Truck } from "lucide-react";
 import CTABanner from "@/components/CTABanner";
 import PageHeader from "@/components/ui/PageHeader";
 import Reveal from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "The story behind The Taste Makerrs — small-batch bakery, premium ingredients, eggless options.",
+  description: "The story behind The Taste Makerrs: small-batch bakery, premium ingredients, eggless options.",
 };
 
 export default function AboutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Our Story"
         titleSegments={[
           { text: "Made in a kitchen, shared with" },
           { text: "love.", className: "text-gradient" },
@@ -27,17 +25,15 @@ export default function AboutPage() {
       <section className="section">
         <div className="container-x grid gap-10 md:grid-cols-[0.95fr_1.05fr] md:items-center md:gap-14">
           <Reveal className="md:order-last">
-            <span className="t-eyebrow">How we bake</span>
-            <h2 className="t-h2 mt-4">Slow, careful, <span className="text-gradient">by hand</span>.</h2>
+            <h2 className="t-h2">Slow, careful, <span className="text-gradient">by hand</span>.</h2>
             <p className="mt-5 text-lg leading-relaxed text-ink-soft">
               The Taste Makerrs began with a simple idea: a cake should taste as good as it looks.
             </p>
             <p className="mt-4 leading-relaxed text-ink-mut">
-              We use premium ingredients — Madagascar vanilla, Belgian chocolate, fresh seasonal fruit — and we&apos;ll
-              happily make any of our cakes eggless. No pre-mixes. No shortcuts. Just slow,
-              careful baking.
+              We use Madagascar vanilla, Belgian chocolate and fresh seasonal fruit, and we&apos;ll
+              happily make any of our cakes eggless. We never use pre-mixes.
             </p>
-            <Link href="/menu" className="btn-accent mt-8">Explore the menu <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/menu" className="btn-accent mt-8">Explore the menu</Link>
           </Reveal>
           <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
             <div className="card relative aspect-[4/5] overflow-hidden">
@@ -61,21 +57,17 @@ export default function AboutPage() {
         <div className="container-x">
           <Reveal>
             <div className="card relative overflow-hidden px-6 py-12 md:px-16 md:py-16">
-              <div aria-hidden className="pointer-events-none absolute inset-0">
-                <div className="absolute left-1/2 top-[-30%] h-72 w-72 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(240,167,184,0.12),transparent_65%)] blur-2xl" />
-              </div>
               <div className="relative grid items-center gap-10 md:grid-cols-[0.8fr_1.2fr]">
                 <div className="flex justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/brand/v5/mark-cocoa.svg"
-                    alt="The Taste Makerrs mark — a T and an m piped in icing on a cocoa cake, ringed with piped dots"
+                    alt="The Taste Makerrs mark: a T and an m piped in icing on a cocoa cake, ringed with piped dots"
                     className="h-40 w-40 md:h-52 md:w-52"
                   />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-flame">The mark</p>
-                  <h2 className="t-h2 mt-3">written in icing.</h2>
+                  <h2 className="t-h2">written in icing.</h2>
                   <p className="mt-4 leading-relaxed text-ink-soft">
                     Every celebration cake leaves our kitchen with a message piped on top. So the logo is exactly
                     that: a T and an m, piped in one continuous stroke onto a cake. The cocoa disc is the cake seen
@@ -87,10 +79,10 @@ export default function AboutPage() {
               {/* What every element indicates */}
               <div className="relative mt-12 grid gap-x-10 gap-y-7 border-t border-line pt-10 sm:grid-cols-2">
                 {[
-                  { t: "One continuous stroke", d: "Curl, crossbar, stem, loop, arches — the nozzle never lifts, the way a message really gets piped onto a cake." },
+                  { t: "One continuous stroke", d: "The nozzle never lifts, the way a message really gets piped onto a cake." },
                   { t: "An even line", d: "The stroke never changes width, like a round piping nozzle. Our doodles and wordmark are drawn with the same line." },
                   { t: "The piped border", d: "The ring of cream dots is the finishing border every cake gets before it's boxed. It frames the mark like it frames the cake." },
-                  { t: "The little heart", d: "The stroke lifts off in a flick and a small heart — the sign-off on every order, because each one is made for someone." },
+                  { t: "The little heart", d: "The stroke lifts off in a flick and a small heart, our sign-off on every order." },
                 ].map((el) => (
                   <div key={el.t} className="flex gap-3">
                     <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-flame" />
@@ -115,14 +107,8 @@ export default function AboutPage() {
         <div className="container-x">
           <Reveal>
             <div className="relative overflow-hidden rounded-[2rem] on-dark bg-cocoa px-6 py-12 md:rounded-[2.5rem] md:px-12 md:py-16">
-              <div aria-hidden className="pointer-events-none absolute inset-0">
-                <div className="absolute right-[-6%] top-[-25%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(240,167,184,0.24),transparent_62%)] blur-2xl" />
-                <div className="absolute inset-0 bg-grid opacity-[0.05]" />
-              </div>
-
               <div className="relative mx-auto max-w-2xl text-center">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-butter">Say it with icing</p>
-                <h2 className="font-display mt-3 text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.05] tracking-tight text-cream">
+                <h2 className="font-display text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.05] tracking-tight text-cream">
                   made to be <span className="text-butter">unwrapped.</span>
                 </h2>
                 <p className="mt-4 leading-relaxed text-cream/75">
@@ -160,24 +146,17 @@ export default function AboutPage() {
 
       <section className="section pt-0">
         <div className="container-x">
-          <h2 className="t-h2 text-center">What we <span className="text-gradient">stand for</span></h2>
-          <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+          <h2 className="t-h2">What we <span className="text-gradient">stand for</span></h2>
+          <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-x-10 md:gap-y-8 lg:grid-cols-4">
             {[
-              { Icon: Cookie, tone: "bg-butter/50", t: "Small-batch baking", d: "We bake what we sell that day. No leftovers, no compromises." },
-              { Icon: Sparkles, tone: "bg-blush/50", t: "Premium ingredients", d: "Belgian chocolate, French butter, Madagascar vanilla, real fruit." },
-              { Icon: Leaf, tone: "bg-sage/50", t: "Inclusive choices", d: "Eggless on every cake. Sugar-conscious recipes." },
-              { Icon: Hand, tone: "bg-peri/40", t: "Hand-finished", d: "Every flower, drip and pipe is done by hand — no two cakes are identical." },
-              { Icon: Truck, tone: "bg-butter/50", t: "Fresh delivery", d: "Same-day delivery across Lucknow — as fresh as it left the kitchen." },
-              { Icon: Heart, tone: "bg-blush/50", t: "Made with love", d: "It sounds clichéd, but you can taste it. Promise." },
+              { t: "Small-batch baking", d: "We bake what we sell that day. Nothing is made to stock." },
+              { t: "Premium ingredients", d: "Belgian chocolate, French butter, Madagascar vanilla, real fruit." },
+              { t: "Inclusive choices", d: "Eggless on every cake. Sugar-conscious recipes." },
+              { t: "Hand-finished", d: "Every flower, drip and pipe is done by hand, so no two cakes are identical." },
             ].map((v) => (
-              <div key={v.t} className="card flex gap-4 p-6">
-                <span aria-hidden className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-cocoa ${v.tone}`}>
-                  <v.Icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-cocoa">{v.t}</h3>
-                  <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-mut">{v.d}</p>
-                </div>
+              <div key={v.t} className="border-t border-cocoa/25 pt-4">
+                <h3 className="font-display text-xl font-semibold text-cocoa">{v.t}</h3>
+                <p className="mt-1.5 leading-relaxed text-ink-mut">{v.d}</p>
               </div>
             ))}
           </div>

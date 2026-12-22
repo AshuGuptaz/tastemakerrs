@@ -14,10 +14,9 @@ const FAN = [
   { x: "62%", y: 14, rotate: 9, z: "z-0" },
 ] as const;
 
-const EYEBROW_MS = 60;
-const HEADLINE_START_MS = 160;
+const HEADLINE_START_MS = 60;
 const WORD_STAGGER_MS = 70;
-const TITLE_CLS = "t-h2 mt-3 text-[clamp(2.25rem,5vw,4rem)]";
+const TITLE_CLS = "t-h2 text-[clamp(2.25rem,5vw,4rem)]";
 
 /**
  * Inner-page header: headline straight on the canvas with a fan of real cakes
@@ -26,13 +25,11 @@ const TITLE_CLS = "t-h2 mt-3 text-[clamp(2.25rem,5vw,4rem)]";
  * first screen.
  */
 export default function PageHeader({
-  eyebrow,
   title,
   titleSegments,
   subtitle,
   photos,
 }: {
-  eyebrow: string;
   /** Static headline. Ignored when `titleSegments` is provided. */
   title?: ReactNode;
   /** Headline as styled word runs, animated word by word. */
@@ -49,9 +46,6 @@ export default function PageHeader({
     <section className="page-header container-x pt-7 md:pt-8">
       <div className="grid items-center gap-8 md:grid-cols-[1.15fr_1fr] lg:gap-12">
         <div>
-          <p className={`t-eyebrow ${reduce ? "" : "reveal-rise"}`} style={rise(EYEBROW_MS)}>
-            {eyebrow}
-          </p>
           {titleSegments?.length ? (
             <TextReveal segments={titleSegments} className={TITLE_CLS} startDelay={HEADLINE_START_MS} stagger={WORD_STAGGER_MS} />
           ) : (

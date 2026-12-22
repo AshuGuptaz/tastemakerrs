@@ -18,10 +18,9 @@ export default function WishlistPage() {
   return (
     <section className="bg-transparent py-4 md:py-6">
       <PageHeader
-        eyebrow="Saved for later"
         title="Your wishlist."
         photos={["/images/gallery/mug-cake.jpg", "/images/gallery/lily-cake.jpg", "/images/gallery/top-cake.png"]}
-        subtitle="Everything you've hearted, in one place — ready whenever you are."
+        subtitle="Everything you've saved, in one place."
       />
 
       <div className="container-x py-8 md:py-10">
@@ -34,7 +33,7 @@ export default function WishlistPage() {
           <div className="card grid place-items-center px-6 py-12 text-center">
             <div className="grid h-20 w-20 place-items-center rounded-full bg-cream text-flame"><Heart className="h-9 w-9" /></div>
             <p className="mt-4 t-h3">Nothing saved yet</p>
-            <p className="mt-2 text-ink-mut">Tap the heart on anything you love — it'll show up here.</p>
+            <p className="mt-2 text-ink-mut">Tap the heart on anything you love and it'll show up here.</p>
             <Link href="/menu" className="btn-accent mt-6">Browse the menu</Link>
           </div>
           <PopularPicks />

@@ -72,7 +72,7 @@ function CustomCakeContent() {
     const f = e.target.files?.[0];
     if (!f) return;
     if (f.size > MAX_IMAGE_BYTES) {
-      toast.error("Image must be under 1.4 MB — try a smaller photo or a screenshot of it");
+      toast.error("Image must be under 1.4 MB. Try a smaller photo or a screenshot of it");
       return;
     }
     const reader = new FileReader();
@@ -119,14 +119,13 @@ function CustomCakeContent() {
   return (
     <>
       <PageHeader
-        eyebrow="Customize"
         titleSegments={[
           { text: "Design your" },
           { text: "dream", className: "text-gradient" },
           { text: "cake." },
         ]}
         photos={["/images/gallery/silver-jubilee.jpg", "/images/gallery/cake-6657.jpg", "/images/gallery/tier-cake.jpg"]}
-        subtitle="Pick a flavour, weight and shape. Add a message, upload a photo for an edible print, and choose your delivery date — we'll call to confirm."
+        subtitle="Pick a flavour, weight and shape. Add a message, upload a photo for an edible print, and choose a delivery date. We'll call to confirm."
       />
 
       <section className="section bg-transparent">
@@ -205,7 +204,7 @@ function CustomCakeContent() {
                   <p className="label">Reference image (optional, +₹150 for edible print)</p>
                   <label className="flex min-h-28 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-cream-300 bg-cream-50 px-5 py-6 text-center transition-colors focus-within:border-flame hover:border-flame">
                     <UploadCloud className="h-6 w-6 text-flame" />
-                    <span className="text-sm text-ink-soft">{imageData ? "Image uploaded — click to change" : "Click to upload (max 1.4 MB)"}</span>
+                    <span className="text-sm text-ink-soft">{imageData ? "Image uploaded. Click to change" : "Click to upload (max 1.4 MB)"}</span>
                     <input ref={fileInputRef} type="file" accept="image/*" className="sr-only" onChange={handleFile} />
                   </label>
                   {imageData && (

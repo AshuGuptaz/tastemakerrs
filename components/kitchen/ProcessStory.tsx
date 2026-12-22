@@ -27,10 +27,10 @@ const frameAt = (v: number) => {
 
 type Chapter = { t: string; d: string; from: number; to: number };
 const CHAPTERS: Chapter[] = [
-  { t: "Mix", d: "Fresh eggs, milk, Belgian chocolate and real fruit — hand-whisked into a silky batter, never a pre-mix.", from: 0, to: 78 },
+  { t: "Mix", d: "Fresh eggs, milk, Belgian chocolate and real fruit, whisked by hand into a silky batter.", from: 0, to: 78 },
   { t: "Bake", d: "Into the oven: small batches at exactly the right temperature, until they rise golden and soft.", from: 78, to: 156 },
-  { t: "Frost", d: "Layered, piped with fresh cream and crowned with a cherry — decorated to order, never from a fridge.", from: 156, to: 234 },
-  { t: "Deliver", d: "Boxed with a hand-written card and sent off — same-day across Lucknow, as fresh as it left the kitchen.", from: 234, to: 300 },
+  { t: "Frost", d: "Layered, piped with fresh cream and finished with a cherry, once your order is in.", from: 156, to: 234 },
+  { t: "Deliver", d: "Boxed with a hand-written card and sent across Lucknow the same day.", from: 234, to: 300 },
 ];
 const N = CHAPTERS.length;
 const SOFT = [0.22, 1, 0.36, 1] as const;
@@ -114,11 +114,6 @@ export default function ProcessStory() {
     <section className="relative md:-mt-20">
       <div ref={containerRef} style={{ height: `${N * 95}vh` }} className="relative">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute left-1/2 top-1/2 h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(253,186,116,0.18),transparent_60%)] blur-2xl" />
-            <div className="absolute inset-0 bg-dots opacity-50" />
-          </div>
-
           <div className="container-x relative z-10 grid w-full items-center gap-8 md:grid-cols-2 md:gap-12">
             {/* real Lottie animation, scrubbed by scroll */}
             <div className="relative mx-auto aspect-[15/11] w-full max-w-xl overflow-hidden rounded-[2rem] border border-line bg-gradient-to-b from-surface to-cream-200 shadow-e3">
@@ -127,15 +122,7 @@ export default function ProcessStory() {
 
             {/* narrative */}
             <div className="relative">
-              <span className="pill">
-                <span className="relative mr-0.5 flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flame opacity-60" />
-                  <span className="relative h-2 w-2 rounded-full bg-flame" />
-                </span>
-                Watch it being made
-              </span>
-
-              <div className="mt-6 flex gap-1.5">
+              <div className="flex gap-1.5">
                 {CHAPTERS.map((c, i) => <Segment key={c.t} p={scrollYProgress} index={i} />)}
               </div>
 

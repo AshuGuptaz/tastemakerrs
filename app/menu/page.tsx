@@ -70,13 +70,12 @@ function MenuContent() {
     <>
       {/* Header */}
       <PageHeader
-        eyebrow="The menu"
         titleSegments={[
           { text: "Cakes & treats for" },
           { text: "every craving.", className: "text-gradient" },
         ]}
         photos={["/images/gallery/blueberry-cake.jpg", "/images/gallery/floral-birthday.jpg", "/images/gallery/heart-anniversary.jpg"]}
-        subtitle="Filter by category, flavour or price. Eggless options for every cake — just ask."
+        subtitle="Filter by category, flavour or price. Every cake can be made eggless."
       />
       <section className="section">
         <div className="container-x mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 md:mb-6 md:flex-nowrap">
