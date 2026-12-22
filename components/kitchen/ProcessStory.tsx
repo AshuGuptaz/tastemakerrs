@@ -16,6 +16,15 @@ import animationData from "./cake-story.json";
 
 const TOTAL = (animationData as { op: number }).op; // 300 frames @ 30fps
 
+// The first ~1s of the artwork is an empty counter, so scrubbing starts with the
+// bowl already in frame and catches up with real time by the end of chapter one.
+const START = 32;
+const frameAt = (v: number) => {
+  const f = Math.min(TOTAL - 1, Math.max(0, v * (TOTAL - 1)));
+  const end = CHAPTERS[0].to;
+  return f < end ? START + (f / end) * (end - START) : f;
+};
+
 type Chapter = { t: string; d: string; from: number; to: number };
 const CHAPTERS: Chapter[] = [
   { t: "Mix", d: "Fresh eggs, milk, Belgian chocolate and real fruit — hand-whisked into a silky batter, never a pre-mix.", from: 0, to: 78 },
@@ -56,19 +65,19 @@ export default function ProcessStory() {
         autoplay: false,
         animationData: animationData as object,
       });
-      anim.goToAndStop(reduce ? TOTAL - 1 : 0, true);
+      anim.goToAndStop(reduce ? TOTAL - 1 : frameAt(scrollYProgress.get()), true);
       animRef.current = anim;
     });
     return () => {
       mounted = false;
       if (anim) anim.destroy();
     };
-  }, [reduce]);
+  }, [reduce, scrollYProgress]);
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const a = animRef.current;
     if (!a) return;
-    const f = Math.min(TOTAL - 1, Math.max(0, v * (TOTAL - 1)));
+    const f = frameAt(v);
     a.goToAndStop(f, true);
     let i = CHAPTERS.findIndex((c) => f < c.to);
     if (i === -1) i = N - 1;
@@ -102,7 +111,7 @@ export default function ProcessStory() {
   const step = CHAPTERS[active];
 
   return (
-    <section className="relative">
+    <section className="relative md:-mt-20">
       <div ref={containerRef} style={{ height: `${N * 95}vh` }} className="relative">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0">
