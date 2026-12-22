@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ShieldCheck, Mail, Phone, User, RotateCcw, CalendarHeart, MapPin, PackageCheck, ArrowRight, Lock } from "lucide-react";
+import { ShieldCheck, Mail, Phone, User, ArrowRight } from "lucide-react";
 import toast from "react-hot-toast";
 
 type SendRes = {
@@ -28,21 +29,6 @@ function normalizePhone(raw: string): string {
   else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
   return d.slice(0, 10);
 }
-
-const VALUE_PROPS = [
-  { Icon: RotateCcw, title: "One-tap reorder", desc: "Your favourites, back in the cart instantly." },
-  { Icon: CalendarHeart, title: "Occasion reminders", desc: "We nudge you before every big day." },
-  { Icon: MapPin, title: "Saved addresses", desc: "Breeze through checkout, every time." },
-  { Icon: PackageCheck, title: "Live order tracking", desc: "Watch it go from our oven to your door." },
-];
-
-// Drifting decorative motifs on the dark panel (positioned + animation class).
-const FLOATERS = [
-  { e: "🎂", cls: "left-[8%] top-[14%] text-4xl animate-float", d: "0s" },
-  { e: "🧁", cls: "right-[12%] top-[26%] text-3xl animate-float-slow", d: "0.6s" },
-  { e: "🍰", cls: "left-[16%] bottom-[16%] text-3xl animate-float-slow", d: "1.1s" },
-  { e: "✨", cls: "right-[18%] bottom-[24%] text-2xl animate-float", d: "0.3s" },
-];
 
 export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
   const reduce = useReducedMotion();
@@ -125,20 +111,8 @@ export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
   const dest = channels.sms ? `your phone ••• ${phone.slice(-4)}` : "your email";
 
   // Staggered entrance helper (skipped under reduced motion).
-  const enter = (i: number) =>
-    reduce
-      ? {}
-      : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE, delay: 0.15 + i * 0.08 } };
-
   return (
     <section className="relative flex min-h-[calc(100vh-76px)] items-center justify-center overflow-hidden px-4 py-10 md:py-14">
-      {/* ── Living canvas backdrop ── */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-[10%] top-[8%] h-72 w-72 animate-aurora rounded-full bg-[radial-gradient(circle,rgba(240,167,184,0.22),transparent_65%)] blur-3xl" />
-        <div className="absolute bottom-[6%] right-[12%] h-80 w-80 animate-float-slow rounded-full bg-[radial-gradient(circle,rgba(244,207,122,0.18),transparent_66%)] blur-3xl" />
-        <div className="absolute inset-0 bg-grid mask-fade opacity-[0.5]" />
-      </div>
-
       {/* ── The floating split card ── */}
       <m.div
         initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
@@ -147,61 +121,17 @@ export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
         className="grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-line bg-surface shadow-e3 md:rounded-[2.5rem] lg:grid-cols-[1.02fr_1fr]"
       >
         {/* ══ LEFT · brand half (dark) ══ */}
-        <div className="relative overflow-hidden on-dark bg-cocoa px-7 py-7 text-white md:px-10 md:py-10 lg:py-12">
-          {/* animated glow mesh */}
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute left-1/2 top-[-28%] h-[26rem] w-[30rem] -translate-x-1/2 animate-aurora rounded-full bg-[radial-gradient(circle,rgba(240,167,184,0.55),transparent_60%)] blur-2xl" />
-            <div className="absolute bottom-[-30%] right-[-8%] h-72 w-72 animate-float-slow rounded-full bg-[radial-gradient(circle,rgba(253,186,116,0.32),transparent_62%)] blur-2xl" />
-            <div className="absolute inset-0 bg-grid opacity-[0.07]" />
-            {!reduce &&
-              FLOATERS.map((f, i) => (
-                <span key={i} className={`absolute hidden select-none opacity-25 lg:block ${f.cls}`} style={{ animationDelay: f.d }}>
-                  {f.e}
-                </span>
-              ))}
+        <div className="on-dark flex flex-col bg-cocoa text-cream">
+          <div className="relative hidden flex-1 lg:block">
+            <Image src="/images/gallery/lily-cake.jpg" alt="" fill priority sizes="32rem" className="object-cover" />
           </div>
-
-          <div className="relative flex h-full flex-col">
-            <m.div {...enter(0)} className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/v5/lockup-horizontal-reversed.svg" alt="The Taste Makerrs" width={1044} height={280} className="h-10 w-auto select-none" />
-            </m.div>
-
-            <div className="mt-5 lg:mt-auto lg:pt-16">
-              <m.p {...enter(1)} className="text-xs font-semibold uppercase tracking-[0.22em] text-flame-400">
-                Members&apos; table
-              </m.p>
-              <m.h1 {...enter(2)} className="mt-3 font-display text-[clamp(2rem,3.6vw,2.9rem)] font-semibold leading-[1.05] tracking-tighter2">
-                Welcome to the{" "}
-                <span className="bg-gradient-to-r from-flame-400 via-wheat-50 to-flame-400 bg-[length:200%_auto] bg-clip-text text-transparent animate-shine">
-                  sweeter
-                </span>{" "}
-                side.
-              </m.h1>
-              <m.p {...enter(3)} className="mt-4 hidden max-w-sm lg:block text-[0.95rem] leading-relaxed text-white/65">
-                Sign in to reorder in a tap, save your occasions, and follow every cake from our oven to your door.
-              </m.p>
-            </div>
-
-            {/* value props (desktop) */}
-            <ul className="mt-9 hidden space-y-4 lg:block">
-              {VALUE_PROPS.map((v, i) => (
-                <m.li key={v.title} {...enter(4 + i)} className="flex items-start gap-3.5">
-                  <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.08] text-flame-400 ring-1 ring-white/10">
-                    <v.Icon className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="text-sm font-semibold">{v.title}</div>
-                    <div className="text-xs text-white/55">{v.desc}</div>
-                  </div>
-                </m.li>
-              ))}
-            </ul>
-
-            <m.div {...enter(8)} className="mt-8 hidden items-center gap-2 border-t border-white/10 pt-6 text-xs text-white/50 lg:mt-10 lg:flex">
-              <Lock className="h-3.5 w-3.5 text-flame-400" />
-              Passwordless &amp; secure — we send a one-time code, nothing to remember.
-            </m.div>
+          <div className="px-7 py-7 md:px-10 md:py-9">
+            <h1 className="text-balance font-display text-[clamp(1.75rem,3vw,2.4rem)] font-semibold leading-[1.1]">
+              Your cakes, dates and addresses in one place.
+            </h1>
+            <p className="mt-3 hidden max-w-sm leading-relaxed text-cream/80 lg:block">
+              Reorder in a tap, track deliveries, and get a reminder before birthdays.
+            </p>
           </div>
         </div>
 
@@ -239,7 +169,7 @@ export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
               >
                 <h2 className="mt-5 font-display text-3xl font-semibold tracking-tighter2 text-ink">Sign in or join</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-mut">
-                  No password needed — we&apos;ll text or email you a one-time code to confirm it&apos;s you.
+                  No password needed. We&apos;ll text or email you a one-time code to confirm it&apos;s you.
                 </p>
 
                 <div className="mt-6 space-y-3.5">
