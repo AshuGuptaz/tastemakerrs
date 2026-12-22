@@ -87,7 +87,7 @@ export default function OrderHistory() {
       toast.error("Those items are no longer available.");
       return;
     }
-    toast.success(skipped ? `Added ${added} item${added > 1 ? "s" : ""} — ${skipped} no longer available` : "Added to your cart!");
+    toast.success(skipped ? `Added ${added} item${added > 1 ? "s" : ""}. ${skipped} no longer available` : "Added to your cart!");
     router.push("/cart");
   };
 
@@ -109,7 +109,7 @@ export default function OrderHistory() {
     return (
       <div className="rounded-2xl border border-dashed border-line bg-cream-50/50 px-6 py-10 text-center">
         <Package className="mx-auto h-8 w-8 text-ink-mut/50" />
-        <p className="mt-3 text-ink-mut">No orders yet — your first cake is waiting.</p>
+        <p className="mt-3 text-ink-mut">No orders yet. Your first cake is waiting.</p>
         <Link href="/menu" className="btn-accent mt-4">Browse the menu →</Link>
       </div>
     );

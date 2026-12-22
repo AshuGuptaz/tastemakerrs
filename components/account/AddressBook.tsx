@@ -62,7 +62,7 @@ export default function AddressBook({ addresses, onChanged }: { addresses: Addre
   return (
     <div className="space-y-3">
       {addresses.length === 0 && !adding && (
-        <p className="text-sm text-ink-mut">No saved addresses yet — add one for faster checkout.</p>
+        <p className="text-sm text-ink-mut">No saved addresses yet. Add one for faster checkout.</p>
       )}
 
       {addresses.map((a) => (

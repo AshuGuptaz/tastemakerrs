@@ -34,7 +34,7 @@ export default function OccasionsManager({ occasions, onChanged }: { occasions: 
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not save");
-      toast.success("Occasion saved — we'll remind you!");
+      toast.success("Occasion saved. We'll remind you.");
       setForm({ ...BLANK });
       setAdding(false);
       onChanged();
@@ -59,7 +59,7 @@ export default function OccasionsManager({ occasions, onChanged }: { occasions: 
   return (
     <div className="space-y-3">
       {occasions.length === 0 && !adding && (
-        <p className="text-sm text-ink-mut">Save birthdays &amp; anniversaries and we&apos;ll remind you a week before — never miss a celebration.</p>
+        <p className="text-sm text-ink-mut">Save birthdays &amp; anniversaries and we&apos;ll remind you a week before.</p>
       )}
 
       {occasions.map((o) => (
@@ -118,7 +118,7 @@ export default function OccasionsManager({ occasions, onChanged }: { occasions: 
                   className="rounded-xl border border-line bg-cream-50 px-3.5 py-2.5 text-sm text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20 sm:col-span-2"
                 />
               </div>
-              <p className="mt-2 text-xs text-ink-mut">We only use the day &amp; month — reminders repeat every year.</p>
+              <p className="mt-2 text-xs text-ink-mut">We only use the day &amp; month. Reminders repeat every year.</p>
               <div className="mt-3 flex gap-2">
                 <button onClick={save} disabled={busy} className="btn-accent text-sm disabled:opacity-50">{busy ? "Saving…" : "Save occasion"}</button>
                 <button onClick={() => { setAdding(false); setForm({ ...BLANK }); }} className="btn-line text-sm">Cancel</button>

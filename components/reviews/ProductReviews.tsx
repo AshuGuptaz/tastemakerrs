@@ -100,7 +100,7 @@ export default function ProductReviews({ productId, productName }: { productId: 
 
         {!signedIn && (
           <p className="mt-6 rounded-2xl border border-dashed border-line bg-cream-50/60 px-5 py-4 text-sm text-ink-mut">
-            <Link href="/account" className="font-semibold text-flame hover:underline">Sign in</Link> to leave a review — reviews are open to verified buyers only.
+            <Link href="/account" className="font-semibold text-flame hover:underline">Sign in</Link> to leave a review. Reviews are open to verified buyers only.
           </p>
         )}
         {signedIn && !canReview && !hasReviewed && (
@@ -110,14 +110,14 @@ export default function ProductReviews({ productId, productName }: { productId: 
         )}
         {hasReviewed && !writing && (
           <p className="mt-6 flex items-center gap-2 text-sm text-flame-700">
-            <BadgeCheck className="h-4 w-4" /> Thanks for your review — it&apos;s live once approved.
+            <BadgeCheck className="h-4 w-4" /> Thanks for your review. It&apos;s live once approved.
           </p>
         )}
 
         {/* List */}
         <div className="mt-8 space-y-5">
           {reviews.length === 0 ? (
-            <p className="text-ink-mut">No reviews yet — be the first to share how it tasted.</p>
+            <p className="text-ink-mut">No reviews yet. Be the first to share how it tasted.</p>
           ) : (
             reviews.map((r) => (
               <div key={r.id} className="rounded-2xl border border-line bg-white p-5 shadow-e1">

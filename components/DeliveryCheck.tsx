@@ -60,12 +60,12 @@ export default function DeliveryCheck({ productName }: { productName?: string })
       <div id="delivery-pin-result" aria-live="polite" className="mt-3 text-sm">
         {!complete && <p className="text-ink-mut">We deliver across Lucknow. Enter your 6-digit pincode to see timing.</p>}
 
-        {complete && !valid && <p className="text-flame-700">That doesn&apos;t look like a valid pincode — please check it.</p>}
+        {complete && !valid && <p className="text-flame-700">That doesn&apos;t look like a valid pincode. Please check it.</p>}
 
         {serviceable && (
           <div className="space-y-1.5">
             <p className="flex items-center gap-2 font-semibold text-ink">
-              <CheckCircle2 className="h-4 w-4 text-flame" /> Yes — we deliver to {pin}
+              <CheckCircle2 className="h-4 w-4 text-flame" /> Yes, we deliver to {pin}
             </p>
             {sd && (
               <p className="flex items-start gap-2 text-ink-soft">
@@ -76,7 +76,7 @@ export default function DeliveryCheck({ productName }: { productName?: string })
                   </span>
                 ) : (
                   <span>
-                    Today&apos;s same-day cutoff (12 noon) has passed — order now for <strong>delivery tomorrow</strong>.
+                    Today&apos;s same-day cutoff (12 noon) has passed. Order now for <strong>delivery tomorrow</strong>.
                   </span>
                 )}
               </p>
