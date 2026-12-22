@@ -71,10 +71,10 @@ export default function TextReveal({
             style={{ marginBottom: "-0.22em" }}
           >
             <span
-              className={`reveal-word inline-block ${c ?? ""}`}
+              className="reveal-word inline-block"
               style={{ paddingBottom: "0.22em", animationDelay: `${startDelay + i * stagger}ms`, animationDuration: `${duration}s` }}
             >
-              {w}
+              {c ? <span className={c}>{w}</span> : w}
             </span>
           </span>
           {/* real inter-word space between clips (h1 is normal inline flow, not flex) */}

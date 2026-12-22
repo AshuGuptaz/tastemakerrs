@@ -70,9 +70,20 @@ html { scrollbar-gutter: stable; }
   .t-h3 { @apply text-xl font-semibold tracking-tight text-ink md:text-2xl; }
   .t-lead { @apply text-[1.075rem] leading-relaxed text-ink-mut md:text-lg; text-wrap: pretty; }
   .text-center .t-lead { text-wrap: balance; }
-  /* Accent word in a headline: same cocoa on paper, butter on cocoa. The name is
-     historical, there is deliberately no gradient. */
-  .on-dark .text-gradient, .band-dark .text-gradient { color: #F4CF7A; }
+  /* Accent word in a headline: cocoa with a caramel glint that sweeps through,
+     then rests. On cocoa surfaces it is butter with a cream glint. Both ends of
+     the sweep are the plain colour, so the loop has no visible seam. */
+  .text-gradient {
+    --tone: #6A2A1B; --glint: #D9803F;
+    background-image: linear-gradient(100deg, var(--tone) 40%, var(--glint) 50%, var(--tone) 60%);
+    background-size: 250% 100%;
+    background-position: 100% center;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: text-glint 4s ease-in-out infinite;
+  }
+  .on-dark .text-gradient, .band-dark .text-gradient { --tone: #F4CF7A; --glint: #FFFDF6; }
   /* Money figures — Fredoka, tabular where supported */
   .price {
     @apply font-display text-[clamp(2.25rem,4vw,3rem)] text-cocoa;
@@ -268,6 +279,10 @@ html { scrollbar-gutter: stable; }
 @keyframes hero-reveal {
   0%   { filter: blur(10px); opacity: 0; transform: translateY(50px); }
   100% { filter: blur(0);    opacity: 1; transform: none; }
+}
+@keyframes text-glint {
+  0% { background-position: 100% center; }
+  65%, 100% { background-position: 0% center; }
 }
 @keyframes hero-shimmer {
   from { background-position: 200% center; }

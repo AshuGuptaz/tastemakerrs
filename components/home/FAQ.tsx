@@ -51,7 +51,7 @@ export default function FAQ() {
       <div className="container-x">
         <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
           <Reveal className="self-start md:sticky md:top-28">
-            <h2 className="t-h2">Before you order</h2>
+            <h2 className="t-h2">Before you <span className="text-gradient">order</span></h2>
             <p className="t-lead mt-4">If your question isn&apos;t here, message us and we&apos;ll reply on WhatsApp.</p>
             <a
               href={whatsappLink("Hi, I have a question before I order.")}

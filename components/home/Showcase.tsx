@@ -21,7 +21,7 @@ export default function Showcase() {
       <div className="container-x">
         <Reveal className="flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-xl">
-            <h2 className="t-h2">Our bestsellers</h2>
+            <h2 className="t-h2">Our <span className="text-gradient">bestsellers</span></h2>
           </div>
           <Link href="/menu" className="btn-line">
             Full menu
