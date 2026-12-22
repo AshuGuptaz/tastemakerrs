@@ -1,4 +1,4 @@
-import { MessageCircle, Clock, Sparkles, Truck, ArrowRight } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone, Clock, Sparkles, Truck, ArrowRight } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
 import PageHeader from "@/components/ui/PageHeader";
 import Reveal from "@/components/ui/Reveal";
@@ -8,6 +8,18 @@ const PERKS = [
   { Icon: Clock, label: "Replies within 2 hours" },
   { Icon: Sparkles, label: "Custom & photo cakes" },
   { Icon: Truck, label: "Same-day delivery in Lucknow" },
+];
+
+const DIRECT = [
+  { Icon: Phone, title: "Call us", text: "+91 79057 17007", href: "tel:+917905717007", tone: "bg-butter/50" },
+  { Icon: Mail, title: "Email us", text: "tastemakerrs@gmail.com", href: "mailto:tastemakerrs@gmail.com", tone: "bg-blush/50" },
+  {
+    Icon: MapPin,
+    title: "Find our kitchen",
+    text: "20B Water Works Road, Aishbagh, Lucknow, Uttar Pradesh",
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("20B Water Works Road, Aishbagh, Lucknow, Uttar Pradesh")}`,
+    tone: "bg-sage/50",
+  },
 ];
 
 export const metadata: Metadata = {
@@ -30,8 +42,8 @@ export default function ContactPage() {
       />
 
       <section className="section">
-        <div className="container-x">
-          <Reveal className="surface mx-auto max-w-2xl px-6 py-10 text-center shadow-e2 md:px-12 md:py-14">
+        <div className="container-x grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+          <Reveal className="surface px-6 py-10 text-center md:px-12 md:py-12">
             {/* pulsing chat badge */}
             <div className="relative mx-auto grid h-16 w-16 place-items-center">
               <span aria-hidden className="absolute inset-0 animate-ping rounded-2xl bg-flame/20" />
@@ -76,6 +88,25 @@ export default function ContactPage() {
               </a>
             </div>
             <p className="mt-4 text-xs text-ink-mut">Opens WhatsApp with your message ready — just tap send.</p>
+          </Reveal>
+
+          <Reveal delay={0.08} className="grid gap-4 md:max-lg:grid-cols-3 lg:gap-5">
+            {DIRECT.map(({ Icon, title, text, href, tone }) => (
+              <a
+                key={title}
+                href={href}
+                {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="surface surface-hover focus-ring group flex items-center gap-4 p-5 md:max-lg:flex-col md:max-lg:items-start lg:p-6"
+              >
+                <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-cocoa ${tone}`}>
+                  <Icon className="h-6 w-6" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-display text-xl font-semibold text-cocoa">{title}</span>
+                  <span className="mt-0.5 block break-words text-[0.95rem] leading-relaxed text-ink-mut transition-colors group-hover:text-flame">{text}</span>
+                </span>
+              </a>
+            ))}
           </Reveal>
         </div>
       </section>
