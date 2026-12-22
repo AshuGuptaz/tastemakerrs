@@ -22,7 +22,7 @@ export default function RecentlyViewed({ excludeId, limit = 4 }: { excludeId?: s
   if (items.length === 0) return null;
 
   return (
-    <section className="section bg-transparent max-md:py-10">
+    <section className="section bg-transparent">
       <div className="container-x">
         <h2 className="t-h2">Recently <Underlined>viewed</Underlined></h2>
         <div className="mt-6 no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 scroll-px-5 md:mx-0 md:grid md:gap-5 md:overflow-visible md:px-0 md:pb-0 md:mt-8 md:grid-cols-4">

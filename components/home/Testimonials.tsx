@@ -81,7 +81,7 @@ function Row({ items, reverse = false, duration = 42 }: { items: Review[]; rever
 
 export default function Testimonials() {
   return (
-    <section className="section max-md:py-12">
+    <section className="section">
       <div className="container-x">
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="t-eyebrow justify-center">In their words</span>

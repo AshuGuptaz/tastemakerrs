@@ -102,7 +102,7 @@ export default function ProcessStory() {
   const step = CHAPTERS[active];
 
   return (
-    <section className="relative bg-cream-50">
+    <section className="relative">
       <div ref={containerRef} style={{ height: `${N * 95}vh` }} className="relative">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0">

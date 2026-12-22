@@ -7,12 +7,12 @@ import Reveal from "@/components/ui/Reveal";
 export default function Showcase() {
   const items = getBestsellers(8);
   return (
-    <section className="section max-md:py-12">
+    <section className="section">
       <div className="container-x">
         <Reveal className="flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-xl">
             <span className="t-eyebrow">Bestsellers</span>
-            <h2 className="t-h2 mt-4">Baked fresh — <span className="text-gradient">most-loved</span> this week.</h2>
+            <h2 className="t-h2 mt-4">Baked fresh — <span className="text-gradient whitespace-nowrap">most-loved</span> this week.</h2>
           </div>
           <Link href="/menu" className="btn-line group">
             Browse the full menu

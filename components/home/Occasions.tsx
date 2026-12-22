@@ -11,7 +11,7 @@ const OCCASIONS = [
 
 export default function Occasions() {
   return (
-    <section className="section max-md:py-12">
+    <section className="section">
       <div className="container-x">
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="t-eyebrow justify-center">For every occasion</span>

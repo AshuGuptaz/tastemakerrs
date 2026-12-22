@@ -21,7 +21,7 @@ export default function KitchenPage() {
         subtitle="Watch your cake come to life — mixed, baked, frosted and delivered, all by hand."
       />
 
-      <section className="section bg-canvas pb-12 md:pb-16">
+      <section className="section !pb-0">
         <div className="container-x">
           <div className="mx-auto max-w-2xl text-center">
             <span className="t-eyebrow">The process</span>
@@ -35,7 +35,7 @@ export default function KitchenPage() {
 
       <ProcessStory />
 
-      <section className="section bg-surface">
+      <section className="section">
         <div className="container-x grid gap-8 md:grid-cols-3">
           {[
             { t: "FSSAI-registered kitchen", d: "Licensed, pure-veg and audited — hygiene logged daily." },

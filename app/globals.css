@@ -52,7 +52,9 @@ html { scrollbar-gutter: stable; }
   /* ─────────────────────────  Layout  ───────────────────────── */
   .container-x { @apply mx-auto w-full max-w-7xl px-5 md:px-8; }
   .container-tight { @apply mx-auto w-full max-w-6xl px-5 md:px-8; }
-  .section { @apply py-20 md:py-28; }
+  /* One vertical rhythm for the whole site. Two stacked sections add up to
+     96px (phone) / 160px (desktop) — enough to separate, never a blank screen. */
+  .section { @apply py-12 md:py-20; }
 
   /* ─────────────────────────  Typography  ───────────────────────── */
   .t-eyebrow {
@@ -69,9 +71,10 @@ html { scrollbar-gutter: stable; }
     @apply font-display text-[clamp(2rem,3.8vw,3.25rem)] leading-[1.05] text-cocoa;
     font-weight: 600;
     letter-spacing: -0.01em;
+    text-wrap: balance; /* no one-word last lines */
   }
   .t-h3 { @apply text-xl font-semibold tracking-tight text-ink md:text-2xl; }
-  .t-lead { @apply text-[1.075rem] leading-relaxed text-ink-mut md:text-lg; }
+  .t-lead { @apply text-[1.075rem] leading-relaxed text-ink-mut md:text-lg; text-wrap: pretty; }
   .text-gradient {
     @apply bg-gradient-to-r from-flame-500 via-flame-600 to-flame-700 bg-clip-text text-transparent;
   }
