@@ -65,18 +65,18 @@ export default function Packages() {
           </p>
         </Reveal>
 
-        <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 scroll-px-5 md:mx-0 md:grid md:gap-5 md:overflow-visible md:px-0 md:pb-0 mt-8 pt-5 md:mt-14 md:grid-cols-3 md:items-stretch md:gap-6 md:pt-0">
+        <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 scroll-px-5 md:mx-0 md:grid md:gap-5 md:overflow-visible md:px-0 md:pb-0 mt-8 pt-5 md:mt-12 md:grid-cols-3 md:items-stretch md:gap-6 md:pt-0">
           {PACKAGES.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.08} className="w-[82vw] max-w-[22rem] shrink-0 snap-center md:w-auto md:max-w-none">
               <SpotlightCard
                 className={`flex h-full flex-col transition-all duration-300 ${
                   p.popular
-                    ? "rounded-[2rem] border-2 border-flame bg-wheat-50 p-8 shadow-e3 ring-4 ring-flame/10 hover:-translate-y-1"
+                    ? "rounded-[2rem] border-2 border-butter bg-wheat-50 p-8 shadow-e3 ring-4 ring-butter/25 hover:-translate-y-1"
                     : "rounded-[1.5rem] border border-line bg-surface p-8 shadow-e1 hover:-translate-y-1 hover:shadow-e3"
                 }`}
               >
                 {p.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-pill bg-flame px-4 py-1 text-xs font-semibold text-white shadow-glow">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-butter px-4 py-1.5 text-xs font-bold text-cocoa shadow-e2">
                     Most popular
                   </span>
                 )}
@@ -86,7 +86,7 @@ export default function Packages() {
                   <p className="mt-1 text-sm text-ink-mut">{p.serves}</p>
                 </div>
 
-                <Link href="/custom-cake" className="btn-ink mt-7 w-full">
+                <Link href="/custom-cake" className={`mt-7 w-full ${p.popular ? "btn-ink !bg-cocoa !text-cream" : "btn-line"}`}>
                   Order this package
                 </Link>
 
