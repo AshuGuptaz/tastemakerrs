@@ -27,18 +27,18 @@ export default function AddOns() {
       <p className="mt-1 text-sm text-ink-mut">
         {gap > 0 ? <>Add <b>{formatINR(gap)}</b> more to unlock free delivery.</> : "Goes beautifully with what you picked."}
       </p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+      <ul className="mt-4 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
         {picks.map((p) => (
-          <li key={p.id} className="card flex flex-col p-3">
-            <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-surface text-3xl">
+          <li key={p.id} className="card flex items-center gap-3 p-2.5 sm:flex-col sm:items-stretch sm:gap-0 sm:p-3">
+            <div className="relative grid h-16 w-16 shrink-0 place-items-center sm:aspect-[4/3] sm:h-auto sm:w-full overflow-hidden rounded-xl bg-surface text-3xl">
               {p.image.startsWith("/") || p.image.startsWith("http") ? (
                 <Image src={p.image} alt="" fill sizes="(min-width:640px) 160px, 50vw" className="object-cover" />
               ) : (
                 p.image
               )}
             </div>
-            <p className="mt-2 line-clamp-2 text-sm font-semibold text-ink">{p.name}</p>
-            <div className="mt-auto flex items-center justify-between pt-2">
+            <p className="line-clamp-2 min-w-0 flex-1 text-sm sm:mt-2 sm:flex-none font-semibold text-ink">{p.name}</p>
+            <div className="flex shrink-0 items-center justify-between gap-3 sm:mt-auto sm:pt-2">
               <span className="font-display text-flame-700">{formatINR(p.price)}</span>
               <button
                 type="button"

@@ -8,8 +8,9 @@ import { useCart, MAX_QTY } from "@/context/CartContext";
 import Underlined from "@/components/Underlined";
 import DeliveryCheck from "@/components/DeliveryCheck";
 import AddOns from "@/components/AddOns";
+import PopularPicks from "@/components/PopularPicks";
 import { formatINR } from "@/lib/format";
-import { deliveryFee } from "@/lib/pricing";
+import { deliveryFee, FREE_DELIVERY_ABOVE } from "@/lib/pricing";
 
 export default function CartPage() {
   const { items, setQty, remove, subtotal, hydrated } = useCart();
@@ -21,10 +22,10 @@ export default function CartPage() {
   // Avoid flashing the empty-cart state before localStorage rehydrates.
   if (!hydrated) {
     return (
-      <section className="bg-transparent py-16 md:py-24 min-h-[60vh]">
+      <section className="bg-transparent py-10 md:py-14 min-h-[60vh]">
         <div className="container-x">
           <div className="skeleton h-14 w-60 rounded-xl" />
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
+          <div className="mt-8 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_380px]">
             <div className="space-y-4">{[0, 1].map((i) => <div key={i} className="skeleton h-28 rounded-[1.5rem]" />)}</div>
             <div className="skeleton h-72 rounded-[1.5rem]" />
           </div>
@@ -34,19 +35,22 @@ export default function CartPage() {
   }
 
   return (
-    <section className="bg-transparent py-16 md:py-24 min-h-[60vh]">
+    <section className="bg-transparent py-10 md:py-14 min-h-[60vh]">
       <div className="container-x">
-        <h1 className="t-h2 text-[clamp(2.5rem,7vw,5rem)]">Your <Underlined>cart</Underlined>.</h1>
+        <h1 className="t-h2 text-[clamp(2.25rem,5vw,3.5rem)]">Your <Underlined>cart</Underlined>.</h1>
 
         {items.length === 0 ? (
-          <div className="card mt-10 grid place-items-center p-16 text-center">
-            <div className="grid h-20 w-20 place-items-center rounded-full bg-surface text-flame"><ShoppingBag className="h-9 w-9" /></div>
+          <>
+          <div className="card mt-8 grid place-items-center px-6 py-12 text-center">
+            <div className="grid h-20 w-20 place-items-center rounded-full bg-cream text-flame"><ShoppingBag className="h-9 w-9" /></div>
             <p className="mt-4 t-h3">Your cart is empty</p>
             <p className="mt-2 text-ink-mut">Pick something sweet to get started.</p>
             <Link href="/menu" className="btn-accent mt-6">Browse the menu</Link>
           </div>
+          <PopularPicks />
+          </>
         ) : (
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
+          <div className="mt-8 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_380px]">
             <div className="space-y-4">
               {items.map((it, i) => (
                 <m.div
@@ -92,10 +96,15 @@ export default function CartPage() {
                   <li className="flex justify-between"><span className="text-ink-mut">Subtotal</span><span>{formatINR(subtotal)}</span></li>
                   <li className="flex justify-between"><span className="text-ink-mut">Delivery</span><span>{delivery === 0 ? <span className="text-flame-700">FREE</span> : formatINR(delivery)}</span></li>
                 </ul>
-                {subtotal < 999 && (
-                  <p className="mt-3 rounded-2xl bg-surface px-4 py-3 text-xs">
-                    Add <b>{formatINR(999 - subtotal)}</b> more for free delivery.
-                  </p>
+                {subtotal < FREE_DELIVERY_ABOVE && (
+                  <div className="mt-4 rounded-2xl bg-cream-100 px-4 py-3">
+                    <p className="text-sm text-ink-soft">
+                      Add <b>{formatINR(FREE_DELIVERY_ABOVE - subtotal)}</b> more for free delivery.
+                    </p>
+                    <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-cocoa/10">
+                      <div className="h-full rounded-full bg-flame transition-[width] duration-500" style={{ width: `${(subtotal / FREE_DELIVERY_ABOVE) * 100}%` }} />
+                    </div>
+                  </div>
                 )}
                 <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
                   <span className="t-h3">Total</span>
