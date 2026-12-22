@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Magnetic from "@/components/ui/Magnetic";
-import Typewriter from "@/components/ui/Typewriter";
 import CssBlurText from "@/components/ui/CssBlurText";
-import CssShimmerText from "@/components/ui/CssShimmerText";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -103,60 +101,29 @@ export default function Hero() {
         aria-hidden
         className="absolute inset-0 z-[1] bg-gradient-to-t from-[#2A140D]/90 via-[#2A140D]/30 to-[#2A140D]/55"
       />
-      {/* warm ember glow rising from the bottom-left, behind the type */}
-      <div
-        aria-hidden
-        className="absolute inset-0 z-[2] bg-[radial-gradient(80%_60%_at_15%_100%,rgba(240,167,184,0.22),transparent_60%)]"
-      />
-
       {/* content anchored bottom-left, editorial-poster style */}
       <m.div
         style={{ y: contentY, opacity: contentOpacity }}
         className="container-x absolute inset-x-0 bottom-0 z-10 pb-[clamp(3rem,9vh,7rem)] pt-28"
       >
         <div className="max-w-3xl">
-          {/* eyebrow — small-caps over the scrim */}
-          <div
-            style={{ animationDelay: "0.1s" }}
-            className="hero-fade mb-6 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-white/70"
-          >
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flame-400 opacity-60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-flame-400" />
-            </span>
-            Small-batch · Eggless options
-          </div>
-
-          {/* headline — Fraunces, one shimmering accent word (kokonutui Shimmer
-              Text, adapted to `m`/domMax + flame tones). "remembering." continues
-              the exact same per-word stagger rhythm BlurText uses for "Cakes
-              worth" (150ms initial + 300ms/word → its turn lands at 750ms) so the
-              hand-off from blur-in to shimmer-in reads as one continuous cascade,
-              not two separate animations. */}
-          <h1 className="t-display flex flex-wrap items-baseline gap-x-[0.3em] text-white tracking-[-0.015em]">
+          <h1 className="t-display flex flex-wrap items-baseline gap-x-[0.3em] !text-cream">
             <CssBlurText text="Cakes worth" delay={300} stepDuration={0.7} initialDelay={150} />
-            <CssShimmerText text="remembering." delay={0.75} />
+            <CssBlurText text="remembering." delay={300} stepDuration={0.7} initialDelay={750} />
           </h1>
 
-          {/* subtitle — blur-in word by word, then typewriter follows inline */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-2 font-sans text-[clamp(1.05rem,2.2vw,1.9rem)] font-normal leading-snug tracking-tight text-white/75">
-            <CssBlurText text="Baked fresh, made for" delay={130} stepDuration={0.45} initialDelay={950} />
-            <Typewriter
-              words={["birthdays", "weddings", "anniversaries", "you"]}
-              className="font-semibold text-flame-400"
-              startDelay={2200}
-            />
-          </div>
+          <p style={{ animationDelay: "0.9s" }} className="hero-fade mt-4 max-w-md text-lg leading-relaxed text-white/85 md:text-xl">
+            Baked to order in our Lucknow kitchen and delivered the same day.
+          </p>
 
           {/* CTAs — single primary + quiet text link (rating lives in the TrustStrip below) */}
           <div
-            style={{ animationDelay: "1.5s" }}
+            style={{ animationDelay: "1.1s" }}
             className="hero-fade mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center"
           >
             <Magnetic className="block w-full sm:inline-block sm:w-auto">
               <Link href="/menu" className="btn-accent group w-full justify-center px-7 text-[0.95rem]">
                 Order now
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </Magnetic>
             <Link
@@ -170,23 +137,6 @@ export default function Hero() {
         </div>
       </m.div>
 
-      {/* scroll cue — desktop only to avoid overlapping the mobile CTA */}
-      <m.div
-        initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.2, duration: 0.8 }}
-        className="absolute inset-x-0 bottom-5 z-10 hidden justify-center sm:flex"
-      >
-        <span className="flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-white/55">
-          Scroll
-          <m.span
-            animate={reduce ? undefined : { y: [0, 4, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <ChevronDown className="h-4 w-4" />
-          </m.span>
-        </span>
-      </m.div>
     </section>
   );
 }

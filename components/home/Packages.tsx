@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import Image from "next/image";
 import Reveal from "@/components/ui/Reveal";
-import SpotlightCard from "@/components/ui/SpotlightCard";
 
 type Pkg = {
   name: string;
+  img: string;
   price: string;
   serves: string;
   features: string[];
@@ -14,6 +14,7 @@ type Pkg = {
 const PACKAGES: Pkg[] = [
   {
     name: "Petite",
+    img: "/images/gallery/heart-anniversary.jpg",
     price: "₹699",
     serves: "Serves 8–10",
     features: [
@@ -26,6 +27,7 @@ const PACKAGES: Pkg[] = [
   },
   {
     name: "Signature",
+    img: "/images/gallery/silver-jubilee.jpg",
     price: "₹1,499",
     serves: "Serves 20–25",
     popular: true,
@@ -40,6 +42,7 @@ const PACKAGES: Pkg[] = [
   },
   {
     name: "Grand",
+    img: "/images/gallery/wedding-cake.png",
     price: "₹2,999",
     serves: "Serves 40+",
     features: [
@@ -53,57 +56,37 @@ const PACKAGES: Pkg[] = [
   },
 ];
 
+const sentence = (items: string[]) => items.map((t, i) => (i ? t[0].toLowerCase() + t.slice(1) : t)).join(", ") + ".";
+
+/** Packages set like a bakery price list rather than three plan cards. */
 export default function Packages() {
   return (
     <section className="section">
-      <div className="container-x">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="t-eyebrow justify-center">Celebration packages</span>
-          <h2 className="t-h2 mt-4">Pick a <span className="text-gradient">package</span>, leave the rest to us.</h2>
-          <p className="t-lead mx-auto mt-4 max-w-xl">
-            Curated bundles for every occasion — or fully customise your own. Every package is baked fresh and delivered same-day.
-          </p>
+      <div className="container-x grid gap-8 lg:grid-cols-[1fr_2.4fr] lg:gap-14">
+        <Reveal className="self-start lg:sticky lg:top-28">
+          <h2 className="t-h2">Party packages</h2>
+          <p className="t-lead mt-4 max-w-sm">Pick a size, then choose your flavours and design.</p>
         </Reveal>
 
-        <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 scroll-px-5 md:mx-0 md:grid md:gap-5 md:overflow-visible md:px-0 md:pb-0 mt-8 pt-5 md:mt-12 md:grid-cols-3 md:items-stretch md:gap-6 md:pt-0">
-          {PACKAGES.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08} className="w-[82vw] max-w-[22rem] shrink-0 snap-center md:w-auto md:max-w-none">
-              <SpotlightCard
-                className={`flex h-full flex-col transition-all duration-300 ${
-                  p.popular
-                    ? "rounded-[2rem] border-2 border-butter bg-wheat-50 p-8 shadow-e3 ring-4 ring-butter/25 hover:-translate-y-1"
-                    : "rounded-[1.5rem] border border-line bg-surface p-8 shadow-e1 hover:-translate-y-1 hover:shadow-e3"
-                }`}
-              >
-                {p.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-butter px-4 py-1.5 text-xs font-bold text-cocoa shadow-e2">
-                    Most popular
-                  </span>
-                )}
-                <div className="text-center">
-                  <h3 className="t-h3">{p.name}</h3>
-                  <div className="price mt-3">{p.price}</div>
-                  <p className="mt-1 text-sm text-ink-mut">{p.serves}</p>
-                </div>
-
-                <Link href="/custom-cake" className={`mt-7 w-full ${p.popular ? "btn-ink !bg-cocoa !text-cream" : "btn-line"}`}>
-                  Order this package
-                </Link>
-
-                <ul className="mt-7 space-y-3.5">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-3">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-flame/10">
-                        <Check className="h-3.5 w-3.5 text-flame" strokeWidth={3} />
-                      </span>
-                      <span className="text-sm leading-relaxed text-ink-soft">{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </SpotlightCard>
-            </Reveal>
+        <ul className="divide-y divide-cream/20 border-y border-cream/20">
+          {PACKAGES.map((p) => (
+            <li key={p.name} className="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-4 py-6 md:grid-cols-[8.5rem_1fr_auto] md:items-center md:gap-x-8">
+              <span className="relative block aspect-square overflow-hidden rounded-2xl">
+                <Image src={p.img} alt="" fill sizes="136px" className="object-cover" />
+              </span>
+              <div>
+                <h3 className="font-display text-2xl font-semibold text-cream md:text-3xl">{p.name}</h3>
+                <p className="mt-0.5 text-sm font-semibold text-butter">{p.serves}{p.popular && ", our most popular"}</p>
+                <p className="mt-2 hidden max-w-md text-[0.95rem] leading-relaxed text-cream/80 md:block">{sentence(p.features)}</p>
+              </div>
+              <p className="col-span-2 text-[0.95rem] leading-relaxed text-cream/80 md:hidden">{sentence(p.features)}</p>
+              <div className="col-span-2 flex items-center justify-between gap-4 md:col-span-1 md:flex-col md:items-end">
+                <span className="font-display text-3xl font-semibold text-cream">{p.price}</span>
+                <Link href="/custom-cake" aria-label={`Order the ${p.name} package`} className="btn-accent">Order</Link>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
