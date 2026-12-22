@@ -3,18 +3,12 @@ import { Instagram, Facebook, Send, Mail, MapPin, Phone } from "lucide-react";
 
 const linkCls =
   "text-sm text-cream/80 transition-colors hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/30 rounded-md whitespace-nowrap";
-const headingCls = "text-xs font-semibold uppercase tracking-[0.16em] text-cream/70";
+const headingCls = "font-display text-lg font-semibold text-cream";
 
 export default function Footer() {
   return (
-    <footer className="container-x pb-5 md:pb-8">
-      <div className="relative overflow-hidden rounded-[2rem] bg-cocoa p-6 text-cream sm:p-8 md:p-12">
-        {/* warm ambient so the dark bookend feels on-brand, not cold */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute right-[-6%] top-[-30%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(240,167,184,0.28),transparent_62%)] blur-2xl" />
-          <div className="absolute inset-0 bg-grid opacity-[0.05]" />
-        </div>
-
+    <footer className="bg-cocoa text-cream">
+      <div className="container-x py-10 md:py-14">
         <div className="relative z-10 grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-[1.4fr_1fr_1fr_1.2fr] md:gap-10">
           <div className="max-md:col-span-2">
             <Link href="/" aria-label="The Taste Makerrs — home" className="group inline-flex items-center gap-2.5">
@@ -22,7 +16,7 @@ export default function Footer() {
               <img src="/brand/v5/lockup-horizontal-reversed.svg" alt="The Taste Makerrs" width={1044} height={280} className="h-11 w-auto select-none transition-transform duration-300 group-hover:-translate-y-0.5" />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream/80">
-              Small-batch bakery in Lucknow. Baked fresh, delivered with love.
+              Small-batch bakery in Aishbagh, Lucknow.
             </p>
             <div className="mt-5 flex gap-2">
               {[
@@ -69,7 +63,7 @@ export default function Footer() {
           </div>
 
           <div className="max-md:col-span-2">
-            <h2 className={headingCls}>Reach Us</h2>
+            <h2 className={headingCls}>Visit or call</h2>
             <ul className="mt-4 space-y-3 text-sm text-cream/80">
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-butter" />
@@ -89,7 +83,6 @@ export default function Footer() {
 
         <div className="relative z-10 mt-9 flex flex-col items-start justify-between gap-3 border-t border-cream/10 pt-6 text-xs text-cream/70 md:flex-row">
           <p>© {new Date().getFullYear()} The Taste Makerrs. All rights reserved.</p>
-          <p>Baked fresh, delivered with love.</p>
         </div>
       </div>
     </footer>
