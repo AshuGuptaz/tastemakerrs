@@ -82,10 +82,10 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       style={{ rotateX, rotateY, transformPerspective: "1000px" }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-e1 transition-shadow duration-300 ease-out hover:shadow-e3 will-change-transform"
+      className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-e1 transition-shadow duration-300 ease-out hover:shadow-e3 will-change-transform"
     >
       <div className="relative">
-      <Link href={`/product/${product.slug}`} className={`relative grid aspect-[4/3] place-items-center ${product.bg} overflow-hidden`}>
+      <Link href={`/product/${product.slug}`} className={`relative grid aspect-square place-items-center ${product.bg} overflow-hidden`}>
         {product.image.startsWith("/") || product.image.startsWith("http") ? (
           <m.div
             whileHover={{ scale: 1.03 }}
@@ -96,7 +96,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
               src={product.image}
               alt={product.name}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 768px) 72vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover"
             />
           </m.div>
@@ -111,13 +111,8 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
         )}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
         {product.bestseller && (
-          <span className="absolute left-3 top-3 rounded-pill bg-flame px-3 py-1 text-xs font-bold uppercase text-white shadow">
+          <span className="absolute left-2.5 top-2.5 rounded-pill bg-flame px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-cream shadow sm:left-3 sm:top-3 sm:text-[0.7rem]">
             Bestseller
-          </span>
-        )}
-        {product.eggless && (
-          <span className="absolute right-3 top-3 rounded-pill bg-white px-2.5 py-1 text-[10px] font-bold uppercase text-ink shadow">
-            Eggless
           </span>
         )}
       </Link>
@@ -126,29 +121,39 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
         onClick={handleToggleWishlist}
         aria-pressed={saved}
         aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-        className={`absolute bottom-3 right-3 z-10 grid h-9 w-9 place-items-center rounded-pill bg-white/90 shadow backdrop-blur-sm transition-colors ${saved ? "text-flame" : "text-ink-mut hover:text-flame"}`}
+        className={`absolute right-2 top-2 z-10 grid h-10 w-10 place-items-center rounded-pill bg-white/90 shadow focus-ring sm:right-3 sm:top-3 backdrop-blur-sm transition-colors ${saved ? "text-flame" : "text-ink-mut hover:text-flame"}`}
       >
         <Heart className={`h-4 w-4 ${saved ? "fill-flame" : ""}`} />
       </button>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="mb-1 flex items-start justify-between gap-2">
-          <h3 className="min-h-[2.5em] font-display text-xl leading-tight tracking-tight">{product.name}</h3>
-          <span className="shrink-0 font-display text-lg text-flame-700">{formatINR(product.price)}</span>
-        </div>
-        {product.unit && <p className="mb-2 text-xs uppercase tracking-wider text-ink-mut">{product.unit}</p>}
-        <p className="mb-4 line-clamp-2 text-sm text-ink-soft">{product.description}</p>
-
-        <div className="mt-auto flex items-center gap-2">
-          <Link href={`/product/${product.slug}`} className="btn-line flex-1 justify-center">
-            View
+      <div className="flex flex-1 flex-col p-3.5 sm:p-5">
+        <h3 className="line-clamp-2 font-display text-base leading-tight tracking-tight text-ink sm:text-xl">
+          <Link href={`/product/${product.slug}`} className="rounded-md transition-colors hover:text-flame focus-ring">
+            {product.name}
           </Link>
+        </h3>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-mut">
+          {product.unit && <span>{product.unit}</span>}
+          {product.eggless && (
+            <span className="inline-flex items-center gap-1.5">
+              {/* the green veg mark Indian shoppers already scan for */}
+              <span aria-hidden className="grid h-3 w-3 place-items-center rounded-[3px] border border-[#3F7D3A]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#3F7D3A]" />
+              </span>
+              Eggless
+            </span>
+          )}
+        </p>
+        <p className="mt-2 hidden text-sm leading-relaxed text-ink-soft sm:line-clamp-2">{product.description}</p>
+
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3 sm:pt-4">
+          <span className="font-display text-lg font-semibold text-flame-700 sm:text-xl">{formatINR(product.price)}</span>
           <m.button
             onClick={handleAdd}
             whileTap={{ scale: 0.88 }}
             transition={{ type: "spring", stiffness: 400, damping: 17 }}
-            className="grid h-11 w-11 place-items-center rounded-pill bg-flame text-white shadow-soft transition-transform hover:scale-110"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-pill bg-flame text-cream shadow-soft transition-transform hover:scale-110 focus-ring"
             aria-label={added ? `${product.name} added to cart` : `Add ${product.name} to cart`}
           >
             <AnimatePresence mode="wait" initial={false}>
