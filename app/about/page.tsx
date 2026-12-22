@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowRight, Cookie, Hand, Heart, Leaf, Sparkles, Truck } from "lucide-react";
 import CTABanner from "@/components/CTABanner";
 import PageHeader from "@/components/ui/PageHeader";
 import Reveal from "@/components/ui/Reveal";
@@ -25,7 +26,9 @@ export default function AboutPage() {
       <section className="section">
         <div className="container-x grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-center">
           <Reveal>
-            <p className="text-lg leading-relaxed text-ink-soft">
+            <span className="t-eyebrow">How we bake</span>
+            <h2 className="t-h2 mt-4">Slow, careful, <span className="text-gradient">by hand</span>.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-ink-soft">
               The Taste Makerrs began with a simple idea: a cake should taste as good as it looks. We&apos;re a small-batch
               home bakery where every layer is whisked, every buttercream piped, and every box packed by hand.
             </p>
@@ -34,19 +37,19 @@ export default function AboutPage() {
               happily make any of our cakes eggless. No pre-mixes. No shortcuts. Just slow,
               careful baking.
             </p>
-            <Link href="/menu" className="btn-accent mt-8">Explore the menu →</Link>
+            <Link href="/menu" className="btn-accent mt-8">Explore the menu <ArrowRight className="h-4 w-4" /></Link>
           </Reveal>
           <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
-            <div className="card relative aspect-[3/4] overflow-hidden">
+            <div className="card relative aspect-[4/5] overflow-hidden">
               <Image src="https://images.unsplash.com/photo-1559553156-2e97137af16f?auto=format&fit=crop&w=900&q=80" alt="Strawberry cake" fill sizes="(max-width: 768px) 45vw, 22vw" className="object-cover" />
             </div>
-            <div className="card relative aspect-[3/4] overflow-hidden mt-8">
-              <Image src="https://images.unsplash.com/photo-1551404973-7dec6ee9bba7?auto=format&fit=crop&w=900&q=80" alt="Red velvet cupcakes" fill sizes="(max-width: 768px) 45vw, 22vw" className="object-cover" />
+            <div className="card relative aspect-[4/5] overflow-hidden mt-8">
+              <Image src="https://images.unsplash.com/photo-1551404973-7dec6ee9bba7?auto=format&fit=crop&w=900&q=80" alt="Cupcakes with pastel swirls of icing" fill sizes="(max-width: 768px) 45vw, 22vw" className="object-cover object-bottom" />
             </div>
-            <div className="card relative aspect-[3/4] overflow-hidden -mt-4">
+            <div className="card relative aspect-[4/5] overflow-hidden -mt-4">
               <Image src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=900&q=80" alt="Chocolate chip cookies" fill sizes="(max-width: 768px) 45vw, 22vw" className="object-cover" />
             </div>
-            <div className="card relative aspect-[3/4] overflow-hidden mt-4">
+            <div className="card relative aspect-[4/5] overflow-hidden mt-4">
               <Image src="https://images.unsplash.com/photo-1569896254409-ac66c17041d2?auto=format&fit=crop&w=900&q=80" alt="Chocolate truffles" fill sizes="(max-width: 768px) 45vw, 22vw" className="object-cover" />
             </div>
           </Reveal>
@@ -99,7 +102,7 @@ export default function AboutPage() {
                 ))}
               </div>
 
-              <p className="relative mt-11 text-center font-display text-2xl italic text-flame-700 md:text-3xl">
+              <p className="relative mt-11 text-center font-display text-2xl text-flame-700 md:text-3xl">
                 “say it with icing.”
               </p>
             </div>
@@ -111,7 +114,7 @@ export default function AboutPage() {
       <section className="section pt-0">
         <div className="container-x">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem] on-dark bg-cocoa px-6 py-14 md:rounded-[2.5rem] md:px-12 md:py-20">
+            <div className="relative overflow-hidden rounded-[2rem] on-dark bg-cocoa px-6 py-12 md:rounded-[2.5rem] md:px-12 md:py-16">
               <div aria-hidden className="pointer-events-none absolute inset-0">
                 <div className="absolute right-[-6%] top-[-25%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(240,167,184,0.24),transparent_62%)] blur-2xl" />
                 <div className="absolute inset-0 bg-grid opacity-[0.05]" />
@@ -158,18 +161,23 @@ export default function AboutPage() {
       <section className="section pt-0">
         <div className="container-x">
           <h2 className="t-h2 text-center">What we <span className="text-gradient">stand for</span></h2>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
             {[
-              { t: "Small-batch baking", d: "We bake what we sell that day. No leftovers, no compromises." },
-              { t: "Premium ingredients", d: "Belgian chocolate, French butter, Madagascar vanilla, real fruit." },
-              { t: "Inclusive choices", d: "Eggless on every cake. Sugar-conscious recipes." },
-              { t: "Hand-finished", d: "Every flower, drip and pipe is done by hand — no two cakes are identical." },
-              { t: "Fresh delivery", d: "Same-day delivery across Lucknow — as fresh as it left the kitchen." },
-              { t: "Made with love", d: "It sounds clichéd, but you can taste it. Promise." },
+              { Icon: Cookie, tone: "bg-butter/50", t: "Small-batch baking", d: "We bake what we sell that day. No leftovers, no compromises." },
+              { Icon: Sparkles, tone: "bg-blush/50", t: "Premium ingredients", d: "Belgian chocolate, French butter, Madagascar vanilla, real fruit." },
+              { Icon: Leaf, tone: "bg-sage/50", t: "Inclusive choices", d: "Eggless on every cake. Sugar-conscious recipes." },
+              { Icon: Hand, tone: "bg-peri/40", t: "Hand-finished", d: "Every flower, drip and pipe is done by hand — no two cakes are identical." },
+              { Icon: Truck, tone: "bg-butter/50", t: "Fresh delivery", d: "Same-day delivery across Lucknow — as fresh as it left the kitchen." },
+              { Icon: Heart, tone: "bg-blush/50", t: "Made with love", d: "It sounds clichéd, but you can taste it. Promise." },
             ].map((v) => (
-              <div key={v.t} className="card p-6">
-                <div className="t-h3">{v.t}</div>
-                <p className="mt-2 text-sm leading-relaxed text-ink-mut">{v.d}</p>
+              <div key={v.t} className="card flex gap-4 p-6">
+                <span aria-hidden className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-cocoa ${v.tone}`}>
+                  <v.Icon className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="font-display text-xl font-semibold text-cocoa">{v.t}</h3>
+                  <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-mut">{v.d}</p>
+                </div>
               </div>
             ))}
           </div>
