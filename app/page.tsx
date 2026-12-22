@@ -1,7 +1,6 @@
 import AuroraBg from "@/components/home/AuroraBg";
 import Hero from "@/components/home/Hero";
 import TrustStrip from "@/components/home/TrustStrip";
-import Stats from "@/components/home/Stats";
 import Bento from "@/components/home/Bento";
 import SignatureGallery from "@/components/home/SignatureGallery";
 import Occasions from "@/components/home/Occasions";
@@ -25,12 +24,8 @@ export default function HomePage() {
       <AuroraBg />
       <Hero />
 
-      {/* Act 1 — Desire: trust signals, stats, then real cake */}
+      {/* Act 1 — Desire: trust signals, then real cake */}
       <TrustStrip />
-      {/* phones: skip — it repeats the rating strip above and adds scroll */}
-      <div className="hidden md:block">
-        <Stats />
-      </div>
       <RecentlyViewed />
       <SignatureGallery />
 
