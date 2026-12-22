@@ -55,6 +55,8 @@ html { scrollbar-gutter: stable; }
   /* One vertical rhythm for the whole site. Two stacked sections add up to
      96px (phone) / 160px (desktop) — enough to separate, never a blank screen. */
   .section { @apply py-12 md:py-20; }
+  /* the page header has no panel, so its content follows closely */
+  .page-header + .section { @apply pt-7 md:pt-10; }
 
   /* ─────────────────────────  Typography  ───────────────────────── */
   .t-eyebrow {

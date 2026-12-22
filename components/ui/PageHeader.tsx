@@ -1,115 +1,87 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import Reveal from "@/components/ui/Reveal";
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { m, useReducedMotion } from "framer-motion";
 import TextReveal, { type RevealSegment } from "@/components/ui/TextReveal";
 
-/**
- * Dark premium page header (matches the home CTA panel): a near-black rounded
- * panel with an orange gradient glow, a pill eyebrow, a bold white headline
- * (orange-gradient accent words), and a muted subtitle. Used across every inner
- * page so the whole site shares the same premium dark moment.
- */
-// Choreography for the animated (titleSegments) path — eyebrow lands first,
-// words cascade, subtitle settles in after the last word starts.
-const EYEBROW_MS = 60;
-const HEADLINE_START_MS = 240;
-const WORD_STAGGER_MS = 78;
+/** Three of our own cakes for the fan: [left, centre, right]. */
+export type HeaderPhotos = readonly [string, string, string];
 
+const FAN = [
+  { x: "-62%", y: 14, rotate: -9, z: "z-0" },
+  { x: "0%", y: 0, rotate: 0, z: "z-10" },
+  { x: "62%", y: 14, rotate: 9, z: "z-0" },
+] as const;
+
+const EYEBROW_MS = 60;
+const HEADLINE_START_MS = 160;
+const WORD_STAGGER_MS = 70;
+const TITLE_CLS = "t-h2 mt-3 text-[clamp(2.25rem,5vw,4rem)]";
+
+/**
+ * Inner-page header: headline straight on the canvas with a fan of real cakes
+ * beside it. Deliberately has no panel or background, so it never reads as an
+ * empty box. Phones get the text only, which keeps the page's content on the
+ * first screen.
+ */
 export default function PageHeader({
   eyebrow,
   title,
   titleSegments,
   subtitle,
-  scrollFx = false,
+  photos,
 }: {
   eyebrow: string;
-  /** Static headline (all pages). Ignored when `titleSegments` is provided. */
+  /** Static headline. Ignored when `titleSegments` is provided. */
   title?: ReactNode;
-  /**
-   * Opt-in premium path: headline as styled word runs, animated with a masked
-   * word-by-word rise (TextReveal). When set, the eyebrow + subtitle also
-   * choreograph in around it. Gated per-page like scrollFx.
-   */
+  /** Headline as styled word runs, animated word by word. */
   titleSegments?: RevealSegment[];
   subtitle?: string;
-  /**
-   * Opt-in scroll-linked drift + fade on the headline text as the panel scrolls
-   * past. Gated per-page (not a global default) since this component is shared
-   * verbatim across Menu/Kitchen/Offers/About/Contact/Custom-cake/404, and only
-   * Menu has been tuned/verified for it so far.
-   */
-  scrollFx?: boolean;
+  photos: HeaderPhotos;
 }) {
   const reduce = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const active = scrollFx && !reduce;
-  const textY = useTransform(scrollYProgress, [0, 1], active ? [0, -26] : [0, 0]);
-  const textOpacity = useTransform(scrollYProgress, [0, 1], active ? [1, 0.4] : [1, 1]);
-
-  const animated = !!titleSegments?.length;
-  const wordCount = titleSegments?.reduce((n, s) => n + s.text.trim().split(/\s+/).length, 0) ?? 0;
-  // Subtitle waits until the last headline word has begun its rise.
-  const subtitleDelay = (HEADLINE_START_MS + wordCount * WORD_STAGGER_MS) / 1000;
+  const words = titleSegments?.reduce((n, s) => n + s.text.trim().split(/\s+/).length, 0) ?? 0;
+  const rise = (ms: number) =>
+    reduce ? undefined : ({ "--rise": "12px", animationDelay: `${ms}ms` } as React.CSSProperties);
 
   return (
-    <section ref={sectionRef} className="container-x pt-4 md:pt-6">
-      <Reveal>
-        <div className="relative overflow-hidden rounded-[2rem] on-dark bg-cocoa px-6 py-12 text-center md:rounded-[2.5rem] md:px-12 md:py-16">
-          {/* orange glow mesh */}
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute left-1/2 top-[-32%] h-[26rem] w-[34rem] -translate-x-1/2 animate-aurora rounded-full bg-[radial-gradient(circle,rgba(240,167,184,0.50),transparent_60%)] blur-2xl" />
-            <div className="absolute bottom-[-45%] right-[6%] h-72 w-72 animate-float-slow rounded-full bg-[radial-gradient(circle,rgba(253,186,116,0.35),transparent_62%)] blur-2xl" />
-            <div className="absolute bottom-[-30%] left-[4%] h-64 w-64 animate-float rounded-full bg-[radial-gradient(circle,rgba(234,88,12,0.30),transparent_64%)] blur-2xl" />
-            <div className="absolute inset-0 bg-grid opacity-[0.06]" />
-          </div>
-
-          <m.div className="relative z-10" style={active ? { y: textY, opacity: textOpacity } : undefined}>
-            <span
-              className={`${animated && !reduce ? "reveal-rise " : ""}gradient-ring relative inline-flex items-center gap-2.5 overflow-hidden rounded-pill bg-white/[0.07] px-4 py-[0.45rem] text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/70 backdrop-blur-sm`}
-              style={animated && !reduce ? ({ "--rise": "10px", animationDelay: `${EYEBROW_MS}ms` } as React.CSSProperties) : undefined}
-            >
-              {/* shine sweep */}
-              <span
-                aria-hidden
-                className="animate-shine pointer-events-none absolute inset-0"
-                style={{ background: "linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.11) 50%, transparent 75%)", backgroundSize: "200% 100%" }}
-              />
-              {/* ping dot */}
-              <span className="relative flex h-[5px] w-[5px] shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flame-400 opacity-60" />
-                <span className="relative h-[5px] w-[5px] rounded-full bg-flame-400 shadow-[0_0_5px_2px_rgba(240,167,184,0.65)]" />
-              </span>
-              {eyebrow}
-            </span>
-            {animated ? (
-              <TextReveal
-                segments={titleSegments!}
-                className="font-display mx-auto mt-6 max-w-3xl text-balance text-[clamp(2.2rem,5vw,3.8rem)] font-semibold leading-[1.05] tracking-tighter2 text-white"
-                startDelay={HEADLINE_START_MS}
-                stagger={WORD_STAGGER_MS}
-              />
-            ) : (
-              <h1 className="font-display mx-auto mt-6 max-w-3xl text-balance text-[clamp(2.2rem,5vw,3.8rem)] font-semibold leading-[1.05] tracking-tighter2 text-white">
-                {title}
-              </h1>
-            )}
-            {subtitle &&
-              (animated && !reduce ? (
-                <p
-                  className="reveal-rise mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-white/65 md:text-lg"
-                  style={{ "--rise": "14px", "--blur": "6px", animationDelay: `${subtitleDelay * 1000}ms`, animationDuration: "0.8s" } as React.CSSProperties}
-                >
-                  {subtitle}
-                </p>
-              ) : (
-                <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-white/65 md:text-lg">{subtitle}</p>
-              ))}
-          </m.div>
+    <section className="page-header container-x pt-7 md:pt-8">
+      <div className="grid items-center gap-8 md:grid-cols-[1.15fr_1fr] lg:gap-12">
+        <div>
+          <p className={`t-eyebrow ${reduce ? "" : "reveal-rise"}`} style={rise(EYEBROW_MS)}>
+            {eyebrow}
+          </p>
+          {titleSegments?.length ? (
+            <TextReveal segments={titleSegments} className={TITLE_CLS} startDelay={HEADLINE_START_MS} stagger={WORD_STAGGER_MS} />
+          ) : (
+            <h1 className={TITLE_CLS}>{title}</h1>
+          )}
+          {subtitle && (
+            <p className={`t-lead mt-4 max-w-lg ${reduce ? "" : "reveal-rise"}`} style={rise(HEADLINE_START_MS + words * WORD_STAGGER_MS)}>
+              {subtitle}
+            </p>
+          )}
         </div>
-      </Reveal>
+
+        <div aria-hidden className="relative hidden h-64 md:block lg:h-[19rem]">
+          {photos.map((src, i) => {
+            const f = FAN[i];
+            return (
+              <m.div
+                key={src}
+                initial={reduce ? false : { x: "0%", y: 24, rotate: 0, opacity: 0 }}
+                animate={{ x: f.x, y: f.y, rotate: f.rotate, opacity: 1 }}
+                whileHover={reduce ? undefined : { y: f.y - 8 }}
+                transition={{ type: "spring", stiffness: 120, damping: 18, delay: reduce ? 0 : 0.15 }}
+                className={`absolute inset-y-3 left-1/2 -ml-[5.25rem] w-[10.5rem] overflow-hidden rounded-[1.5rem] border-[5px] border-surface bg-cream shadow-e3 lg:-ml-[6.5rem] lg:w-[13rem] ${f.z}`}
+              >
+                <Image src={src} alt="" fill sizes="(max-width: 1024px) 168px, 208px" className="object-cover" />
+              </m.div>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }

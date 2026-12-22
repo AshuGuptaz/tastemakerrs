@@ -20,17 +20,17 @@ export default function AboutPage() {
           { text: "Made in a kitchen, shared with" },
           { text: "love.", className: "text-gradient" },
         ]}
+        photos={["/images/gallery/candle-cake.jpg", "/images/gallery/anniversary-cake.png", "/images/gallery/bouquet-cake.jpg"]}
         subtitle="A small-batch home bakery where every layer is whisked, every buttercream piped, and every box packed by hand."
       />
 
       <section className="section">
-        <div className="container-x grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-center">
-          <Reveal>
+        <div className="container-x grid gap-10 md:grid-cols-[0.95fr_1.05fr] md:items-center md:gap-14">
+          <Reveal className="md:order-last">
             <span className="t-eyebrow">How we bake</span>
             <h2 className="t-h2 mt-4">Slow, careful, <span className="text-gradient">by hand</span>.</h2>
             <p className="mt-5 text-lg leading-relaxed text-ink-soft">
-              The Taste Makerrs began with a simple idea: a cake should taste as good as it looks. We&apos;re a small-batch
-              home bakery where every layer is whisked, every buttercream piped, and every box packed by hand.
+              The Taste Makerrs began with a simple idea: a cake should taste as good as it looks.
             </p>
             <p className="mt-4 leading-relaxed text-ink-mut">
               We use premium ingredients — Madagascar vanilla, Belgian chocolate, fresh seasonal fruit — and we&apos;ll

@@ -19,20 +19,9 @@ export default function KitchenPage() {
           { text: "kitchen", className: "text-gradient" },
           { text: "to your door." },
         ]}
+        photos={["/images/gallery/rectangle-cake.jpg", "/images/gallery/lily-cake.jpg", "/images/gallery/cupcake-bouquet.png"]}
         subtitle="Watch your cake come to life — mixed, baked, frosted and delivered, all by hand."
       />
-
-      <section className="section !pb-0">
-        <div className="container-x">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="t-eyebrow">The process</span>
-            <h2 className="t-h2 mt-3">The journey of your <span className="text-gradient">cake</span></h2>
-            <p className="t-lead mx-auto mt-4 max-w-xl">
-              Scroll to watch every order come together — from raw ingredients to your doorstep.
-            </p>
-          </div>
-        </div>
-      </section>
 
       <ProcessStory />
 

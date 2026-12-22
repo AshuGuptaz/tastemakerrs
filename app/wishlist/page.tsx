@@ -20,6 +20,7 @@ export default function WishlistPage() {
       <PageHeader
         eyebrow="Saved for later"
         title="Your wishlist."
+        photos={["/images/gallery/mug-cake.jpg", "/images/gallery/lily-cake.jpg", "/images/gallery/top-cake.png"]}
         subtitle="Everything you've hearted, in one place — ready whenever you are."
       />
 

@@ -66,13 +66,13 @@ export default function TextReveal({
           <span
             aria-hidden
             className="inline-block overflow-hidden align-bottom"
-            // pb/-mb pair gives descenders (g, y, p) room inside the clip so the
+            // The word's own pb (below) + this -mb give descenders (g, y, p) room in the clip so the
             // rising mask never shears them; align-bottom keeps the baseline honest.
-            style={{ paddingBottom: "0.14em", marginBottom: "-0.14em" }}
+            style={{ marginBottom: "-0.22em" }}
           >
             <span
               className={`reveal-word inline-block ${c ?? ""}`}
-              style={{ animationDelay: `${startDelay + i * stagger}ms`, animationDuration: `${duration}s` }}
+              style={{ paddingBottom: "0.22em", animationDelay: `${startDelay + i * stagger}ms`, animationDuration: `${duration}s` }}
             >
               {w}
             </span>

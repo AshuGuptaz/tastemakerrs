@@ -75,10 +75,10 @@ function MenuContent() {
           { text: "Cakes & treats for" },
           { text: "every craving.", className: "text-gradient" },
         ]}
+        photos={["/images/gallery/blueberry-cake.jpg", "/images/gallery/floral-birthday.jpg", "/images/gallery/heart-anniversary.jpg"]}
         subtitle="Filter by category, flavour or price. Eggless options for every cake — just ask."
-        scrollFx
       />
-      <section className="section bg-transparent !pt-8 md:!pt-10">
+      <section className="section">
         <div className="container-x mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 md:mb-6 md:flex-nowrap">
           <div className="relative w-full md:max-w-xl">
             <label htmlFor="menu-search" className="sr-only">Search the menu</label>
@@ -179,13 +179,13 @@ export default function MenuPage() {
     <Suspense
       fallback={
         <>
-          <section className="bg-surface py-16 md:py-24">
+          <section className="page-header pt-7 md:pt-8">
             <div className="container-x">
               <div className="skeleton h-16 w-2/3 max-w-md rounded-xl" />
               <div className="skeleton mt-5 h-4 w-1/2 max-w-sm rounded-md" />
             </div>
           </section>
-          <section className="section bg-transparent !pt-8 md:!pt-10">
+          <section className="section">
             <div className="container-x grid gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
               <div className="skeleton hidden h-96 rounded-xl2 md:block" />
               <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
