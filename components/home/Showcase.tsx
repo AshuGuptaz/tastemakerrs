@@ -4,8 +4,19 @@ import { getBestsellers } from "@/lib/products";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/ui/Reveal";
 
+/**
+ * Four cakes plus one bestseller from every other category, so the grid shows
+ * the range instead of eight cakes and two muffins sharing a photo.
+ */
+function pickShowcase(limit = 8) {
+  const seen: Record<string, number> = {};
+  return getBestsellers(Infinity)
+    .filter((p) => (seen[p.category] = (seen[p.category] ?? 0) + 1) <= (p.category === "cakes" ? 4 : 1))
+    .slice(0, limit);
+}
+
 export default function Showcase() {
-  const items = getBestsellers(8);
+  const items = pickShowcase();
   return (
     <section className="section">
       <div className="container-x">
