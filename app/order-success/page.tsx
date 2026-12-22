@@ -67,7 +67,7 @@ function OrderSuccessInner() {
   // fake a confirmation (and don't clear the cart).
   if (!id || verified === false) {
     return (
-      <section className="bg-transparent py-20 md:py-32 min-h-[70vh]">
+      <section className="bg-transparent py-12 md:py-20 min-h-[70vh]">
         <div className="container-x max-w-xl text-center">
           <h1 className="t-h2">We couldn&apos;t find that order</h1>
           <p className="mt-4 text-ink-soft">
@@ -84,7 +84,7 @@ function OrderSuccessInner() {
 
   if (verified === null) {
     return (
-      <section className="bg-transparent py-20 md:py-32 min-h-[70vh]">
+      <section className="bg-transparent py-12 md:py-20 min-h-[70vh]">
         <div className="container-x grid place-items-center text-center">
           <div className="skeleton h-24 w-24 rounded-full" />
           <div className="skeleton mt-6 h-12 w-72 max-w-full rounded-xl" />
@@ -95,7 +95,7 @@ function OrderSuccessInner() {
   }
 
   return (
-    <section className="bg-transparent py-20 md:py-32 min-h-[70vh]">
+    <section className="bg-transparent py-12 md:py-20 min-h-[70vh]">
       <div className="container-x text-center">
         <m.div initial={{ scale: reduce ? 1 : 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 260, damping: 22, mass: 0.9 }} className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-flame text-white">
           <CheckCircle2 className="h-14 w-14" />
@@ -128,7 +128,7 @@ function OrderSuccessInner() {
 export default function OrderSuccessPage() {
   return (
     <Suspense fallback={
-      <section className="bg-transparent py-20 md:py-32 min-h-[70vh]">
+      <section className="bg-transparent py-12 md:py-20 min-h-[70vh]">
         <div className="container-x grid place-items-center text-center">
           <div className="skeleton h-24 w-24 rounded-full" />
           <div className="skeleton mt-6 h-12 w-72 max-w-full rounded-xl" />

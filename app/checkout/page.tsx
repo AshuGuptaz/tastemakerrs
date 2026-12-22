@@ -517,7 +517,7 @@ export default function CheckoutPage() {
     return (
       // min-h approximates the real form's height so the footer doesn't jump down
       // (CLS ~0.18) when the form replaces this skeleton.
-      <section className="bg-transparent py-16 md:py-24 min-h-[1900px] lg:min-h-[1050px]">
+      <section className="bg-transparent py-10 md:py-14 min-h-[1900px] lg:min-h-[1050px]">
         <div className="container-x">
           <div className="skeleton h-14 w-56 rounded-xl" />
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -530,9 +530,9 @@ export default function CheckoutPage() {
   }
 
   return (
-    <section className="bg-transparent py-16 md:py-24">
+    <section className="bg-transparent py-10 md:py-14">
       <div className="container-x">
-        <h1 className="t-display">Checkout</h1>
+        <h1 className="t-h2 text-[clamp(2.25rem,5vw,3.5rem)]">Checkout</h1>
 
         <div className="mt-8 grid gap-8 pb-8 lg:grid-cols-[1fr_380px] lg:pb-0">
           <div className="space-y-6">
