@@ -56,7 +56,7 @@ export default function ProductDetail({
 
   return (
     <>
-      <section className="bg-surface py-10 md:py-16">
+      <section className="pb-4 pt-8 md:pt-10">
         <div className="container-x">
           <nav aria-label="Breadcrumb" className="mb-6 text-sm text-ink-mut">
             <Link href="/menu" className="hover:text-flame">Menu</Link>
@@ -66,7 +66,7 @@ export default function ProductDetail({
             <span className="text-ink" aria-current="page">{product.name}</span>
           </nav>
 
-          <div className="grid gap-10 md:grid-cols-2">
+          <div className="grid gap-7 md:grid-cols-2 md:gap-12">
             <m.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -91,12 +91,20 @@ export default function ProductDetail({
                   Bestseller
                 </span>
               )}
+              <button
+                onClick={toggleWishlist}
+                aria-pressed={saved}
+                aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+                className={`focus-ring absolute right-4 top-4 z-10 grid h-12 w-12 place-items-center rounded-pill bg-white/90 shadow-e2 backdrop-blur-sm transition-colors ${saved ? "text-flame" : "text-ink-mut hover:text-flame"}`}
+              >
+                <Heart className={`h-5 w-5 ${saved ? "fill-flame" : ""}`} />
+              </button>
             </m.div>
 
             <div>
               <p className="text-sm uppercase tracking-wider text-ink-mut">{categoryLabel}{product.unit && ` · ${product.unit}`}</p>
               <h1 className="t-h2 mt-2 text-[clamp(2.2rem,5vw,4rem)]">{product.name}</h1>
-              <p className="mt-3 font-display text-3xl text-flame-700">{formatINR(product.price)}</p>
+              <p className="mt-3 font-display text-3xl font-semibold text-flame-700">{formatINR(product.price)}</p>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {product.eggless && <span className="pill"><Leaf className="h-3.5 w-3.5 text-flame" /> Eggless option</span>}
@@ -109,7 +117,7 @@ export default function ProductDetail({
               <p className="mt-6 leading-relaxed text-ink-soft">{product.description}</p>
 
               {/* Qty + add */}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-1 rounded-pill border border-line bg-white">
                   <button
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -133,31 +141,22 @@ export default function ProductDetail({
                 <m.button
                   onClick={handleAdd}
                   whileTap={{ scale: 0.96 }}
-                  className="btn-accent min-w-[12rem] justify-center"
+                  className="btn-accent min-w-[11rem] flex-1 justify-center"
                 >
                   {added ? <><Check className="h-4 w-4" /> Added to cart</> : `Add to Cart · ${formatINR(product.price * qty)}`}
                 </m.button>
 
                 {product.customizable && (
-                  <Link href={`/custom-cake?base=${product.slug}`} className="btn-line">
+                  <Link href={`/custom-cake?base=${product.slug}`} className="btn-line w-full">
                     <Sparkles className="h-4 w-4" /> Customize this cake
                   </Link>
                 )}
-
-                <button
-                  onClick={toggleWishlist}
-                  aria-pressed={saved}
-                  aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-                  className={`focus-ring grid h-11 w-11 place-items-center rounded-pill border border-line bg-white transition-colors ${saved ? "border-flame/40 text-flame" : "text-ink-mut hover:text-flame"}`}
-                >
-                  <Heart className={`h-5 w-5 ${saved ? "fill-flame" : ""}`} />
-                </button>
               </div>
 
               <DeliveryCheck productName={product.name} />
 
               {/* Trust */}
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
                 <div className="flex items-center gap-2 text-sm text-ink-soft"><Truck className="h-4 w-4 text-flame" /> Same-day delivery</div>
                 <div className="flex items-center gap-2 text-sm text-ink-soft"><Shield className="h-4 w-4 text-flame" /> FSSAI-certified kitchen</div>
                 <div className="flex items-center gap-2 text-sm text-ink-soft"><Sparkles className="h-4 w-4 text-flame" /> Baked fresh, never frozen</div>
@@ -171,7 +170,7 @@ export default function ProductDetail({
         <section className="section bg-transparent">
           <div className="container-x">
             <h2 className="t-h2">You may also <Underlined>love</Underlined></h2>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 md:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:mt-8 md:grid-cols-4">
               {related.map((p, i) => (
                 <ProductCard key={p.id} product={p} index={i} />
               ))}
