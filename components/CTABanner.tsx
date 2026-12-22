@@ -1,6 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
+
+const CAKES = [
+  { src: "/images/gallery/silver-jubilee.jpg", cls: "-left-6 top-10 -rotate-12 xl:left-2" },
+  { src: "/images/gallery/heart-anniversary.jpg", cls: "left-16 -bottom-14 rotate-6 xl:left-32" },
+  { src: "/images/gallery/wedding-cake.png", cls: "-right-6 top-10 rotate-12 xl:right-2" },
+  { src: "/images/gallery/choco-drip.jpg", cls: "right-16 -bottom-14 -rotate-6 xl:right-32" },
+];
 
 /**
  * Dark premium CTA panel used at the bottom of inner pages — mirrors the home
@@ -20,6 +28,15 @@ export default function CTABanner() {
               <div className="absolute inset-0 bg-grid opacity-[0.07]" />
             </div>
 
+            {/* our cakes frame the message, so the panel is never an empty box */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
+              {CAKES.map((c) => (
+                <span key={c.src} className={`absolute block h-52 w-40 overflow-hidden rounded-[1.5rem] border-4 border-cream shadow-e3 ${c.cls}`}>
+                  <Image src={c.src} alt="" fill sizes="160px" className="object-cover" />
+                </span>
+              ))}
+            </div>
+
             <div className="relative z-10">
               <span className="gradient-ring relative inline-flex items-center gap-2.5 overflow-hidden rounded-pill bg-white/[0.07] px-4 py-[0.45rem] text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/70 backdrop-blur-sm">
                 <span aria-hidden className="animate-shine pointer-events-none absolute inset-0" style={{ background: "linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.11) 50%, transparent 75%)", backgroundSize: "200% 100%" }} />
@@ -29,10 +46,10 @@ export default function CTABanner() {
                 </span>
                 Let&apos;s make plans
               </span>
-              <h2 className="font-display mx-auto mt-6 max-w-3xl text-balance text-[clamp(2.1rem,4.5vw,3.6rem)] font-semibold leading-[1.05] tracking-tighter2 text-white">
+              <h2 className="font-display mx-auto mt-6 max-w-3xl text-balance lg:max-w-xl text-[clamp(2.1rem,4.5vw,3.6rem)] font-semibold leading-[1.05] tracking-tighter2 text-white">
                 Let&apos;s make something sweet together.
               </h2>
-              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/65">
+              <p className="mx-auto mt-5 max-w-xl text-balance text-base lg:max-w-md leading-relaxed text-white/65">
                 Order a cake in minutes or tell us about your event — same-day delivery, baked fresh this morning.
               </p>
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
