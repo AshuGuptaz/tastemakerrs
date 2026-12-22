@@ -7,6 +7,7 @@ import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Magnetic from "@/components/ui/Magnetic";
 import CssBlurText from "@/components/ui/CssBlurText";
+import CssShimmerText from "@/components/ui/CssShimmerText";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -109,7 +110,7 @@ export default function Hero() {
         <div className="max-w-3xl">
           <h1 className="t-display flex flex-wrap items-baseline gap-x-[0.3em] !text-cream">
             <CssBlurText text="Cakes worth" delay={300} stepDuration={0.7} initialDelay={150} />
-            <CssBlurText text="remembering." delay={300} stepDuration={0.7} initialDelay={750} />
+            <CssShimmerText text="remembering." delay={0.75} />
           </h1>
 
           <p style={{ animationDelay: "0.9s" }} className="hero-fade mt-4 max-w-md text-lg leading-relaxed text-white/85 md:text-xl">
