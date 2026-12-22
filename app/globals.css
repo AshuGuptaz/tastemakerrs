@@ -75,6 +75,7 @@ html { scrollbar-gutter: stable; }
   }
   .t-h3 { @apply text-xl font-semibold tracking-tight text-ink md:text-2xl; }
   .t-lead { @apply text-[1.075rem] leading-relaxed text-ink-mut md:text-lg; text-wrap: pretty; }
+  .text-center .t-lead { text-wrap: balance; }
   .text-gradient {
     @apply bg-gradient-to-r from-flame-500 via-flame-600 to-flame-700 bg-clip-text text-transparent;
   }
