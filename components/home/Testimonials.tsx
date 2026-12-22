@@ -24,7 +24,7 @@ function Card({ r }: { r: Review }) {
     <m.figure
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 300, damping: 22 }}
-      className="surface w-[300px] shrink-0 p-6 sm:w-[350px]"
+      className="surface flex w-[300px] shrink-0 flex-col p-6 sm:w-[350px]"
     >
       <div className="mb-3 flex gap-0.5 text-flame">
         {Array.from({ length: 5 }).map((_, i) => (
@@ -32,7 +32,7 @@ function Card({ r }: { r: Review }) {
         ))}
       </div>
       <blockquote className="text-[0.95rem] leading-relaxed text-ink-soft">&ldquo;{r.quote}&rdquo;</blockquote>
-      <figcaption className="mt-5 flex items-center gap-3">
+      <figcaption className="mt-auto flex pt-5 items-center gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-flame font-semibold text-white">{r.name.charAt(0)}</span>
         <span>
           <span className="block text-sm font-semibold text-ink">{r.name}</span>
@@ -89,7 +89,7 @@ export default function Testimonials() {
         </Reveal>
       </div>
 
-      <div className="relative mt-8 md:mt-12">
+      <div className="relative mt-8 md:mt-10">
         <div className="space-y-5">
           <Row items={REVIEWS.slice(0, 5)} duration={40} />
           <div className="hidden md:block">
@@ -97,8 +97,8 @@ export default function Testimonials() {
           </div>
         </div>
         {/* edge fades to the warm canvas */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-[#F6E7C9] to-transparent md:w-40" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-[#F6E7C9] to-transparent md:w-40" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#F6E7C9] to-transparent md:w-28" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#F6E7C9] to-transparent md:w-28" />
       </div>
     </section>
   );

@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Plus } from "lucide-react";
+import { MessageCircle, Plus } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { FAQS } from "@/lib/faqs";
+import { whatsappLink } from "@/lib/site";
 
 
 function Item({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
@@ -47,12 +48,20 @@ export default function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <section className="section">
-      <div className="container-tight">
-        <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-          <Reveal>
+      <div className="container-x">
+        <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+          <Reveal className="self-start md:sticky md:top-28">
             <span className="t-eyebrow">Good to know</span>
             <h2 className="t-h2 mt-4">Questions, <span className="text-gradient">answered</span>.</h2>
             <p className="t-lead mt-4">Everything you need before you order. Still curious? We&apos;re a message away.</p>
+            <a
+              href={whatsappLink("Hi, I have a question before I order.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-line mt-6"
+            >
+              <MessageCircle className="h-4 w-4 text-flame" /> Ask us on WhatsApp
+            </a>
           </Reveal>
           <Reveal delay={0.06}>
             <div>
