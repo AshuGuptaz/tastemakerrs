@@ -78,9 +78,9 @@ function MenuContent() {
         subtitle="Filter by category, flavour or price. Eggless options for every cake — just ask."
         scrollFx
       />
-      <section className="section bg-transparent">
-        <div className="container-x">
-          <div className="relative mb-6 max-w-xl">
+      <section className="section bg-transparent !pt-8 md:!pt-10">
+        <div className="container-x mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 md:mb-6 md:flex-nowrap">
+          <div className="relative w-full md:max-w-xl">
             <label htmlFor="menu-search" className="sr-only">Search the menu</label>
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mut/70" />
             <input
@@ -105,41 +105,41 @@ function MenuContent() {
               </button>
             )}
           </div>
+          <div className="flex w-full items-center justify-between gap-4 md:w-auto md:justify-end">
+            <p className="whitespace-nowrap text-sm text-ink-mut">
+              <AnimatePresence mode="wait">
+                <m.span
+                  key={filtered.length}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  transition={{ duration: 0.22 }}
+                  className="inline-block font-semibold text-ink"
+                >
+                  {filtered.length}
+                </m.span>
+              </AnimatePresence>{" "}
+              {filtered.length === 1 ? "treat" : "treats"}
+              {cat !== "all" && <> in {CATEGORY_META[cat as Category].label}</>}
+            </p>
+            <label className="sr-only" htmlFor="menu-sort">Sort treats</label>
+            <select
+              id="menu-sort"
+              value={sort}
+              onChange={(e) => update("sort", e.target.value)}
+              className="rounded-pill border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink shadow-e1 focus:outline-none focus:ring-2 focus:ring-flame/30"
+            >
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </div>
         </div>
-        <div className="container-x grid items-start gap-8 md:grid-cols-[280px_1fr]">
+        <div className="container-x grid items-start gap-5 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8">
           <Filters cat={cat} flavor={flavor} bestseller={bestseller} max={max} />
 
           <div>
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <p className="text-sm text-ink-mut">
-                <AnimatePresence mode="wait">
-                  <m.span
-                    key={filtered.length}
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    transition={{ duration: 0.22 }}
-                    className="inline-block font-semibold text-ink"
-                  >
-                    {filtered.length}
-                  </m.span>
-                </AnimatePresence>{" "}
-                {filtered.length === 1 ? "treat" : "treats"}
-                {cat !== "all" && <> in {CATEGORY_META[cat as Category].label}</>}
-              </p>
-              <label className="sr-only" htmlFor="menu-sort">Sort treats</label>
-              <select
-                id="menu-sort"
-                value={sort}
-                onChange={(e) => update("sort", e.target.value)}
-                className="rounded-pill border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink shadow-e1 focus:outline-none focus:ring-2 focus:ring-flame/30"
-              >
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
-                <option value="name">Name A–Z</option>
-              </select>
-            </div>
             {sorted.length === 0 ? (
               <div className="card p-10 text-center">
                 <p className="t-h3">No treats found</p>
@@ -185,8 +185,8 @@ export default function MenuPage() {
               <div className="skeleton mt-5 h-4 w-1/2 max-w-sm rounded-md" />
             </div>
           </section>
-          <section className="section bg-transparent">
-            <div className="container-x grid gap-8 md:grid-cols-[280px_1fr]">
+          <section className="section bg-transparent !pt-8 md:!pt-10">
+            <div className="container-x grid gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
               <div className="skeleton hidden h-96 rounded-xl2 md:block" />
               <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, i) => (
