@@ -129,16 +129,16 @@ function CustomCakeContent() {
       />
 
       <section className="section bg-transparent">
-        <div className="container-x grid gap-8 pb-28 lg:grid-cols-[1fr_380px] lg:pb-0">
-          <m.div initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="space-y-8">
+        <div className="container-x grid gap-5 pb-16 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8 lg:pb-0">
+          <m.div initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="space-y-5">
             {/* Flavor */}
             <div className="card p-6">
-              <h3 className="t-h3">1 · Flavor</h3>
+              <h3 className="t-h3">1 · Flavour</h3>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {FLAVORS.map((f) => (
                   <button key={f.id} type="button" onClick={() => setFlavor(f.id)}
                     className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/40 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
-                      flavor === f.id ? "border-flame bg-flame/5 ring-2 ring-flame/30" : "border-line bg-white hover:border-line"
+                      flavor === f.id ? "border-flame bg-flame/5 ring-2 ring-flame/30" : "border-line bg-white hover:border-flame/40"
                     }`}>
                     <span className="font-semibold">{f.label}</span>
                     <span className="text-sm text-ink-mut">{f.price ? `+${formatINR(f.price)}` : "Included"}</span>
@@ -154,7 +154,7 @@ function CustomCakeContent() {
                 {WEIGHTS.map((w) => (
                   <button key={w.id} type="button" onClick={() => setWeight(w.id)}
                     className={`rounded-pill px-5 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/40 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
-                      weight === w.id ? "bg-flame text-white" : "bg-white border border-line hover:border-line"
+                      weight === w.id ? "bg-flame text-white" : "bg-white border border-line hover:border-flame/40"
                     }`}>
                     {w.label}
                   </button>
@@ -169,7 +169,7 @@ function CustomCakeContent() {
                 {SHAPES.map((s) => (
                   <button key={s.id} type="button" onClick={() => setShape(s.id)}
                     className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/40 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
-                      shape === s.id ? "border-flame bg-flame/5 ring-2 ring-flame/30" : "border-line bg-white hover:border-line"
+                      shape === s.id ? "border-flame bg-flame/5 ring-2 ring-flame/30" : "border-line bg-white hover:border-flame/40"
                     }`}>
                     <span className="font-semibold">{s.label}</span>
                     <span className="text-sm text-ink-mut">{s.price ? `+${formatINR(s.price)}` : "Included"}</span>
@@ -193,22 +193,19 @@ function CustomCakeContent() {
             <div className="card p-6">
               <h3 className="t-h3">5 · Personalize</h3>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div className="flex flex-col gap-4">
                 <div>
                   <label className="label" htmlFor="cake-message">Message on cake</label>
                   <input id="cake-message" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={40}
                     placeholder="e.g. Happy Birthday Riya!" className="input" />
                   <p className="mt-1 text-xs text-ink-mut">{message.length}/40</p>
                 </div>
-                <div>
-                  <label className="label">Delivery date</label>
-                  <DatePicker value={date} onChange={setDate} min={minDate} />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="label">Reference image (optional, +₹150 for edible print)</label>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-line bg-surface px-5 py-6 hover:border-flame">
+                <div className="flex flex-1 flex-col">
+                  <p className="label">Reference image (optional, +₹150 for edible print)</p>
+                  <label className="flex min-h-28 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-cream-300 bg-cream-50 px-5 py-6 text-center transition-colors focus-within:border-flame hover:border-flame">
                     <UploadCloud className="h-6 w-6 text-flame" />
                     <span className="text-sm text-ink-soft">{imageData ? "Image uploaded — click to change" : "Click to upload (max 1.4 MB)"}</span>
-                    <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+                    <input ref={fileInputRef} type="file" accept="image/*" className="sr-only" onChange={handleFile} />
                   </label>
                   {imageData && (
                     <div className="relative mt-3 h-32 w-32">
@@ -224,6 +221,11 @@ function CustomCakeContent() {
                       </button>
                     </div>
                   )}
+                </div>
+                </div>
+                <div>
+                  <label className="label">Delivery date</label>
+                  <DatePicker value={date} onChange={setDate} min={minDate} />
                 </div>
               </div>
             </div>
@@ -242,12 +244,12 @@ function CustomCakeContent() {
           <aside className="lg:sticky lg:top-24 self-start">
             <div className="card p-6">
               <h3 className="t-h3">Your cake</h3>
-              <div className="relative mt-4 aspect-square overflow-hidden rounded-2xl">
+              <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-2xl">
                 <Image src="https://images.unsplash.com/photo-1517427294546-5aa121f68e8a?auto=format&fit=crop&w=900&q=80" alt="Illustrative custom cake preview" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
-                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-pill bg-ink/70 px-3 py-1 text-[0.65rem] font-medium uppercase tracking-wide text-white backdrop-blur">Illustrative — hand-finished to your design</span>
+                <span className="absolute bottom-3 left-3 whitespace-nowrap rounded-pill bg-ink/70 px-3 py-1 text-[0.65rem] font-medium uppercase tracking-wide text-white backdrop-blur">Illustrative preview</span>
               </div>
               <ul className="mt-5 space-y-2 text-sm">
-                <li className="flex justify-between"><span className="text-ink-mut">Flavor</span><span className="font-semibold">{FLAVORS.find((f) => f.id === flavor)?.label}</span></li>
+                <li className="flex justify-between"><span className="text-ink-mut">Flavour</span><span className="font-semibold">{FLAVORS.find((f) => f.id === flavor)?.label}</span></li>
                 <li className="flex justify-between"><span className="text-ink-mut">Weight</span><span className="font-semibold">{WEIGHTS.find((w) => w.id === weight)?.label}</span></li>
                 <li className="flex justify-between"><span className="text-ink-mut">Shape</span><span className="font-semibold">{SHAPES.find((s) => s.id === shape)?.label}</span></li>
                 <li className="flex justify-between"><span className="text-ink-mut">Eggless</span><span className="font-semibold">{eggless ? "Yes" : "No"}</span></li>
@@ -256,7 +258,7 @@ function CustomCakeContent() {
               </ul>
               <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
                 <span className="t-h3">Total</span>
-                <span className="font-display text-3xl text-flame-700">{formatINR(price)}</span>
+                <span className="font-display text-3xl font-semibold text-flame-700">{formatINR(price)}</span>
               </div>
               <button onClick={() => submit(true)} disabled={submitting} className="btn-accent mt-5 hidden w-full justify-center lg:flex">
                 {submitting ? "Submitting..." : "Add to Cart"}
