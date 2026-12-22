@@ -1,7 +1,41 @@
-import { MapPin, Star, Sparkles, CheckCircle2, Truck } from "lucide-react";
+import Image from "next/image";
+import { ChefHat, Check, Home, MapPin, Star, Truck } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 
-/** "Features so good you'll love us" — 2×2 bento of mini-UI illustrations. */
+const LOVED = [
+  { src: "/images/gallery/tier-cake.jpg", cls: "left-[4%] top-6 -rotate-6 z-0" },
+  { src: "/images/gallery/lily-cake.jpg", cls: "left-1/2 top-3 -translate-x-1/2 z-10" },
+  { src: "/images/gallery/butterfly-birthday.jpg", cls: "right-[4%] top-6 rotate-6 z-0" },
+];
+
+const FLAVOURS = [
+  { name: "Chocolate", src: "/images/gallery/choco-drip.jpg" },
+  { name: "Rasmalai", src: "/images/gallery/silver-jubilee.jpg" },
+  { name: "Blueberry", src: "/images/gallery/blueberry-cake.jpg" },
+  { name: "Strawberry", src: "/images/gallery/heart-anniversary.jpg" },
+];
+
+// Same four steps the customer sees on /track/:id
+const STEPS = [
+  { Icon: Check, label: "Confirmed", done: true },
+  { Icon: ChefHat, label: "In our kitchen", done: true },
+  { Icon: Truck, label: "On its way", now: true },
+  { Icon: Home, label: "Delivered" },
+];
+
+function Card({ title, copy, className, children }: { title: string; copy: string; className: string; children: React.ReactNode }) {
+  return (
+    <article className="surface surface-hover group flex h-full flex-col overflow-hidden p-5">
+      <div aria-hidden className={`relative h-52 overflow-hidden rounded-[1.25rem] ${className}`}>{children}</div>
+      <div className="px-1 pb-1 pt-5">
+        <h3 className="font-display text-2xl font-semibold text-cocoa">{title}</h3>
+        <p className="mt-1.5 max-w-md text-[0.95rem] leading-relaxed text-ink-mut">{copy}</p>
+      </div>
+    </article>
+  );
+}
+
+/** "Why us" — asymmetric 7/5 · 5/7 bento, each tile on its own brand pastel. */
 export default function Bento() {
   return (
     <section className="section">
@@ -12,131 +46,77 @@ export default function Bento() {
             Everything a celebration <span className="text-gradient">deserves</span>.
           </h2>
           <p className="t-lead mx-auto mt-4 max-w-xl">
-            Same-day delivery, every flavour and diet, top-rated by thousands — engineered into every order.
+            Baked to order, delivered the same day, and eggless whenever you ask.
           </p>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {/* 1 — Same-day across Lucknow */}
-          <Reveal delay={0.02}>
-            <article className="surface surface-hover gradient-ring group h-full overflow-hidden p-6">
-              <div className="bg-dots relative h-44 overflow-hidden rounded-[1.25rem] border border-line bg-canvas">
-                {/* route hairline */}
-                <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 320 176" fill="none" preserveAspectRatio="none">
-                  <path d="M40 132 C 100 120, 120 60, 196 56 S 280 72, 286 44" stroke="#6A2A1B" strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" opacity="0.6" />
-                </svg>
-                {/* pins */}
-                <span className="absolute left-[12%] top-[68%] h-3 w-3 rounded-full bg-flame shadow-e1 ring-4 ring-flame/15" />
-                <span className="absolute left-[58%] top-[28%] h-3 w-3 rounded-full bg-flame shadow-e1 ring-4 ring-flame/15" />
-                <span className="absolute left-[34%] top-[46%] h-2.5 w-2.5 rounded-full bg-ink/80" />
-                <span className="absolute left-[78%] top-[60%] h-2.5 w-2.5 rounded-full bg-ink/80" />
-                <span className="absolute left-[86%] top-[20%] h-2.5 w-2.5 rounded-full bg-ink/80" />
-                {/* name tags */}
-                <span className="absolute left-[20%] top-[18%] inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-e1">
-                  <MapPin className="h-3 w-3 text-flame" /> Lucknow
-                </span>
-                <span className="absolute bottom-3 right-3 inline-flex items-center rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-white shadow-e1">
-                  Today 5pm
-                </span>
-              </div>
-              <h3 className="t-h3 mt-5">Same-day across Lucknow</h3>
-              <p className="mt-2 text-sm text-ink-mut">
-                Sealed, temperature-controlled, and at your door the same day — anywhere in the city.
-              </p>
-            </article>
+        <div className="mt-10 grid gap-5 md:grid-cols-12">
+          <Reveal className="md:col-span-7">
+            <Card title="Same-day across Lucknow" copy="Sealed, temperature-controlled and at your door the same day — anywhere in the city." className="bg-sage/40">
+              <div className="bg-dots absolute inset-0" />
+              <svg className="absolute inset-0 h-full w-full" viewBox="0 0 560 208" fill="none" preserveAspectRatio="none">
+                <path d="M70 158 C 170 150, 190 66, 300 84 S 430 150, 490 56" stroke="#6A2A1B" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
+              </svg>
+              <span className="absolute left-[12.5%] top-[76%] grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-cocoa text-cream shadow-e2">
+                <ChefHat className="h-5 w-5" />
+              </span>
+              <span className="absolute left-[53.5%] top-[40%] grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-butter text-cocoa shadow-e2 transition-transform duration-500 group-hover:translate-x-[-10%]">
+                <Truck className="h-5 w-5" />
+              </span>
+              <span className="absolute left-[87.5%] top-[27%] grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-surface text-cocoa shadow-e2">
+                <MapPin className="h-5 w-5" />
+              </span>
+              <span className="absolute left-[19%] top-[76%] -translate-y-1/2 rounded-pill bg-surface px-3 py-1.5 text-xs font-semibold text-ink shadow-e1">Aishbagh kitchen</span>
+              <span className="absolute bottom-4 right-4 rounded-pill bg-cocoa px-3 py-1.5 text-xs font-semibold text-cream shadow-e1">Your door, today</span>
+            </Card>
           </Reveal>
 
-          {/* 2 — Loved & top-rated */}
-          <Reveal delay={0.06}>
-            <article className="surface surface-hover gradient-ring group h-full overflow-hidden p-6">
-              <div className="relative h-44 overflow-hidden rounded-[1.25rem] border border-line bg-canvas p-5">
-                {/* bars */}
-                <div className="flex h-full items-end justify-between gap-2.5">
-                  {[36, 52, 44, 68, 84, 100].map((h, i) => (
-                    <div
-                      key={i}
-                      className={`w-full rounded-md transition-all duration-500 ${i === 5 ? "bg-flame" : "bg-ink/10"}`}
-                      style={{ height: `${h}%` }}
-                    />
-                  ))}
-                </div>
-                {/* floating rating tag */}
-                <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-ink shadow-e2">
-                  <Star className="h-3 w-3 fill-flame text-flame" /> 4.9
+          <Reveal delay={0.06} className="md:col-span-5">
+            <Card title="Loved & top-rated" copy="Averaging 4.9 stars, with the same care on every single cake." className="bg-blush/40">
+              {LOVED.map((c) => (
+                <span key={c.src} className={`absolute block h-40 w-[34%] overflow-hidden rounded-2xl border-4 border-surface shadow-e2 ${c.cls}`}>
+                  <Image src={c.src} alt="" fill sizes="160px" className="object-cover" />
                 </span>
-              </div>
-              <h3 className="t-h3 mt-5">Loved &amp; top-rated</h3>
-              <p className="mt-2 text-sm text-ink-mut">
-                Thousands of celebrations, an average 4.9★ — and the same care on every single cake.
-              </p>
-            </article>
+              ))}
+              <span className="absolute bottom-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-pill bg-surface px-3.5 py-1.5 text-sm font-semibold text-ink shadow-e2">
+                {[0, 1, 2, 3, 4].map((i) => <Star key={i} className="h-3.5 w-3.5 fill-flame text-flame" />)} 4.9
+              </span>
+            </Card>
           </Reveal>
 
-          {/* 3 — Every flavour & diet */}
-          <Reveal delay={0.1}>
-            <article className="surface surface-hover gradient-ring group h-full overflow-hidden p-6">
-              <div className="relative h-44 overflow-hidden rounded-[1.25rem] border border-line bg-canvas">
-                {/* morphing blob — slow organic drift behind the rings */}
-                <span className="animate-blob-drift absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 bg-flame/10 blur-lg" />
-                {/* concentric rings */}
-                <span className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line/70" />
-                <span className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line/70" />
-                <span className="absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line/70" />
-                {/* center dot */}
-                <span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-flame shadow-e1 ring-4 ring-flame/15" />
-                {/* flavour chips placed on the rings */}
-                <span className="absolute left-1/2 top-[6%] -translate-x-1/2 rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-e1">
-                  Vanilla
-                </span>
-                <span className="absolute right-[6%] top-1/2 -translate-y-1/2 rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-e1">
-                  Chocolate
-                </span>
-                <span className="absolute bottom-[6%] left-1/2 -translate-x-1/2 rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-e1">
-                  Rasmalai
-                </span>
-                <span className="absolute left-[5%] top-1/2 -translate-y-1/2 rounded-full bg-flame px-2.5 py-1 text-[11px] font-semibold text-white shadow-e1">
-                  Eggless
-                </span>
-              </div>
-              <h3 className="t-h3 mt-5">Every flavour &amp; diet</h3>
-              <p className="mt-2 text-sm text-ink-mut">
-                Classic to Rasmalai, eggless on request — there&apos;s a perfect cake for everyone.
-              </p>
-            </article>
-          </Reveal>
-
-          {/* 4 — Order in seconds */}
-          <Reveal delay={0.14}>
-            <article className="surface surface-hover gradient-ring group h-full overflow-hidden p-6">
-              <div className="relative flex h-44 flex-col justify-center gap-3 overflow-hidden rounded-[1.25rem] border border-line bg-canvas p-5">
-                {/* incoming bubble */}
-                <div className="max-w-[78%] self-start rounded-2xl rounded-bl-md bg-ink px-3.5 py-2 text-[12px] font-medium text-white shadow-e1">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Order confirmed
+          <Reveal delay={0.06} className="md:col-span-5">
+            <Card title="Every flavour & diet" copy="From classic chocolate to rasmalai, eggless on request." className="bg-butter/40">
+              <div className="grid h-full grid-cols-4 place-items-center gap-2 px-4">
+                {FLAVOURS.map((f, i) => (
+                  <span key={f.name} className={`flex w-full flex-col items-center gap-2.5 ${i % 2 ? "translate-y-3" : "-translate-y-3"}`}>
+                    <span className="relative block aspect-square w-full max-w-[5.5rem] overflow-hidden rounded-full border-4 border-surface shadow-e2">
+                      <Image src={f.src} alt="" fill sizes="96px" className="object-cover" />
+                    </span>
+                    <span className="text-xs font-semibold text-cocoa">{f.name}</span>
                   </span>
-                </div>
-                {/* outgoing bubble */}
-                <div className="max-w-[78%] self-end rounded-2xl rounded-br-md bg-flame px-3.5 py-2 text-[12px] font-medium text-white shadow-e1">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Truck className="h-3.5 w-3.5" /> Out for delivery
-                  </span>
-                </div>
-                {/* animated typing dots */}
-                <div className="mt-1 inline-flex items-center gap-1 self-start rounded-full border border-line bg-white px-3 py-1.5 shadow-e1">
-                  {[0, 0.18, 0.36].map((delay, i) => (
-                    <span
-                      key={i}
-                      className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink/40"
-                      style={{ animationDelay: `${delay}s`, animationDuration: "0.75s" }}
-                    />
-                  ))}
-                </div>
+                ))}
               </div>
-              <h3 className="t-h3 mt-5">Order in seconds</h3>
-              <p className="mt-2 text-sm text-ink-mut">
-                Pick, pay, and track — a checkout so quick you&apos;ll be done before the kettle boils.
-              </p>
-            </article>
+            </Card>
+          </Reveal>
+
+          <Reveal delay={0.1} className="md:col-span-7">
+            <Card title="Order in minutes, follow every step" copy="Pick, pay and track — you'll know exactly where your cake is, from oven to doorstep." className="bg-peri/30">
+              <div className="flex h-full items-center px-4 lg:px-8">
+                <ol className="relative grid w-full grid-cols-4">
+                  <span className="absolute left-[12.5%] right-[12.5%] top-6 h-1 -translate-y-1/2 rounded-full bg-surface">
+                    <span className="block h-full w-2/3 rounded-full bg-cocoa" />
+                  </span>
+                  {STEPS.map(({ Icon, label, done, now }) => (
+                    <li key={label} className="relative flex flex-col items-center gap-3 text-center">
+                      <span className={`grid h-12 w-12 place-items-center rounded-full shadow-e1 ${done ? "bg-cocoa text-cream" : now ? "bg-butter text-cocoa ring-4 ring-surface" : "bg-surface text-ink-mut"}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className={`text-xs font-semibold lg:text-sm ${done || now ? "text-cocoa" : "text-ink-mut"}`}>{label}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </Card>
           </Reveal>
         </div>
       </div>
