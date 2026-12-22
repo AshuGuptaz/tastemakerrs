@@ -64,13 +64,13 @@ export default function Packages() {
     <section className="section">
       <div className="container-x grid gap-8 lg:grid-cols-[1fr_2.4fr] lg:gap-14">
         <Reveal className="self-start lg:sticky lg:top-28">
-          <h2 className="t-h2">Party packages</h2>
+          <h2 className="t-h2">Party <span className="text-gradient">packages</span></h2>
           <p className="t-lead mt-4 max-w-sm">Pick a size, then choose your flavours and design.</p>
         </Reveal>
 
         <ul className="divide-y divide-cream/20 border-y border-cream/20">
-          {PACKAGES.map((p) => (
-            <li key={p.name} className="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-4 py-6 md:grid-cols-[8.5rem_1fr_auto] md:items-center md:gap-x-8">
+          {PACKAGES.map((p, i) => (
+            <Reveal as="li" key={p.name} delay={i * 0.1} y={28} className="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-4 py-6 md:grid-cols-[8.5rem_1fr_auto] md:items-center md:gap-x-8">
               <span className="relative block aspect-square overflow-hidden rounded-2xl">
                 <Image src={p.img} alt="" fill sizes="136px" className="object-cover" />
               </span>
@@ -84,7 +84,7 @@ export default function Packages() {
                 <span className="font-display text-3xl font-semibold text-cream">{p.price}</span>
                 <Link href="/custom-cake" aria-label={`Order the ${p.name} package`} className="btn-accent">Order</Link>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </div>

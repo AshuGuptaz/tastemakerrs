@@ -30,7 +30,7 @@ export default function SignatureGallery() {
     <section className="section overflow-hidden">
       <div className="container-x flex flex-wrap items-end justify-between gap-4">
         <Reveal className="max-w-2xl">
-          <h2 className="t-h2">Fresh from our kitchen</h2>
+          <h2 className="t-h2">Fresh from our <span className="text-gradient">kitchen</span></h2>
           <p className="t-lead mt-4 max-w-xl">A few of the cakes we have made for birthdays, weddings and anniversaries around Lucknow.</p>
         </Reveal>
         <div className="hidden gap-2 md:flex">
@@ -50,10 +50,10 @@ export default function SignatureGallery() {
 
         <div
           ref={railRef}
-          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-5 pb-3 scroll-px-5 md:px-8 md:scroll-px-8 min-[1280px]:px-[calc((100%-80rem)/2+2rem)] min-[1280px]:scroll-px-[calc((100%-80rem)/2+2rem)]"
+          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden scroll-smooth px-5 pb-3 scroll-px-5 md:px-8 md:scroll-px-8 min-[1280px]:px-[calc((100%-80rem)/2+2rem)] min-[1280px]:scroll-px-[calc((100%-80rem)/2+2rem)]"
         >
-          {CAKES.map((c) => (
-            <figure key={c.name} className="w-[14.5rem] shrink-0 snap-start sm:w-[17rem]">
+          {CAKES.map((c, i) => (
+            <Reveal as="figure" key={c.name} delay={Math.min(i, 5) * 0.08} y={36} className="w-[14.5rem] shrink-0 snap-start sm:w-[17rem]">
               <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-cream-100">
                 <Image src={c.img} alt={c.name} fill sizes="(max-width: 640px) 58vw, 17rem" className="object-cover" />
               </div>
@@ -61,7 +61,7 @@ export default function SignatureGallery() {
                 <span className="block font-display text-lg font-semibold text-cocoa">{c.name}</span>
                 <span className="block text-sm text-ink-mut">{c.note}</span>
               </figcaption>
-            </figure>
+            </Reveal>
           ))}
 
           {/* tail CTA card */}
