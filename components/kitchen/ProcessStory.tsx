@@ -112,8 +112,8 @@ export default function ProcessStory() {
 
           <div className="container-x relative z-10 grid w-full items-center gap-8 md:grid-cols-2 md:gap-12">
             {/* real Lottie animation, scrubbed by scroll */}
-            <div className="relative mx-auto aspect-[15/11] w-full max-w-xl overflow-hidden rounded-[2rem] border border-line bg-gradient-to-b from-white to-cream-100 shadow-e3">
-              <div ref={boxRef} className="h-full w-full" />
+            <div className="relative mx-auto aspect-[15/11] w-full max-w-xl overflow-hidden rounded-[2rem] border border-line bg-gradient-to-b from-surface to-cream-200 shadow-e3">
+              <div ref={boxRef} className="h-full w-full origin-[50%_82%] scale-[1.3]" />
             </div>
 
             {/* narrative */}

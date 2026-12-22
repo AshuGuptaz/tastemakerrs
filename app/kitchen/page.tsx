@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClipboardCheck, Leaf, ShieldCheck } from "lucide-react";
 import CTABanner from "@/components/CTABanner";
 import PageHeader from "@/components/ui/PageHeader";
 import ProcessStory from "@/components/kitchen/ProcessStory";
@@ -36,15 +37,18 @@ export default function KitchenPage() {
       <ProcessStory />
 
       <section className="section">
-        <div className="container-x grid gap-8 md:grid-cols-3">
+        <div className="container-x grid gap-4 md:grid-cols-3 md:gap-5">
           {[
-            { t: "FSSAI-registered kitchen", d: "Licensed, pure-veg and audited — hygiene logged daily." },
-            { t: "Hygiene SOP", d: "ISO-22000 inspired protocols. Daily kitchen logs." },
-            { t: "100% Pure Veg", d: "Eggless on request for every cake in the menu." },
+            { Icon: ShieldCheck, tone: "bg-butter/50", t: "FSSAI-registered kitchen", d: "Licensed, pure-veg and audited — hygiene logged daily." },
+            { Icon: ClipboardCheck, tone: "bg-peri/40", t: "Hygiene SOP", d: "ISO-22000 inspired protocols. Daily kitchen logs." },
+            { Icon: Leaf, tone: "bg-sage/50", t: "100% Pure Veg", d: "Eggless on request for every cake in the menu." },
           ].map((b) => (
             <div key={b.t} className="card p-6">
-              <h3 className="font-display text-xl">{b.t}</h3>
-              <p className="mt-2 text-sm text-ink-mut">{b.d}</p>
+              <span aria-hidden className={`grid h-12 w-12 place-items-center rounded-2xl text-cocoa ${b.tone}`}>
+                <b.Icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-4 font-display text-xl font-semibold text-cocoa">{b.t}</h3>
+              <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-mut">{b.d}</p>
             </div>
           ))}
         </div>
