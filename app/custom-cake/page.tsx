@@ -24,10 +24,10 @@ function CustomCakeContent() {
   const baseProduct = baseSlug ? getBySlug(baseSlug) : undefined;
 
   const [flavor, setFlavor] = useState<string>(FLAVORS[0].id);
-  const [weight, setWeight] = useState<string>(WEIGHTS[0].id);
+  const [weight, setWeight] = useState<string>(() => WEIGHTS.find((w) => w.id === sp.get("weight"))?.id ?? WEIGHTS[0].id);
   const [shape, setShape] = useState<string>(SHAPES[0].id);
   const [eggless, setEggless] = useState(false);
-  const [message, setMessage] = useState(() => (sp.get("message") ?? "").slice(0, 40));
+  const [message, setMessage] = useState("");
   const [date, setDate] = useState("");
   const [imageData, setImageData] = useState<string | null>(null);
   const [name, setName] = useState("");
