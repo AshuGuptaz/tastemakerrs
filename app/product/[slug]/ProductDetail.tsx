@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { m } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, Heart, Check } from "lucide-react";
@@ -15,6 +16,7 @@ import TextReveal from "@/components/ui/TextReveal";
 import TiltPhoto from "@/components/ui/TiltPhoto";
 import type { Product } from "@/types/product";
 import { formatINR } from "@/lib/format";
+import { growPhoto } from "@/lib/photo-transition";
 import { recordView } from "@/lib/recently-viewed";
 
 export default function ProductDetail({
@@ -26,6 +28,7 @@ export default function ProductDetail({
   related: Product[];
   categoryLabel: string;
 }) {
+  const router = useRouter();
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const [qty, setQty] = useState(1);
@@ -151,7 +154,7 @@ export default function ProductDetail({
             <ul className="no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 pt-3 scroll-px-5 md:mx-0 md:mt-7 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
               {related.map((p) => (
                 <li key={p.id} className="w-[72vw] max-w-[20rem] shrink-0 snap-start md:w-auto md:max-w-none">
-                  <Link href={`/product/${p.slug}`} className="focus-ring group block rounded-2xl">
+                  <Link href={`/product/${p.slug}`} onClick={(e) => growPhoto(e, p.slug, router.push)} className="focus-ring group block rounded-2xl">
                     <TiltPhoto src={p.image} alt="" sizes="(max-width: 768px) 72vw, 33vw" className="aspect-[4/5]" />
                     <span className="mt-4 flex items-baseline justify-between gap-4 font-display text-xl font-semibold text-cocoa">
                       <span className="underline-offset-4 group-hover:underline">{p.name}</span>

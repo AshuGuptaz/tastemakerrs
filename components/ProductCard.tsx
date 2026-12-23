@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { m, AnimatePresence, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 import { Plus, Check, Heart } from "lucide-react";
@@ -13,9 +14,11 @@ import { CartToast } from "@/components/ui/CartToast";
 import { trackAddToCart } from "@/lib/analytics";
 import type { Product } from "@/types/product";
 import { formatINR } from "@/lib/format";
+import { growPhoto } from "@/lib/photo-transition";
 import toast from "react-hot-toast";
 
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+  const router = useRouter();
   const { add } = useCart();
   const { flyToCart } = useCartUI();
   const { has, toggle } = useWishlist();
@@ -85,7 +88,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-e1 transition-shadow duration-300 ease-out hover:shadow-e3 will-change-transform"
     >
       <div className="relative">
-      <Link href={`/product/${product.slug}`} className={`relative grid aspect-square place-items-center ${product.bg} overflow-hidden`}>
+      <Link href={`/product/${product.slug}`} onClick={(e) => growPhoto(e, product.slug, router.push)} className={`relative grid aspect-square place-items-center ${product.bg} overflow-hidden`}>
         {product.image.startsWith("/") || product.image.startsWith("http") ? (
           <m.div
             whileHover={{ scale: 1.03 }}
