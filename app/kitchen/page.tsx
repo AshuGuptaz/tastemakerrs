@@ -17,7 +17,7 @@ export default function KitchenPage() {
           { text: "kitchen", className: "text-gradient" },
           { text: "to your door." },
         ]}
-        photos={["/images/gallery/rectangle-cake.jpg", "/images/gallery/lily-cake.jpg", "/images/gallery/cupcake-bouquet.png"]}
+        photo="kitchen"
         subtitle="Scroll to follow one cake from mixing bowl to doorstep."
       />
 

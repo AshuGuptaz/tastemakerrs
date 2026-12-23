@@ -39,7 +39,7 @@ export default function OffersPage() {
           { text: "Offers you" },
           { text: "can't resist.", className: "text-gradient" },
         ]}
-        photos={["/images/gallery/cookie-bouquet.jpg", "/images/gallery/butterfly-birthday.jpg", "/images/gallery/walnut-cake.jpg"]}
+        photo="cookie"
         subtitle="Copy a code and paste it at checkout. One code per order."
       />
 

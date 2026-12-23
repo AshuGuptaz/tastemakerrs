@@ -11,7 +11,7 @@ export default function NotFound() {
           { text: "This page has" },
           { text: "crumbled.", className: "text-gradient" },
         ]}
-        photos={["/images/gallery/cake-6744.jpg", "/images/gallery/cake-0459.jpg", "/images/gallery/mug-cake.jpg"]}
+        photo="cookie"
         subtitle="The link may be old or the treat may have sold out. Let's get you back to something sweet."
       />
 

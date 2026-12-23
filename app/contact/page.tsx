@@ -30,7 +30,7 @@ export default function ContactPage() {
           { text: "sweet", className: "text-gradient" },
           { text: "plans" },
         ]}
-        photos={["/images/gallery/engagement-cake.jpg", "/images/gallery/wedding-cake.png", "/images/gallery/cookie-bouquet.jpg"]}
+        photo="contact"
         subtitle="For custom cakes, bulk orders, weddings and corporate gifting. Message us on WhatsApp and we'll be back in 2 hours."
       />
 

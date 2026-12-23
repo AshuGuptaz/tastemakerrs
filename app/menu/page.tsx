@@ -74,7 +74,7 @@ function MenuContent() {
           { text: "Cakes & treats for" },
           { text: "every craving.", className: "text-gradient" },
         ]}
-        photos={["/images/gallery/blueberry-cake.jpg", "/images/gallery/floral-birthday.jpg", "/images/gallery/heart-anniversary.jpg"]}
+        photo="menu"
         subtitle="Filter by category, flavour or price. Every cake can be made eggless."
       />
       <section className="section">

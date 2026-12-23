@@ -2,78 +2,81 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { m, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import TextReveal, { type RevealSegment } from "@/components/ui/TextReveal";
 
-/** Three of our own cakes for the fan: [left, centre, right]. */
-export type HeaderPhotos = readonly [string, string, string];
-
-const FAN = [
-  { x: "-62%", y: 14, rotate: -9, z: "z-0" },
-  { x: "0%", y: 0, rotate: 0, z: "z-10" },
-  { x: "62%", y: 14, rotate: 9, z: "z-0" },
-] as const;
+/**
+ * One photograph per page. `wall` is the photo's own backdrop, sampled down its left edge
+ * (top, middle, bottom), so the section can carry that wall across the whole screen and a
+ * portrait photo reads as one wide shot. `zoom` crops out an untidy edge. `dark` = cream text on a shaded wall.
+ */
+const PHOTOS = {
+  menu: { src: "/images/gallery/birthday-cake.jpg", pos: "50% 78%", wall: ["#d0dace", "#d2d8cd", "#c8cec6"], zoom: 1, dark: false },
+  kitchen: { src: "/images/gallery/cupcake-bouquet.png", pos: "50% 45%", wall: ["#97836f", "#8f7a68", "#66513d"], zoom: 1, dark: true },
+  about: { src: "/images/gallery/candle-cake.jpg", pos: "50% 72%", wall: ["#40302c", "#241815", "#4a4340"], zoom: 1, dark: true },
+  contact: { src: "/images/gallery/mug-cake.jpg", pos: "50% 50%", wall: ["#e8d1c0", "#e9cfba", "#dfc4ad"], zoom: 1, dark: false },
+  cookie: { src: "/images/gallery/cake-0459.jpg", pos: "50% 55%", wall: ["#ddd4c5", "#dad0be", "#d1c7b3"], zoom: 1.1, dark: false },
+  studio: { src: "/images/gallery/cake-6657.jpg", pos: "50% 30%", wall: ["#805a36", "#775432", "#a87c50"], zoom: 1, dark: true },
+  lily: { src: "/images/gallery/lily-cake.jpg", pos: "50% 75%", wall: ["#d2bba4", "#ddcab5", "#ccbbaf"], zoom: 1, dark: false },
+} as const;
 
 const HEADLINE_START_MS = 60;
 const WORD_STAGGER_MS = 70;
-const TITLE_CLS = "t-h2 text-[clamp(2.25rem,5vw,4rem)]";
 
-/**
- * Inner-page header: headline straight on the canvas with a fan of real cakes
- * beside it. Deliberately has no panel or background, so it never reads as an
- * empty box. Phones get the text only, which keeps the page's content on the
- * first screen.
- */
+/** Inner-page header: runs from the top of the screen, edge to edge, headline on the photo's wall. */
 export default function PageHeader({
   title,
   titleSegments,
   subtitle,
-  photos,
+  photo,
 }: {
   /** Static headline. Ignored when `titleSegments` is provided. */
   title?: ReactNode;
   /** Headline as styled word runs, animated word by word. */
   titleSegments?: RevealSegment[];
   subtitle?: string;
-  photos: HeaderPhotos;
+  photo: keyof typeof PHOTOS;
 }) {
   const reduce = useReducedMotion();
+  const { src, pos, wall, zoom, dark } = PHOTOS[photo];
   const words = titleSegments?.reduce((n, s) => n + s.text.trim().split(/\s+/).length, 0) ?? 0;
-  const rise = (ms: number) =>
-    reduce ? undefined : ({ "--rise": "12px", animationDelay: `${ms}ms` } as React.CSSProperties);
+  const titleCls = `text-balance font-display text-[clamp(2.5rem,6.2vw,6rem)] font-semibold leading-[0.98] ${dark ? "text-cream" : "text-cocoa"}`;
 
   return (
-    <section className="page-header container-x pt-7 md:pt-8">
-      <div className="grid items-center gap-8 md:grid-cols-[1.15fr_1fr] lg:gap-12">
-        <div>
+    <section
+      // negative margin cancels the navbar offset in app/layout.tsx
+      className={`page-header relative isolate -mt-[72px] overflow-hidden md:-mt-[76px] md:flex md:min-h-[min(68vh,40rem)] md:items-end ${dark ? "on-dark" : ""}`}
+      style={{ backgroundImage: `linear-gradient(${wall.join(",")})` }}
+    >
+      {/* Phones: photo on top, melting down into the wall. Larger: photo on the right, melting left. */}
+      <div className="relative -z-10 h-[18.5rem] [mask-image:linear-gradient(to_top,transparent,#000_30%)] md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[56%] md:[mask-image:linear-gradient(to_right,transparent,#000_32%)]">
+        <Image
+          src={src}
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 768px) 100vw, 56vw"
+          className={`object-cover ${reduce ? "" : "header-settle"}`}
+          style={{ objectPosition: pos, scale: zoom }}
+        />
+      </div>
+      {dark && <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2A140D]/75 via-[#2A140D]/60 via-40% to-transparent to-75% md:bg-gradient-to-r md:via-[#2A140D]/30 md:via-50% md:to-100%" />}
+
+      <div className="container-x relative w-full pb-9 pt-1 md:pb-16 md:pt-36">
+        <div className="md:max-w-[54%]">
           {titleSegments?.length ? (
-            <TextReveal segments={titleSegments} className={TITLE_CLS} startDelay={HEADLINE_START_MS} stagger={WORD_STAGGER_MS} />
+            <TextReveal segments={titleSegments} className={titleCls} startDelay={HEADLINE_START_MS} stagger={WORD_STAGGER_MS} />
           ) : (
-            <h1 className={TITLE_CLS}>{title}</h1>
+            <h1 className={titleCls}>{title}</h1>
           )}
           {subtitle && (
-            <p className={`t-lead mt-4 max-w-lg ${reduce ? "" : "reveal-rise"}`} style={rise(HEADLINE_START_MS + words * WORD_STAGGER_MS)}>
+            <p
+              className={`mt-5 max-w-md text-pretty leading-relaxed md:text-lg ${dark ? "text-cream/90" : "text-ink-soft"} ${reduce ? "" : "reveal-rise"}`}
+              style={reduce ? undefined : ({ "--rise": "12px", animationDelay: `${HEADLINE_START_MS + words * WORD_STAGGER_MS}ms` } as React.CSSProperties)}
+            >
               {subtitle}
             </p>
           )}
-        </div>
-
-        <div aria-hidden className="relative hidden h-64 md:block lg:h-[19rem]">
-          {photos.map((src, i) => {
-            const f = FAN[i];
-            return (
-              <m.div
-                key={src}
-                initial={reduce ? false : { x: "0%", y: 24, rotate: 0, opacity: 0 }}
-                animate={{ x: f.x, y: f.y, rotate: f.rotate, opacity: 1 }}
-                whileHover={reduce ? undefined : { y: f.y - 8 }}
-                transition={{ type: "spring", stiffness: 120, damping: 18, delay: reduce ? 0 : 0.15 }}
-                className={`absolute inset-y-3 left-1/2 -ml-[5.25rem] w-[10.5rem] overflow-hidden rounded-[1.5rem] border-[5px] border-surface bg-cream shadow-e3 lg:-ml-[6.5rem] lg:w-[13rem] ${f.z}`}
-              >
-                <Image src={src} alt="" fill sizes="(max-width: 1024px) 168px, 208px" className="object-cover" />
-              </m.div>
-            );
-          })}
         </div>
       </div>
     </section>

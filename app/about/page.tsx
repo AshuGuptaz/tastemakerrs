@@ -19,7 +19,7 @@ export default function AboutPage() {
           { text: "Made in a kitchen, shared with" },
           { text: "love.", className: "text-gradient" },
         ]}
-        photos={["/images/gallery/candle-cake.jpg", "/images/gallery/anniversary-cake.png", "/images/gallery/bouquet-cake.jpg"]}
+        photo="about"
         subtitle="A small-batch home bakery where every layer is whisked, every buttercream piped, and every box packed by hand."
       />
 

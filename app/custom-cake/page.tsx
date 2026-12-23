@@ -124,7 +124,7 @@ function CustomCakeContent() {
           { text: "dream", className: "text-gradient" },
           { text: "cake." },
         ]}
-        photos={["/images/gallery/silver-jubilee.jpg", "/images/gallery/cake-6657.jpg", "/images/gallery/tier-cake.jpg"]}
+        photo="studio"
         subtitle="Pick a flavour, weight and shape. Add a message, upload a photo for an edible print, and choose a delivery date. We'll call to confirm."
       />
 

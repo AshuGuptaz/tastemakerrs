@@ -325,3 +325,7 @@ body { background: transparent; }
 /* Cake photo growing from a card into the product page (lib/photo-transition.ts) */
 ::view-transition-group(product-photo) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 ::view-transition-old(product-photo), ::view-transition-new(product-photo) { width: 100%; height: 100%; object-fit: cover; overflow: clip; }
+
+/* Page header photo: a slow settle from slightly closer in */
+@keyframes header-settle { from { transform: scale(1.06); } to { transform: none; } }
+.header-settle { animation: header-settle 1.8s cubic-bezier(0.22, 1, 0.36, 1) both; }

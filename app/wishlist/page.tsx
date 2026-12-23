@@ -19,7 +19,7 @@ export default function WishlistPage() {
     <section className="bg-transparent py-4 md:py-6">
       <PageHeader
         title="Your wishlist."
-        photos={["/images/gallery/mug-cake.jpg", "/images/gallery/lily-cake.jpg", "/images/gallery/top-cake.png"]}
+        photo="lily"
         subtitle="Everything you've saved, in one place."
       />
 
