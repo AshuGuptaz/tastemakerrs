@@ -3,7 +3,7 @@ import TrustStrip from "@/components/home/TrustStrip";
 import SignatureGallery from "@/components/home/SignatureGallery";
 import Occasions from "@/components/home/Occasions";
 import Showcase from "@/components/home/Showcase";
-import Packages from "@/components/home/Packages";
+import CakeMenu from "@/components/home/CakeMenu";
 import Testimonials from "@/components/home/Testimonials";
 import FAQ from "@/components/home/FAQ";
 import CTABanner from "@/components/CTABanner";
@@ -30,9 +30,7 @@ export default function HomePage() {
         <Showcase />
       </div>
 
-      <div className="band-dark">
-        <Packages />
-      </div>
+      <CakeMenu />
 
       <div className="band-warm">
         <Testimonials />
