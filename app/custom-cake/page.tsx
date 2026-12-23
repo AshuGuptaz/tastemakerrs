@@ -27,7 +27,7 @@ function CustomCakeContent() {
   const [weight, setWeight] = useState<string>(WEIGHTS[0].id);
   const [shape, setShape] = useState<string>(SHAPES[0].id);
   const [eggless, setEggless] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => (sp.get("message") ?? "").slice(0, 40));
   const [date, setDate] = useState("");
   const [imageData, setImageData] = useState<string | null>(null);
   const [name, setName] = useState("");
