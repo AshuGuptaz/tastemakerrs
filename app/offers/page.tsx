@@ -43,7 +43,7 @@ export default function OffersPage() {
         subtitle="Copy a code and paste it at checkout. One code per order."
       />
 
-      <section className="section bg-canvas">
+      <section className="section">
         <div className="container-x grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
           {OFFERS.map((o, i) => (
             <div

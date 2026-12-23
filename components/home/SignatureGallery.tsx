@@ -44,13 +44,9 @@ export default function SignatureGallery() {
       </div>
 
       <div className="relative mt-6 md:mt-10">
-        {/* edge fades */}
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-canvas to-transparent md:w-12" />
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-canvas to-transparent md:w-12" />
-
         <div
           ref={railRef}
-          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden scroll-smooth px-5 pb-3 scroll-px-5 md:px-8 md:scroll-px-8 min-[1280px]:px-[calc((100%-80rem)/2+2rem)] min-[1280px]:scroll-px-[calc((100%-80rem)/2+2rem)]"
+          className="no-scrollbar flex snap-x snap-mandatory gap-5 [mask-image:linear-gradient(to_right,transparent,#000_2.5rem,#000_calc(100%-2.5rem),transparent)] overflow-x-auto overflow-y-hidden scroll-smooth px-5 pb-3 scroll-px-5 md:px-8 md:scroll-px-8 min-[1280px]:px-[calc((100%-80rem)/2+2rem)] min-[1280px]:scroll-px-[calc((100%-80rem)/2+2rem)]"
         >
           {CAKES.map((c, i) => (
             <Reveal as="figure" key={c.name} delay={Math.min(i, 5) * 0.08} y={36} className="w-[14.5rem] shrink-0 snap-start sm:w-[17rem]">

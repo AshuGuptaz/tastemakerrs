@@ -8,6 +8,7 @@ import { CartProvider } from "@/context/CartContext";
 import { CartUIProvider } from "@/context/CartUIContext";
 import { CustomerProvider } from "@/context/CustomerContext";
 import { WishlistProvider } from "@/context/WishlistContext";
+import SilkBackground from "@/components/SilkBackground";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollProgress from "@/components/ScrollProgress";
 import CartDrawer from "@/components/CartDrawer";
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${dmSans.variable} ${fredoka.variable}`}>
       <body className="grain min-h-screen font-sans text-ink antialiased">
+        <SilkBackground />
         <Analytics />
         <CustomerProvider>
         <WishlistProvider>

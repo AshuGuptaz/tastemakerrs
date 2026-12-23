@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 html, body {
-  /* Flat paper. No gradient washes: the photos carry the colour. */
+  /* Paper colour under SilkBackground, and all there is without WebGL. */
   background: #FBF5EA;
   color: #2A140D;
   /* Fredoka ships no italic: never fake-slant it (DM Sans has a real italic). */
@@ -16,6 +16,8 @@ html, body {
   overflow-x: clip;
 }
 html { scrollbar-gutter: stable; }
+/* transparent so the fixed silk canvas (z -10) shows between html and the content */
+body { background: transparent; }
 
 /* Premium selection */
 ::selection { background: #6A2A1B; color: #F6E7C9; }
@@ -93,7 +95,7 @@ html { scrollbar-gutter: stable; }
   }
 
   /* ── Tonal chapters: plain full-width bands of flat colour. ── */
-  .band-warm { background-color: #F6E7C9; }
+  .band-warm { background-color: rgba(243, 224, 189, 0.72); } /* the silk shows through */
   .band-dark { background-color: #6A2A1B; color: #F6E7C9; }
   /* only the section header sits on the dark field — cards inside stay light */
   .band-dark .t-h2 { color: #F6E7C9; }
