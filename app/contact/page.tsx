@@ -2,6 +2,7 @@ import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { whatsappLink } from "@/lib/site";
 import PageHeader from "@/components/ui/PageHeader";
 import Reveal from "@/components/ui/Reveal";
+import TextReveal from "@/components/ui/TextReveal";
 import type { Metadata } from "next";
 
 const DIRECT = [
@@ -35,29 +36,26 @@ export default function ContactPage() {
       />
 
       <section className="section">
-        <div className="container-x grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-          <Reveal className="rounded-[1.5rem] bg-cream p-6 md:p-12">
-            <h2 className="t-h2">
-              Order in a <span className="text-gradient">single message</span>.
-            </h2>
-            <p className="t-lead mt-4 max-w-md">
-              Tell us the flavour, size and date. We&apos;ll confirm the design, price and delivery on WhatsApp.
-            </p>
-
-
-            <a href={whatsappLink("Hi, I want to order")} target="_blank" rel="noopener noreferrer" className="btn-accent mt-7 !px-8 !py-4 text-base">
+        <div className="container-x">
+          <Reveal className="flex flex-col items-start gap-7 md:flex-row md:items-end md:justify-between md:gap-14">
+            <div>
+              <TextReveal as="h2" onView className="max-w-3xl text-balance font-display text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-none text-cocoa" segments={[{ text: "Order in a" }, { text: "single message.", className: "text-gradient" }]} />
+              <p className="mt-5 max-w-md text-pretty text-lg leading-relaxed text-ink-soft">
+                Tell us the flavour, size and date. We&apos;ll confirm the design, price and delivery.
+              </p>
+            </div>
+            <a href={whatsappLink("Hi, I want to order")} target="_blank" rel="noopener noreferrer" className="btn-accent shrink-0 !px-9 !py-4 text-base">
               <MessageCircle className="h-5 w-5" /> Chat on WhatsApp
             </a>
-            <p className="mt-4 text-xs text-ink-mut">Opens WhatsApp with a message ready to send.</p>
           </Reveal>
 
-          <Reveal delay={0.08} className="grid content-center divide-y divide-cream-300 md:max-lg:grid-cols-3 md:max-lg:gap-6 md:max-lg:divide-y-0 lg:px-6">
+          <Reveal delay={0.08} className="mt-12 grid gap-x-10 md:mt-20 md:grid-cols-3">
             {DIRECT.map(({ Icon, title, text, href }) => (
               <a
                 key={title}
                 href={href}
                 {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="focus-ring group flex items-start gap-4 rounded-xl py-5"
+                className="focus-ring group flex items-start gap-4 border-t border-cocoa/20 py-6"
               >
                 <Icon aria-hidden className="mt-1 h-5 w-5 shrink-0 text-cocoa" />
                 <span className="min-w-0">
