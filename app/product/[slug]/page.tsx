@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getBySlug, PRODUCTS } from "@/lib/products";
+import { getBestsellers, getBySlug, PRODUCTS } from "@/lib/products";
 import { CATEGORY_META } from "@/lib/products";
 import ProductDetail from "./ProductDetail";
 import ProductReviews from "@/components/reviews/ProductReviews";
@@ -39,7 +39,11 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default function ProductPage({ params }: { params: { slug: string } }) {
   const product = getBySlug(params.slug);
   if (!product) notFound();
-  const related = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+  // Same category first, then bestsellers; never a photo already on the page.
+  const photos = new Set([product.image]);
+  const related = [...PRODUCTS.filter((p) => p.category === product.category), ...getBestsellers(Infinity)]
+    .filter((p) => !photos.has(p.image) && photos.add(p.image))
+    .slice(0, 3);
 
   const abs = (u: string) => (u.startsWith("http") ? u : `${SITE_URL}${u}`);
   const hasPhoto = typeof product.image === "string" && (product.image.startsWith("/") || product.image.startsWith("http"));

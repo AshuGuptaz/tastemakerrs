@@ -12,8 +12,9 @@ const KEY = "ttm_pincode";
  * "Can you deliver to me, and by when?" — answers the customer's #1 question on
  * the product page before they commit. Pincode is remembered on this device.
  * Guidance only: it never blocks adding to cart or checking out.
+ * `plain` (product page) drops the box and leads with the live delivery promise.
  */
-export default function DeliveryCheck({ productName }: { productName?: string }) {
+export default function DeliveryCheck({ productName, plain = false }: { productName?: string; plain?: boolean }) {
   const [pin, setPin] = useState("");
   const [now, setNow] = useState<Date | null>(null); // null until mounted → no SSR/CSR clock mismatch
 
@@ -41,9 +42,14 @@ export default function DeliveryCheck({ productName }: { productName?: string })
   const sd = now ? sameDayStatus(now) : null;
 
   return (
-    <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
-      <label htmlFor="delivery-pin" className="flex items-center gap-2 text-sm font-semibold text-ink">
-        <MapPin className="h-4 w-4 text-flame" /> Check delivery to your pincode
+    <div className={plain ? "mt-8 border-t border-cocoa/15 pt-6" : "mt-6 rounded-2xl border border-line bg-surface p-4"}>
+      {plain && (
+        <p className="font-display text-xl font-semibold text-cocoa">
+          {!sd ? "Same-day delivery in Lucknow" : sd.open ? `Order within ${formatMinutes(sd.minutesLeft)} for delivery today` : "Order now for delivery tomorrow"}
+        </p>
+      )}
+      <label htmlFor="delivery-pin" className={plain ? "mt-1 block text-sm text-ink-mut" : "flex items-center gap-2 text-sm font-semibold text-ink"}>
+        {plain ? "Enter your pincode to check we reach you." : <><MapPin className="h-4 w-4 text-flame" /> Check delivery to your pincode</>}
       </label>
       <input
         id="delivery-pin"
@@ -58,7 +64,7 @@ export default function DeliveryCheck({ productName }: { productName?: string })
       />
 
       <div id="delivery-pin-result" aria-live="polite" className="mt-3 text-sm">
-        {!complete && <p className="text-ink-mut">We deliver across Lucknow. Enter your 6-digit pincode to see timing.</p>}
+        {!complete && !plain && <p className="text-ink-mut">We deliver across Lucknow. Enter your 6-digit pincode to see timing.</p>}
 
         {complete && !valid && <p className="text-flame-700">That doesn&apos;t look like a valid pincode. Please check it.</p>}
 
@@ -67,7 +73,7 @@ export default function DeliveryCheck({ productName }: { productName?: string })
             <p className="flex items-center gap-2 font-semibold text-ink">
               <CheckCircle2 className="h-4 w-4 text-flame" /> Yes, we deliver to {pin}
             </p>
-            {sd && (
+            {sd && !plain && (
               <p className="flex items-start gap-2 text-ink-soft">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-flame" />
                 {sd.open ? (

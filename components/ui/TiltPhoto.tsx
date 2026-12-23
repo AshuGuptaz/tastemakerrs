@@ -9,9 +9,10 @@ const SPRING = { stiffness: 180, damping: 22 };
 /**
  * A photo that answers the cursor: the frame leans towards it while the picture zooms
  * and drifts inside. The outer box never moves, so the pointer maths can't jitter.
- * Mouse only; touch and reduced motion get the plain photo.
+ * Mouse only; touch and reduced motion get the plain photo. `flat` keeps the frame still
+ * (zoom and drift only) for photos that run to the edge of the screen.
  */
-export default function TiltPhoto({ src, alt, sizes, className = "" }: { src: string; alt: string; sizes: string; className?: string }) {
+export default function TiltPhoto({ src, alt, sizes, className = "", flat = false, priority = false }: { src: string; alt: string; sizes: string; className?: string; flat?: boolean; priority?: boolean }) {
   const reduce = useReducedMotion();
   const x = useSpring(useMotionValue(0), SPRING); // -0.5 … 0.5 across the box
   const y = useSpring(useMotionValue(0), SPRING);
@@ -37,9 +38,9 @@ export default function TiltPhoto({ src, alt, sizes, className = "" }: { src: st
 
   return (
     <span onPointerMove={move} onPointerLeave={leave} className={`relative block ${className}`}>
-      <m.span style={{ rotateX, rotateY, transformPerspective: 900 }} className="absolute inset-0 block overflow-hidden rounded-2xl bg-cream-100">
+      <m.span style={flat ? undefined : { rotateX, rotateY, transformPerspective: 900 }} className={`absolute inset-0 block overflow-hidden ${flat ? "" : "rounded-2xl bg-cream-100"}`}>
         <m.span style={{ x: panX, y: panY, scale: zoom }} className="absolute inset-0 block">
-          <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
+          <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
         </m.span>
       </m.span>
     </span>
