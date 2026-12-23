@@ -25,10 +25,10 @@ export default function CouponCodeChip({ code }: { code: string }) {
       type="button"
       onClick={copy}
       aria-label={`Copy coupon code ${code}`}
-      className="mt-4 flex w-full items-center justify-between rounded-pill border border-dashed border-cocoa/30 bg-cream-100 px-4 py-2.5 transition-colors hover:border-flame hover:bg-white"
+      className="focus-ring flex h-14 w-full max-w-[17rem] items-center justify-between rounded-pill border border-cocoa/35 px-6 text-cocoa transition-colors hover:bg-cocoa hover:text-cream"
     >
-      <span className="font-mono font-bold tracking-wide">{code}</span>
-      <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-flame">
+      <span className="font-semibold tracking-wide">{code}</span>
+      <span className="inline-flex items-center gap-1.5 text-sm">
         {copied ? (
           <>
             <Check className="h-3.5 w-3.5" /> Copied
