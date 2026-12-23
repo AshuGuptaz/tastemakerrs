@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/ui/Reveal";
+import TextReveal from "@/components/ui/TextReveal";
 import { priceCustomCake } from "@/lib/custom-cake";
 import { formatINR } from "@/lib/format";
 
@@ -18,9 +19,7 @@ export default function Packages() {
   return (
     <section className="pt-16 md:pt-28">
       <Reveal className="container-x flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-9 md:pb-14">
-        <h2 className="font-display text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-none text-cocoa">
-          Party <span className="text-gradient">packages</span>
-        </h2>
+        <TextReveal as="h2" onView className="font-display text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-none text-cocoa" segments={[{ text: "Party" }, { text: "packages", className: "text-gradient" }]} />
         <p className="max-w-xs text-pretty leading-relaxed text-ink-mut md:text-lg">
           Choose the size. We make the rest around your celebration.
         </p>

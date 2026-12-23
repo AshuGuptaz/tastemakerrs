@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Reveal from "@/components/ui/Reveal";
+import ScrollWords from "@/components/ui/ScrollWords";
 import TiltPhoto from "@/components/ui/TiltPhoto";
 
 const LEAD = { name: "Priya", role: "Repeat customer", quote: "The rasmalai fusion cake is unreal. It's now my go-to for every single celebration." };
@@ -20,7 +21,7 @@ export default function Testimonials() {
         <div>
           <h2 className="sr-only">What customers say</h2>
           <figure>
-            <blockquote className="text-pretty font-display text-[clamp(1.75rem,3.6vw,3rem)] font-semibold leading-[1.15] text-cocoa">&ldquo;{LEAD.quote}&rdquo;</blockquote>
+            <blockquote className="text-pretty font-display text-[clamp(1.75rem,3.6vw,3rem)] font-semibold leading-[1.15] text-cocoa"><ScrollWords text={`“${LEAD.quote}”`} /></blockquote>
             <figcaption className="mt-4 text-ink-mut"><b className="text-ink">{LEAD.name}</b>, {LEAD.role.toLowerCase()}</figcaption>
           </figure>
           <div className="mt-8 grid gap-6 border-t border-cocoa/20 pt-7 sm:grid-cols-2 sm:gap-10 md:mt-12">

@@ -11,7 +11,7 @@
  * stays selectable and crawlable — the animation is pure progressive polish.
  */
 
-import { Fragment, type ElementType } from "react";
+import { Fragment, useEffect, useRef, useState, type ElementType } from "react";
 import { useReducedMotion } from "framer-motion";
 
 /** A run of the headline that shares one style (e.g. the flame accent word). */
@@ -27,6 +27,8 @@ interface TextRevealProps {
   /** each word's rise duration, in seconds. */
   duration?: number;
   as?: ElementType;
+  /** play when scrolled to instead of on load; already-visible headings just stay put. */
+  onView?: boolean;
 }
 
 export default function TextReveal({
@@ -36,15 +38,37 @@ export default function TextReveal({
   stagger = 75,
   duration = 0.9,
   as: Tag = "h1",
+  onView = false,
 }: TextRevealProps) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  // onView: server HTML is plain visible text; words are hidden only once we know the
+  // heading is still below the screen, then released when it scrolls in.
+  const [phase, setPhase] = useState<"still" | "waiting" | "play">(onView ? "still" : "play");
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!onView || reduce || !el || el.getBoundingClientRect().top < window.innerHeight) return;
+    setPhase("waiting");
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setPhase("play");
+        io.disconnect();
+      },
+      // open-ended at the top, so a jump past the heading (End key, anchor) releases it too
+      { rootMargin: "100000px 0px -12% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [onView, reduce]);
 
   // Flatten to word tokens, each remembering which segment style it belongs to.
   const words = segments.flatMap((s, si) =>
     s.text.split(" ").filter(Boolean).map((w, wi) => ({ w, className: s.className, key: `${si}-${wi}` }))
   );
 
-  if (reduce) {
+  if (reduce && !onView) {
     return (
       <Tag className={className}>
         {segments.map((s, i) => (
@@ -60,7 +84,7 @@ export default function TextReveal({
   return (
     // aria-label carries the full phrase so assistive tech reads it as one line,
     // not a stack of disjoint words; the visual word spans are hidden from AT.
-    <Tag className={className} aria-label={segments.map((s) => s.text).join(" ")}>
+    <Tag ref={ref} className={className} aria-label={segments.map((s) => s.text).join(" ")}>
       {words.map(({ w, className: c, key }, i) => (
         <Fragment key={key}>
           <span
@@ -71,8 +95,8 @@ export default function TextReveal({
             style={{ marginBottom: "-0.22em" }}
           >
             <span
-              className="reveal-word inline-block"
-              style={{ paddingBottom: "0.22em", animationDelay: `${startDelay + i * stagger}ms`, animationDuration: `${duration}s` }}
+              className={`inline-block ${phase === "still" ? "" : "reveal-word"}`}
+              style={{ paddingBottom: "0.22em", animationPlayState: phase === "waiting" ? "paused" : "running", animationDelay: `${startDelay + i * stagger}ms`, animationDuration: `${duration}s` }}
             >
               {c ? <span className={c}>{w}</span> : w}
             </span>

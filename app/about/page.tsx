@@ -4,6 +4,7 @@ import Image from "next/image";
 import CTABanner from "@/components/CTABanner";
 import PageHeader from "@/components/ui/PageHeader";
 import Reveal from "@/components/ui/Reveal";
+import TextReveal from "@/components/ui/TextReveal";
 
 export const metadata: Metadata = {
   title: "About",
@@ -25,7 +26,7 @@ export default function AboutPage() {
       <section className="section">
         <div className="container-x grid gap-10 md:grid-cols-[0.95fr_1.05fr] md:items-center md:gap-14">
           <Reveal className="md:order-last">
-            <h2 className="t-h2">Slow, careful, <span className="text-gradient">by hand</span>.</h2>
+            <TextReveal as="h2" onView className="t-h2" segments={[{ text: "Slow, careful," }, { text: "by hand.", className: "text-gradient" }]} />
             <p className="mt-5 text-lg leading-relaxed text-ink-soft">
               The Taste Makerrs began with a simple idea: a cake should taste as good as it looks.
             </p>
@@ -67,7 +68,7 @@ export default function AboutPage() {
                   />
                 </div>
                 <div>
-                  <h2 className="t-h2">written in icing.</h2>
+                  <TextReveal as="h2" onView className="t-h2" segments={[{ text: "written in icing." }]} />
                   <p className="mt-4 leading-relaxed text-ink-soft">
                     Every celebration cake leaves our kitchen with a message piped on top. So the logo is exactly
                     that: a T and an m, piped in one continuous stroke onto a cake. The cocoa disc is the cake seen
@@ -108,9 +109,7 @@ export default function AboutPage() {
           <Reveal>
             <div className="relative overflow-hidden rounded-[2rem] on-dark bg-cocoa px-6 py-12 md:rounded-[2.5rem] md:px-12 md:py-16">
               <div className="relative mx-auto max-w-2xl text-center">
-                <h2 className="font-display text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.05] tracking-tight text-cream">
-                  made to be <span className="text-butter">unwrapped.</span>
-                </h2>
+                <TextReveal as="h2" onView className="font-display text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.05] tracking-tight text-cream" segments={[{ text: "made to be" }, { text: "unwrapped.", className: "text-butter" }]} />
                 <p className="mt-4 leading-relaxed text-cream/75">
                   Sprinkles on the lid, the piped TM on the cake, a scalloped tag with your message. Every order
                   arrives looking like the moment it was made for.
@@ -146,7 +145,7 @@ export default function AboutPage() {
 
       <section className="section pt-0">
         <div className="container-x">
-          <h2 className="t-h2">What we <span className="text-gradient">stand for</span></h2>
+          <TextReveal as="h2" onView className="t-h2" segments={[{ text: "What we" }, { text: "stand for", className: "text-gradient" }]} />
           <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-x-10 md:gap-y-8 lg:grid-cols-4">
             {[
               { t: "Small-batch baking", d: "We bake what we sell that day. Nothing is made to stock." },

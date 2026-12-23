@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getBestsellers } from "@/lib/products";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/ui/Reveal";
+import TextReveal from "@/components/ui/TextReveal";
 
 /**
  * Four cakes plus one bestseller from every other category, so the grid shows
@@ -21,7 +22,7 @@ export default function Showcase() {
       <div className="container-x">
         <Reveal className="flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-xl">
-            <h2 className="t-h2">Our <span className="text-gradient">bestsellers</span></h2>
+            <TextReveal as="h2" onView className="t-h2" segments={[{ text: "Our" }, { text: "bestsellers", className: "text-gradient" }]} />
           </div>
           <Link href="/menu" className="btn-line">
             Full menu

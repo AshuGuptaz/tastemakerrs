@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
+import TextReveal from "@/components/ui/TextReveal";
 
 /**
  * Closing film: a cake being cut, one line, one main action. Runs straight into the
@@ -45,9 +46,7 @@ export default function CTABanner() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2A140D]/95 via-[#2A140D]/40 to-[#2A140D]/10" />
 
       <div className="container-x flex w-full flex-col gap-8 pb-12 pt-40 md:flex-row md:items-end md:justify-between md:pb-20">
-        <h2 className="max-w-3xl text-balance font-display text-[clamp(2.75rem,6.6vw,6rem)] font-semibold leading-[0.98] text-cream">
-          Now, about <span className="text-gradient whitespace-nowrap">your cake.</span>
-        </h2>
+        <TextReveal as="h2" onView className="max-w-3xl text-balance font-display text-[clamp(2.75rem,6.6vw,6rem)] font-semibold leading-[0.98] text-cream" segments={[{ text: "Now, about" }, { text: "your cake.", className: "text-gradient" }]} />
         <div className="flex shrink-0 flex-wrap items-center gap-x-7 gap-y-4 md:pb-3">
           <Link href="/menu" className="btn-accent !px-9 !py-4 text-base">Order now</Link>
           <Link href="/contact" className="focus-ring rounded font-semibold text-cream underline decoration-cream/40 underline-offset-8 transition-colors hover:decoration-cream">

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
+import TextReveal from "@/components/ui/TextReveal";
 import TiltPhoto from "@/components/ui/TiltPhoto";
 
 const CAKES = [
@@ -30,7 +31,7 @@ export default function SignatureGallery() {
     <section className="section overflow-hidden">
       <div className="container-x flex flex-wrap items-end justify-between gap-4">
         <Reveal className="max-w-2xl">
-          <h2 className="t-h2">Fresh from our <span className="text-gradient">kitchen</span></h2>
+          <TextReveal as="h2" onView className="t-h2" segments={[{ text: "Fresh from our" }, { text: "kitchen", className: "text-gradient" }]} />
           <p className="t-lead mt-4 max-w-xl">A few of the cakes we have made for birthdays, weddings and anniversaries around Lucknow.</p>
         </Reveal>
         <div className="hidden gap-2 md:flex">

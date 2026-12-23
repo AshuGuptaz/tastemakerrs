@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Reveal from "@/components/ui/Reveal";
+import TextReveal from "@/components/ui/TextReveal";
 
 const OCCASIONS = [
   { title: "Birthdays", copy: "Bento, photo and pinata cakes.", img: "/images/gallery/top-cake.png", href: "/menu?cat=cakes" },
@@ -13,7 +14,7 @@ export default function Occasions() {
     <section className="section">
       <div className="container-x grid gap-6 lg:grid-cols-[1fr_3fr] lg:gap-10">
         <Reveal>
-          <h2 className="t-h2">What are you <span className="text-gradient">celebrating?</span></h2>
+          <TextReveal as="h2" onView className="t-h2" segments={[{ text: "What are you" }, { text: "celebrating?", className: "text-gradient" }]} />
           <Link href="/custom-cake" className="mt-4 inline-block font-semibold text-cocoa underline decoration-butter decoration-2 underline-offset-4 hover:decoration-cocoa">
             Design a cake for it
           </Link>
