@@ -2,9 +2,9 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
+import TiltPhoto from "@/components/ui/TiltPhoto";
 
 const CAKES = [
   { img: "/images/gallery/lily-cake.jpg",          name: "Minimalist Lily",    note: "Elegant, single-tier, pearl finish" },
@@ -43,16 +43,14 @@ export default function SignatureGallery() {
         </div>
       </div>
 
-      <div className="relative mt-6 md:mt-10">
+      <div className="relative mt-3 md:mt-7">
         <div
           ref={railRef}
-          className="no-scrollbar flex snap-x snap-mandatory gap-5 [mask-image:linear-gradient(to_right,transparent,#000_2.5rem,#000_calc(100%-2.5rem),transparent)] overflow-x-auto overflow-y-hidden scroll-smooth px-5 pb-3 scroll-px-5 md:px-8 md:scroll-px-8 min-[1280px]:px-[calc((100%-80rem)/2+2rem)] min-[1280px]:scroll-px-[calc((100%-80rem)/2+2rem)]"
+          className="no-scrollbar flex snap-x snap-mandatory gap-5 [mask-image:linear-gradient(to_right,transparent,#000_2.5rem,#000_calc(100%-2.5rem),transparent)] overflow-x-auto overflow-y-hidden scroll-smooth px-5 pb-3 pt-3 scroll-px-5 md:px-8 md:scroll-px-8 min-[1280px]:px-[calc((100%-80rem)/2+2rem)] min-[1280px]:scroll-px-[calc((100%-80rem)/2+2rem)]"
         >
           {CAKES.map((c, i) => (
             <Reveal as="figure" key={c.name} delay={Math.min(i, 5) * 0.08} y={36} className="w-[14.5rem] shrink-0 snap-start sm:w-[17rem]">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-cream-100">
-                <Image src={c.img} alt={c.name} fill sizes="(max-width: 640px) 58vw, 17rem" className="object-cover" />
-              </div>
+              <TiltPhoto src={c.img} alt={c.name} sizes="(max-width: 640px) 58vw, 17rem" className="aspect-[4/5]" />
               <figcaption className="mt-3">
                 <span className="block font-display text-lg font-semibold text-cocoa">{c.name}</span>
                 <span className="block text-sm text-ink-mut">{c.note}</span>

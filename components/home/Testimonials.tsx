@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/ui/Reveal";
+import TiltPhoto from "@/components/ui/TiltPhoto";
 
 const LEAD = { name: "Priya", role: "Repeat customer", quote: "The rasmalai fusion cake is unreal. It's now my go-to for every single celebration." };
 const MORE = [
@@ -14,9 +14,7 @@ export default function Testimonials() {
     <section className="section">
       <Reveal className="container-x grid gap-8 md:grid-cols-[1fr_1.7fr] md:items-center md:gap-14">
         <Link href="/product/rasmalai-fusion" className="focus-ring group block rounded-2xl">
-          <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl md:aspect-[4/5]">
-            <Image src="/images/gallery/silver-jubilee.jpg" alt="Rasmalai Fusion cake" fill sizes="(max-width: 768px) 100vw, 36vw" className="object-cover" />
-          </span>
+          <TiltPhoto src="/images/gallery/silver-jubilee.jpg" alt="Rasmalai Fusion cake" sizes="(max-width: 768px) 100vw, 36vw" className="aspect-[4/3] md:aspect-[4/5]" />
           <span className="mt-3 block text-sm font-semibold text-cocoa underline-offset-4 group-hover:underline">Rasmalai Fusion</span>
         </Link>
         <div>
