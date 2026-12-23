@@ -58,31 +58,29 @@ export default function ProductReviews({ productId, productName }: { productId: 
           )}
         </div>
 
-        {/* Summary */}
-        <div className="mt-6 flex flex-wrap items-center gap-8">
-          <div className="text-center">
-            <div className="font-display text-5xl font-semibold text-ink">{summary?.average?.toFixed(1) ?? "—"}</div>
-            <div className="mt-1"><Stars value={summary?.average ?? 0} /></div>
-            <div className="mt-1 text-xs text-ink-mut">{summary?.count ?? 0} review{summary?.count === 1 ? "" : "s"}</div>
+        {!!summary?.count && (
+          <div className="mt-4 flex items-center gap-3 text-ink-mut">
+            <Stars value={summary.average} />
+            <span><b className="text-ink">{summary.average.toFixed(1)}</b> from {summary.count} review{summary.count === 1 ? "" : "s"}</span>
           </div>
-          {!!summary?.count && (
-            <div className="min-w-[200px] flex-1 space-y-1">
-              {[5, 4, 3, 2, 1].map((star) => {
-                const n = summary.distribution?.[star] ?? 0;
-                const pct = summary.count ? (n / summary.count) * 100 : 0;
-                return (
-                  <div key={star} className="flex items-center gap-2 text-xs text-ink-mut">
-                    <span className="w-3">{star}</span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream-100">
-                      <div className="h-full rounded-full bg-flame" style={{ width: `${pct}%` }} />
-                    </div>
-                    <span className="w-6 text-right">{n}</span>
+        )}
+        {/* a breakdown only means something once there are a few reviews */}
+        {!!summary && summary.count >= 5 && (
+          <div className="mt-5 max-w-md space-y-1.5">
+            {[5, 4, 3, 2, 1].map((star) => {
+              const n = summary.distribution?.[star] ?? 0;
+              return (
+                <div key={star} className="flex items-center gap-3 text-xs text-ink-mut">
+                  <span className="w-3">{star}</span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-cocoa/10">
+                    <div className="h-full rounded-full bg-flame" style={{ width: `${(n / summary.count) * 100}%` }} />
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                  <span className="w-6 text-right">{n}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Write form / prompts */}
         <AnimatePresence initial={false}>
@@ -98,16 +96,6 @@ export default function ProductReviews({ productId, productName }: { productId: 
           )}
         </AnimatePresence>
 
-        {!signedIn && (
-          <p className="mt-6 rounded-2xl border border-dashed border-line bg-cream-50/60 px-5 py-4 text-sm text-ink-mut">
-            <Link href="/account" className="font-semibold text-flame hover:underline">Sign in</Link> to leave a review. Reviews are open to verified buyers only.
-          </p>
-        )}
-        {signedIn && !canReview && !hasReviewed && (
-          <p className="mt-6 rounded-2xl border border-dashed border-line bg-cream-50/60 px-5 py-4 text-sm text-ink-mut">
-            Only verified buyers can review. Order this cake and share your thoughts afterwards!
-          </p>
-        )}
         {hasReviewed && !writing && (
           <p className="mt-6 flex items-center gap-2 text-sm text-flame-700">
             <BadgeCheck className="h-4 w-4" /> Thanks for your review. It&apos;s live once approved.
@@ -115,42 +103,42 @@ export default function ProductReviews({ productId, productName }: { productId: 
         )}
 
         {/* List */}
-        <div className="mt-8 space-y-5">
-          {reviews.length === 0 ? (
-            <p className="text-ink-mut">No reviews yet. Be the first to share how it tasted.</p>
-          ) : (
-            reviews.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-line bg-white p-5 shadow-e1">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-flame/10 font-display text-sm font-semibold text-flame-700">
-                      {r.authorName.slice(0, 1).toUpperCase()}
-                    </span>
-                    <div>
-                      <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                        {r.authorName}
-                        <span className="flex items-center gap-0.5 rounded-pill bg-flame/10 px-1.5 py-0.5 text-[0.6rem] font-semibold text-flame-700"><BadgeCheck className="h-2.5 w-2.5" /> Verified</span>
-                      </div>
-                      <div className="text-xs text-ink-mut">{new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div>
-                    </div>
-                  </div>
+        {summary && reviews.length === 0 && <p className="mt-4 text-lg text-ink-soft">No reviews yet. Be the first to share how it tasted.</p>}
+        {reviews.length > 0 && (
+          <ul className="mt-8 divide-y divide-cocoa/15 border-t border-cocoa/15">
+            {reviews.map((r) => (
+              <li key={r.id} className="grid gap-4 py-8 md:grid-cols-[14rem_1fr] md:gap-10">
+                <div className="text-sm text-ink-mut">
                   <Stars value={r.rating} size="sm" />
+                  <p className="mt-2 font-semibold text-ink">{r.authorName}</p>
+                  <p>Verified buyer, {new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
                 </div>
-                {r.title && <h3 className="mt-3 font-display text-lg font-semibold text-ink">{r.title}</h3>}
-                <p className="mt-1 leading-relaxed text-ink-soft">{r.body}</p>
-                {r.photos.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {r.photos.map((src, i) => (
-                      <div key={i} className="relative h-20 w-20 overflow-hidden rounded-xl border border-line">
-                        <Image src={src} alt={`Review photo ${i + 1}`} fill sizes="80px" className="object-cover" unoptimized />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </div>
+                <div>
+                  {r.title && <h3 className="text-pretty font-display text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold leading-tight text-cocoa">{r.title}</h3>}
+                  <p className="mt-2 max-w-2xl text-lg leading-relaxed text-ink-soft">{r.body}</p>
+                  {r.photos.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {r.photos.map((src, i) => (
+                        <div key={i} className="relative h-28 w-28 overflow-hidden rounded-2xl">
+                          <Image src={src} alt={`Review photo ${i + 1}`} fill sizes="112px" className="object-cover" unoptimized />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {!signedIn && (
+          <p className="mt-6 text-sm text-ink-mut">
+            Bought this? <Link href="/account" className="focus-ring rounded font-semibold text-cocoa underline underline-offset-4">Sign in</Link> to leave a review.
+          </p>
+        )}
+        {signedIn && !canReview && !hasReviewed && (
+          <p className="mt-6 text-sm text-ink-mut">Once you have ordered this, you can review it here.</p>
+        )}
       </div>
     </section>
   );
