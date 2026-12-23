@@ -22,8 +22,9 @@ const make = (
   price: number,
   partial: Partial<Product> = {}
 ): Product => ({
-  id: slugify(name),
-  slug: slugify(name),
+  // An explicit slug keeps URLs, carts and past orders valid when a name changes.
+  id: partial.slug ?? slugify(name),
+  slug: partial.slug ?? slugify(name),
   name,
   category,
   price,
@@ -40,10 +41,12 @@ const make = (
 });
 
 export const PRODUCTS: Product[] = [
-  // ===== CAKES (per 500g, customizable) =====
-  make("Truffle", "cakes", 650, { unit: "500g", flavors: ["chocolate"], image: "/images/gallery/choco-drip.jpg", bg: "bg-cocoa-50", customizable: true, bestseller: true,
+  // ===== CAKES (per 500g, customizable). Names and prices follow the printed menu. =====
+  make("Rich Choco Truffle", "cakes", 650, { slug: "truffle", unit: "500g", flavors: ["chocolate"], image: "/images/gallery/choco-drip.jpg", bg: "bg-cocoa-50", customizable: true, bestseller: true,
     description: "Dark chocolate sponge soaked in ganache and finished with a glossy drip." }),
-  make("Rich Chocolate", "cakes", 550, { unit: "500g", flavors: ["chocolate"], image: "/images/gallery/choco-drip.jpg", bg: "bg-cocoa-50", customizable: true,
+  make("Milk Choco Truffle", "cakes", 680, { unit: "500g", flavors: ["chocolate"], image: "/images/cakes/chocolate.jpg", bg: "bg-cocoa-50", customizable: true,
+    description: "Chocolate sponge layered and covered with milk chocolate truffle." }),
+  make("Decadent Chocolate", "cakes", 550, { slug: "rich-chocolate", unit: "500g", flavors: ["chocolate"], image: "/images/gallery/choco-drip.jpg", bg: "bg-cocoa-50", customizable: true,
     description: "Deep, moist chocolate sponge under a fudgy chocolate buttercream." }),
   make("Seasonal Fresh Fruit", "cakes", 600, { unit: "500g", flavors: ["fruit", "vanilla"], image: "/images/gallery/birthday-cake.jpg", bg: "bg-peach-100", customizable: true,
     description: "Vanilla sponge layered with whipped cream and whichever fruit is best that week." }),
@@ -51,9 +54,9 @@ export const PRODUCTS: Product[] = [
     description: "Featherlight vanilla sponge, fresh cream and pineapple. A birthday classic." }),
   make("Rasmalai Fusion", "cakes", 650, { unit: "500g", flavors: ["rasmalai", "kesar"], image: "/images/gallery/silver-jubilee.jpg", bg: "bg-peach-100", customizable: true, bestseller: true,
     description: "Saffron-soaked sponge layered with thickened malai and pistachio crunch. Our most-loved Indian fusion cake." }),
-  make("Luxury Pistachio", "cakes", 876, { unit: "500g", flavors: ["pistachio"], image: "/images/gallery/lily-cake.jpg", bg: "bg-sky-100", customizable: true, bestseller: true,
+  make("Luxury Pistachio", "cakes", 875, { unit: "500g", flavors: ["pistachio"], image: "/images/gallery/lily-cake.jpg", bg: "bg-sky-100", customizable: true, bestseller: true,
     description: "Delicate pistachio sponge folded with real pistachio paste under a light mascarpone cream. Nutty, and not overly sweet." }),
-  make("Blueberry Burst", "cakes", 655, { unit: "500g", flavors: ["blueberry"], image: "/images/gallery/blueberry-cake.jpg", bg: "bg-sky-100", customizable: true,
+  make("Blueberry Burst", "cakes", 850, { unit: "500g", flavors: ["blueberry"], image: "/images/gallery/blueberry-cake.jpg", bg: "bg-sky-100", customizable: true,
     description: "Vanilla sponge layered with blueberry compote and fresh cream, topped with a burst of berries." }),
   make("Crunchy Butterscotch", "cakes", 500, { unit: "500g", flavors: ["butterscotch"], image: "/images/gallery/birthday-cake.jpg", bg: "bg-cream-100", customizable: true,
     description: "Caramelised butterscotch sponge with praline crunch folded through the cream." }),
@@ -62,7 +65,7 @@ export const PRODUCTS: Product[] = [
   make("Red Velvet Royale", "cakes", 650, { unit: "500g", flavors: ["red velvet"], image: "/images/gallery/floral-birthday.jpg", bg: "bg-peach-100", customizable: true, bestseller: true,
     description: "Classic red velvet sponge with a cocoa hush, under a cream cheese frosting that's tangy, not sickly-sweet." }),
   make("Pinata Cake", "cakes", 1500, { unit: "500g", flavors: ["chocolate", "surprise"], image: "/images/gallery/butterfly-birthday.jpg", bg: "bg-peach-200", customizable: true, bestseller: true,
-    description: "Chocolate shell filled with candies, made to be smashed open at parties and birthdays." }),
+    description: "Chocolate shell filled with candies, made to be smashed open at parties and birthdays. Comes with a hammer." }),
 
   // ===== MUFFINS (per piece) =====
   make("Vanilla Muffin", "muffins", 60, { unit: "Per piece", flavors: ["vanilla"], image: "https://images.unsplash.com/photo-1723638174646-5322cd088233?auto=format&fit=crop&w=900&q=80", bg: "bg-cream-100",
