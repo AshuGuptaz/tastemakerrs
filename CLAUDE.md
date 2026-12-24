@@ -34,7 +34,7 @@ Coupons are DATABASE-backed (`models/Coupon.ts`, managed at `/admin/coupons`, `/
 4. OTP is only enforced when `otpEnabled()` = true: production + (Resend or SMS key configured)
 
 ### Server-side price authority
-`/api/orders` reprices every item from `lib/products.ts` PRODUCTS catalog. Client-sent `price`/`total` are ignored. Non-catalog items need a `custom` payload or are rejected.
+`/api/orders` rebuilds every item with `authoritativeItem` (`lib/order-items.ts`) from the `lib/products.ts` PRODUCTS catalog: only what was priced is stored, since the kitchen works from it (unknown custom sizes are refused, `variant`/`custom` on catalog items dropped). Client-sent `price`/`total` are ignored. Non-catalog items need a `custom` payload or are rejected.
 
 ### Payment flow
 Razorpay: `/api/razorpay/create-order` (loads total from DB) → Razorpay modal → `/api/razorpay/verify` (client-side, HMAC check) AND `/api/razorpay/webhook` (server-to-server, independent of the browser — catches the case where the customer closes the tab right after paying). Both idempotent via `findOneAndUpdate { paymentStatus: { $in: ["unpaid", "failed"] } }` — deliberately not `{ $ne: "paid" }`, which would also match `"refunded"` and let a redelivered webhook resurrect a refund. All paid/refunded transitions go through `lib/order-payment.ts` (`recordPayment`, `recordRefund`): history, confirmation retry, double-payment and paid-after-cancel alerts live there; never write `paymentStatus` in a route.

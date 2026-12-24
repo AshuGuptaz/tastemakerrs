@@ -8,8 +8,7 @@ import { getAdminFromCookies } from "@/lib/auth-server";
 import { otpEnabled } from "@/lib/notify";
 import { verifyCheckout, contactMatches, CHECKOUT_COOKIE } from "@/lib/checkout-token";
 import { verifyCustomer, CUSTOMER_COOKIE } from "@/lib/customer-auth";
-import { PRODUCTS } from "@/lib/products";
-import { priceCustomCake, customCakeName } from "@/lib/custom-cake";
+import { authoritativeItem, UnavailableItem } from "@/lib/order-items";
 import { computeTotals, type CouponRule } from "@/lib/pricing";
 import { evaluateCoupon } from "@/lib/coupons";
 import { isValidDeliveryDate, isSlotId, isSlotBookable } from "@/lib/fulfillment";
@@ -79,34 +78,8 @@ export async function POST(req: Request) {
       }
     }
 
-    // Server-side price authority. A catalog item is re-priced (and re-named)
-    // from the static catalog — the client price is ignored entirely. A
-    // non-catalog item is only accepted if it is a genuine custom-cake request
-    // (carries a `custom` payload), and even then its price is RECOMPUTED from
-    // the authoritative custom-cake formula (lib/custom-cake) — never trusted
-    // from the client. This closes the "send a real product with a bogus
-    // productId + custom:{} + price:1" under-pricing hole; a forged item is
-    // repriced to a real custom-cake price and its name is server-authoritative.
-    const pricedItems = body.items.map((item) => {
-      const product = item.productId
-        ? PRODUCTS.find((p) => p.id === item.productId || p.slug === item.productId)
-        : undefined;
-      if (product) return { ...item, name: product.name, price: product.price };
-
-      const c = item.custom as Record<string, unknown> | undefined;
-      if (!c || typeof c !== "object") throw new Error("Unknown item");
-      const spec = {
-        base: typeof c.base === "string" ? c.base : null,
-        flavor: typeof c.flavor === "string" ? c.flavor : undefined,
-        weight: typeof c.weight === "string" ? c.weight : undefined,
-        shape: typeof c.shape === "string" ? c.shape : undefined,
-        eggless: c.eggless === true,
-        hasImage: Boolean(c.image),
-      };
-      const price = priceCustomCake(spec);
-      if (!price || price <= 0) throw new Error("Invalid item price");
-      return { ...item, name: customCakeName(spec), price };
-    });
+    // Server-side price authority: client names and prices are ignored (lib/order-items).
+    const pricedItems = body.items.map(authoritativeItem);
 
     const subtotal = pricedItems.reduce((s, i) => s + i.price * i.qty, 0);
     // Delivery + coupon come from the shared pricing authority (lib/pricing) —
@@ -189,7 +162,7 @@ export async function POST(req: Request) {
     // Client-caused rejections (bad/unknown item) are 400; anything else is an
     // infra failure (DB down, etc.) and must be 503 so a transient outage isn't
     // reported to the customer as a bad request.
-    if (e instanceof Error && (e.message === "Unknown item" || e.message === "Invalid item price")) {
+    if (e instanceof UnavailableItem) {
       return NextResponse.json({ error: "One or more items are no longer available." }, { status: 400 });
     }
     logError("orders/POST", e);
