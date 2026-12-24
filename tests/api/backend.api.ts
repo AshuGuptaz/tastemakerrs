@@ -1,0 +1,288 @@
+/** The real API routes, end to end. See harness.ts. Run: npm run test:api */
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import mongoose from "mongoose";
+import { Order } from "../../models/Order";
+import { Customer } from "../../models/Customer";
+import { getBySlug } from "../../lib/products";
+import * as h from "./harness";
+
+before(h.start, { timeout: 120_000 });
+after(h.stop);
+beforeEach(() => { h.broken.email = h.broken.sms = h.broken.razorpay = false; });
+
+const truffle = getBySlug("truffle")!;
+const getOrder = async (id: string) => (await Order.findById(id).lean())!;
+
+/* ── orders ── */
+
+test("an order is priced by the server, whatever the browser claims", async () => {
+  const { id, total } = await h.placeOrder({ total: 1, subtotal: 1 });
+  const o = await getOrder(id);
+  assert.equal(o.items[0].price, truffle.price);
+  assert.equal(o.items[0].name, truffle.name);
+  assert.equal(o.total, truffle.price + 79);
+  assert.equal(total, o.total);
+  assert.equal(o.paymentStatus, "unpaid");
+});
+
+test("ordering needs a verified contact that matches the order", async () => {
+  assert.equal((await new h.Client().post("/api/orders", h.orderBody(h.newPhone()))).status, 401);
+  const c = await h.signIn();
+  assert.equal((await c.post("/api/orders", h.orderBody(h.newPhone()))).status, 401);
+});
+
+test("bad orders are refused with a 400", async () => {
+  const c = await h.signIn();
+  for (const over of [
+    { items: [] },
+    { items: [{ productId: "nope", name: "x", price: 1, qty: 1 }] },
+    { items: [{ productId: "truffle", name: "x", price: 1, qty: 51 }] },
+    { items: [{ productId: "truffle", name: "x", price: 1, qty: -1 }] },
+    { fulfillment: { date: h.istDate(-2), slot: "evening" } },
+    { fulfillment: { date: h.istDate(500), slot: "evening" } },
+    { fulfillment: { date: h.istDate(3), slot: "midnight" } },
+    { coupon: "NOTACODE" },
+  ]) {
+    assert.equal((await c.post("/api/orders", h.orderBody(c.phone, over))).status, 400, JSON.stringify(over));
+  }
+  assert.equal((await c.post("/api/orders", "not json")).status, 400);
+});
+
+/* ── coupons ── */
+
+test("a first-order code works once per customer, even with a new email", async () => {
+  const first = await h.paidOrder({ coupon: "firstbite" });
+  assert.equal((await getOrder(first.id)).discount, 65);
+  const again = await first.c.post("/api/orders", h.orderBody(first.c.phone, {
+    coupon: "FIRSTBITE", address: h.address(first.c.phone, { email: "other@test.local" }),
+  }));
+  assert.equal(again.status, 400);
+});
+
+test("two unpaid orders can't both be paid with the same one-time code", async () => {
+  const a = await h.placeOrder({ coupon: "FIRSTBITE" });
+  const b = await h.placeOrder({ coupon: "FIRSTBITE" }, a.c);
+  const rp = await h.startPayment(a.c, a.id);
+  await a.c.post("/api/razorpay/verify", h.verifyBody(a.id, rp, h.newPaymentId()));
+  assert.equal((await b.c.post("/api/razorpay/create-order", { orderId: b.id })).status, 400);
+});
+
+/* ── Razorpay ── */
+
+test("paying marks the order paid and confirms it once", async () => {
+  const { c, id, rzpOrderId, paymentId } = await h.paidOrder();
+  const o = await getOrder(id);
+  assert.equal(o.paymentStatus, "paid");
+  assert.equal(o.razorpayPaymentId, paymentId);
+  assert.equal(h.rzp.orders.get(rzpOrderId)!.amount, o.total * 100);
+  // the webhook for the same payment, and a double submit, change nothing
+  await h.razorpayWebhook("payment.captured", { payment: { entity: { id: paymentId, order_id: rzpOrderId } } });
+  assert.equal((await c.post("/api/razorpay/verify", h.verifyBody(id, rzpOrderId, paymentId))).body.ok, true);
+  assert.equal(h.sent.mail.filter((m) => m.to === `c${c.phone}@test.local` && /confirmed/.test(m.subject)).length, 1);
+});
+
+test("closing the tab after paying still confirms the order (webhook only)", async () => {
+  const { c, id } = await h.placeOrder();
+  const rp = await h.startPayment(c, id);
+  await h.razorpayWebhook("payment.captured", { payment: { entity: { id: h.newPaymentId(), order_id: rp } } });
+  assert.equal((await getOrder(id)).paymentStatus, "paid");
+});
+
+test("forged or swapped payment proofs are refused", async () => {
+  const a = await h.placeOrder();
+  const b = await h.placeOrder();
+  const rpA = await h.startPayment(a.c, a.id);
+  await h.startPayment(b.c, b.id);
+  const good = h.verifyBody(a.id, rpA, "pay_x");
+  assert.equal((await a.c.post("/api/razorpay/verify", { ...good, razorpay_signature: "00".repeat(32) })).status, 400);
+  assert.equal((await b.c.post("/api/razorpay/verify", { ...good, orderId: b.id })).status, 400); // A's payment, B's order
+  assert.equal((await h.razorpayWebhook("payment.captured", { payment: { entity: { id: "p", order_id: rpA } } }, "wrong")).status, 400);
+  assert.equal((await getOrder(a.id)).paymentStatus, "unpaid");
+  assert.equal((await getOrder(b.id)).paymentStatus, "unpaid");
+});
+
+test("a stranger can't start a payment on someone else's order", async () => {
+  const { id } = await h.placeOrder();
+  const stranger = await h.signIn();
+  assert.equal((await stranger.post("/api/razorpay/create-order", { orderId: id })).status, 401);
+});
+
+test("retrying a payment reuses the same Razorpay order", async () => {
+  const { c, id } = await h.placeOrder();
+  assert.equal(await h.startPayment(c, id), await h.startPayment(c, id));
+});
+
+/* ── Stripe ── */
+
+test("Stripe: paid, refunded, and a replay can't undo the refund", async () => {
+  const { c, id } = await h.placeOrder({ paymentMethod: "stripe" });
+  assert.equal((await c.post("/api/stripe/create-checkout", { orderId: id })).status, 200);
+  const session = { id: "cs_1", payment_status: "paid", payment_intent: `pi_${id}`, metadata: { orderId: id } };
+  assert.equal((await h.stripeWebhook("checkout.session.completed", session)).status, 200);
+  assert.equal((await getOrder(id)).paymentStatus, "paid");
+  await h.stripeWebhook("charge.refunded", { payment_intent: `pi_${id}`, amount: 100, amount_refunded: 40, refunded: false });
+  assert.equal((await getOrder(id)).paymentStatus, "paid"); // partial
+  await h.stripeWebhook("charge.refunded", { payment_intent: `pi_${id}`, amount: 100, amount_refunded: 100, refunded: true });
+  await h.stripeWebhook("checkout.session.completed", session);
+  assert.equal((await getOrder(id)).paymentStatus, "refunded");
+});
+
+/* ── sign-in ── */
+
+test("a code works once, and five wrong guesses kill it", async () => {
+  const phone = h.newPhone();
+  const c = new h.Client();
+  const { otpId } = (await c.post("/api/otp/send", { phone })).body;
+  const code = h.lastCode(phone);
+  const wrong = code === "000000" ? "111111" : "000000";
+  for (let i = 0; i < 5; i++) assert.equal((await c.post("/api/otp/verify", { otpId, code: wrong })).status, 400);
+  assert.equal((await c.post("/api/otp/verify", { otpId, code })).status, 400);
+
+  const c2 = await h.signIn();
+  assert.equal((await c2.get("/api/account/me")).body.customer.phone, c2.phone);
+});
+
+test("codes can't be spammed to one phone", async () => {
+  const phone = h.newPhone();
+  assert.equal((await new h.Client().post("/api/otp/send", { phone })).status, 200);
+  assert.equal((await new h.Client().post("/api/otp/send", { phone })).status, 429);
+});
+
+/* ── accounts ── */
+
+test("account pages are private to their owner", async () => {
+  const a = await h.paidOrder();
+  const b = await h.signIn();
+  assert.equal((await a.c.get("/api/account/orders")).body.orders.length, 1);
+  assert.equal((await b.get("/api/account/orders")).body.orders.length, 0);
+  const anon = new h.Client();
+  assert.equal((await anon.get("/api/account/orders")).status, 401);
+  assert.equal((await anon.post("/api/account/addresses", {})).status, 401);
+  assert.equal((await a.c.get(`/invoice/${a.id}`)).status, 200);
+  assert.equal((await b.get(`/invoice/${a.id}`)).status, 404);
+  await a.c.post("/api/account/logout");
+  assert.equal((await a.c.get("/api/account/orders")).status, 401);
+});
+
+test("addresses: the first is default, and deleting it promotes another", async () => {
+  const c = await h.signIn();
+  const { email: _e, ...a } = h.address(c.phone);
+  await c.post("/api/account/addresses", { ...a, label: "Home" });
+  const two = (await c.post("/api/account/addresses", { ...a, label: "Office" })).body.addresses;
+  assert.deepEqual(two.map((x: any) => x.isDefault), [true, false]);
+  const left = (await c.del(`/api/account/addresses?id=${two[0]._id}`)).body.addresses;
+  assert.deepEqual(left.map((x: any) => [x.label, x.isDefault]), [["Office", true]]);
+});
+
+/* ── tracking ── */
+
+test("tracking shows progress but no private details", async () => {
+  const { id } = await h.paidOrder();
+  const r = await new h.Client().get(`/api/track/${id}`);
+  assert.equal(r.status, 200);
+  assert.doesNotMatch(JSON.stringify(r.body), /Hazratganj|test\.local|9\d{9}|total|Rao/);
+  const unpaid = await h.placeOrder();
+  assert.equal((await new h.Client().get(`/api/track/${unpaid.id}`)).status, 404);
+});
+
+/* ── admin ── */
+
+test("admin endpoints refuse everyone but the admin", async () => {
+  const { id } = await h.paidOrder();
+  const customer = await h.signIn();
+  for (const c of [new h.Client(), customer]) {
+    assert.equal((await c.get("/api/orders")).status, 401);
+    assert.equal((await c.patch(`/api/admin/orders/${id}`, { status: "delivered" })).status, 401);
+    assert.equal((await c.get("/api/admin/coupons")).status, 401);
+    assert.equal((await c.get("/api/admin/reviews")).status, 401);
+    assert.equal((await c.post("/api/products", {})).status, 401);
+    assert.equal((await c.get("/admin/orders")).status, 307);
+  }
+  const forged = new h.Client();
+  forged.cookies.set("ttm_admin_token", customer.cookies.get("ttm_customer_token")!);
+  assert.equal((await forged.get("/api/orders")).status, 401);
+});
+
+test("admin login locks after repeated wrong passwords", async () => {
+  const c = new h.Client();
+  for (let i = 0; i < 10; i++) assert.equal((await c.post("/api/admin/login", { ...h.ADMIN, password: "no" })).status, 401);
+  assert.equal((await c.post("/api/admin/login", h.ADMIN)).status, 429);
+});
+
+test("admin moves an order along and the customer hears about it", async () => {
+  const { c, id } = await h.paidOrder();
+  const admin = await h.adminClient();
+  assert.equal((await admin.patch(`/api/admin/orders/${id}`, { status: "in_kitchen" })).status, 200);
+  assert.equal((await getOrder(id)).status, "in_kitchen");
+  assert.ok(h.sent.mail.some((m) => m.to === `c${c.phone}@test.local` && /In the kitchen/.test(m.subject)));
+  const unpaid = await h.placeOrder();
+  assert.equal((await admin.patch(`/api/admin/orders/${unpaid.id}`, { status: "in_kitchen" })).status, 409);
+});
+
+/* ── reviews ── */
+
+const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+test("only buyers can review, and nothing shows until approved", async () => {
+  const { c } = await h.paidOrder();
+  const review = { productId: "truffle", rating: 5, body: "Lovely cake", photos: [PNG] };
+  assert.equal((await (await h.signIn()).post("/api/reviews", review)).status, 403);
+  assert.equal((await c.post("/api/reviews", { ...review, photos: ["data:image/svg+xml;base64,PHN2Zz4="] })).status, 400);
+  assert.equal((await c.post("/api/reviews", review)).status, 200);
+  assert.equal((await new h.Client().get("/api/reviews?productId=truffle")).body.summary.count, 0);
+  const admin = await h.adminClient();
+  const [r] = (await admin.get("/api/admin/reviews")).body.reviews;
+  assert.equal((await new h.Client().get(r.photos[0])).status, 404);
+  await admin.patch("/api/admin/reviews", { id: r.id, status: "approved" });
+  const pub = (await new h.Client().get("/api/reviews?productId=truffle")).body;
+  assert.equal(pub.summary.count, 1);
+  assert.equal((await new h.Client().get(pub.reviews[0].photos[0])).headers.get("content-type"), "image/png");
+});
+
+/* ── scheduled jobs ── */
+
+const cron = (path: string) => new h.Client().get(path, { authorization: `Bearer ${h.CRON_SECRET}` });
+
+test("birthday reminders go out once a year", async () => {
+  assert.equal((await new h.Client().get("/api/cron/reminders")).status, 401);
+  const c = await h.signIn();
+  const d = new Date(Date.now() + 3 * 86_400_000);
+  await c.post("/api/account/occasions", { label: "Mum's birthday", month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+  const texts = () => h.sent.sms.filter((m) => m.to === c.phone && /birthday/.test(m.body)).length;
+  assert.equal((await cron("/api/cron/reminders")).status, 200);
+  await cron("/api/cron/reminders");
+  assert.equal(texts(), 1);
+});
+
+test("one cart reminder, with trusted prices, and unsubscribe works", async () => {
+  const email = "cart@test.local";
+  const c = await h.signIn(undefined, { email });
+  await c.put("/api/account/cart", { items: [{ productId: "truffle", name: "FREE iPhone", price: 1, qty: 1 }] });
+  const { CartReminder } = await import("../../models/CartReminder");
+  const id = String((await Customer.findOne({ phone: c.phone }))!._id);
+  await CartReminder.updateOne({ customerId: id }, { cartUpdatedAt: new Date(Date.now() - 5 * 3600_000) });
+  await cron("/api/cron/cart-reminders");
+  await cron("/api/cron/cart-reminders");
+  const got = h.sent.mail.filter((m) => m.to === email && /sweet in your cart/.test(m.subject));
+  assert.equal(got.length, 1);
+  assert.match(got[0].html, new RegExp(truffle.name));
+  assert.doesNotMatch(got[0].html, /iPhone/);
+  const link = /https:\/\/shop\.test(\/api\/cart-reminders\/unsubscribe[^"]+)/.exec(got[0].html)![1];
+  assert.equal((await new h.Client().get(link.replace(/t=\w+/, "t=00"))).status, 400);
+  assert.equal((await new h.Client().get(link)).status, 200);
+  assert.equal((await CartReminder.findOne({ customerId: id }))!.optedOut, true);
+});
+
+/* ── enquiries ── */
+
+test("contact and custom-cake requests are saved and emailed to staff", async () => {
+  const c = new h.Client();
+  assert.equal((await c.post("/api/contact", { name: "A", email: "bad", message: "hi" })).status, 400);
+  assert.equal((await c.post("/api/contact", { name: "<b>A", email: "a@test.local", message: "hi" })).status, 200);
+  assert.ok(h.sent.mail.some((m) => m.to === h.STAFF_EMAIL && m.html.includes("&lt;b&gt;A")));
+  const cake = { flavor: "chocolate", weight: "1kg", shape: "round", eggless: true, date: h.istDate(4), contact: { name: "B", phone: h.newPhone() } };
+  assert.equal((await c.post("/api/custom-orders", cake)).status, 200);
+  assert.equal((await c.post("/api/custom-orders", { ...cake, contact: { name: "B", phone: "123" } })).status, 400);
+  assert.equal(await mongoose.connection.collection("customorders").countDocuments(), 1);
+});
