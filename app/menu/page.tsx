@@ -2,21 +2,23 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { m, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { Search, X, MessageCircle } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { PRODUCTS, CATEGORY_META } from "@/lib/products";
+import { useSearchParams } from "next/navigation";
+import { CATEGORIES, PRODUCTS, CATEGORY_META } from "@/lib/products";
 import type { Category } from "@/types/product";
 import ProductCard from "@/components/ProductCard";
 import ProductCardSkeleton from "@/components/ProductCardSkeleton";
-import Filters from "@/components/Filters";
+import Filters, { MAX_PRICE, setMenuParam } from "@/components/Filters";
 import PageHeader from "@/components/ui/PageHeader";
+import TextReveal from "@/components/ui/TextReveal";
 import { matchesQuery } from "@/lib/menu-search";
 import { whatsappLink } from "@/lib/site";
 
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4";
+
 function MenuContent() {
   const sp = useSearchParams();
-  const router = useRouter();
   // Guard against malformed URL params: an unknown ?cat= must not index into
   // CATEGORY_META (would throw & white-screen), and a non-numeric ?max= must not
   // become NaN (would filter out every product with no explanation).
@@ -25,7 +27,7 @@ function MenuContent() {
   const flavor = sp.get("flavor") || "";
   const bestseller = sp.get("bs") === "1";
   const parsedMax = Number(sp.get("max"));
-  const max = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : 2500;
+  const max = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : MAX_PRICE;
   const sort = sp.get("sort") || "featured";
   const q = (sp.get("q") || "").slice(0, 60);
 
@@ -37,14 +39,9 @@ function MenuContent() {
   const onSearch = (v: string) => {
     setQInput(v);
     clearTimeout(qTimer.current);
-    qTimer.current = setTimeout(() => update("q", v.trim() || null), 200);
-  };
-
-  const update = (key: string, val: string | null) => {
-    const next = new URLSearchParams(sp.toString());
-    if (!val || val === "featured") next.delete(key);
-    else next.set(key, val);
-    router.replace(`/menu?${next.toString()}`, { scroll: false });
+    qTimer.current = setTimeout(() => {
+      if (window.location.pathname === "/menu") setMenuParam("q", v.trim() || null); // not if they have since left
+    }, 200);
   };
 
   const filtered = useMemo(() => {
@@ -66,6 +63,12 @@ function MenuContent() {
     return list;
   }, [filtered, sort]);
 
+  // Untouched menu reads like a menu, one course after another; any filter gives a single grid.
+  const browsing = cat === "all" && !flavor && !bestseller && max >= MAX_PRICE && sort === "featured" && !q;
+  const groups = browsing
+    ? CATEGORIES.map((c) => ({ key: c as string, title: CATEGORY_META[c].label, items: sorted.filter((p) => p.category === c) }))
+    : [{ key: "results", title: null, items: sorted }];
+
   return (
     <>
       {/* Header */}
@@ -75,11 +78,11 @@ function MenuContent() {
           { text: "every craving.", className: "text-gradient" },
         ]}
         photo="menu"
-        subtitle="Filter by category, flavour or price. Every cake can be made eggless."
+        subtitle="Baked to order in Lucknow. Every cake can be made eggless."
       />
       <section className="section">
-        <div className="container-x mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 md:mb-6 md:flex-nowrap">
-          <div className="relative w-full md:max-w-xl">
+        <Filters cat={cat} flavor={flavor} bestseller={bestseller} max={max} sort={sort}>
+          <div className="relative">
             <label htmlFor="menu-search" className="sr-only">Search the menu</label>
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mut/70" />
             <input
@@ -90,8 +93,8 @@ function MenuContent() {
               autoComplete="off"
               value={qInput}
               onChange={(e) => onSearch(e.target.value)}
-              placeholder="Search cakes, flavours, “eggless”…"
-              className="input !rounded-pill !pl-11 !pr-11 shadow-e1 [&::-webkit-search-cancel-button]:hidden"
+              placeholder="Search the menu"
+              className="input h-12 !rounded-pill !border-cocoa/25 !bg-surface/70 !pl-11 !pr-11 [&::-webkit-search-cancel-button]:hidden"
             />
             {qInput && (
               <button
@@ -104,69 +107,49 @@ function MenuContent() {
               </button>
             )}
           </div>
-          <div className="flex w-full items-center justify-between gap-4 md:w-auto md:justify-end">
-            <p className="whitespace-nowrap text-sm text-ink-mut">
-              <AnimatePresence mode="wait">
-                <m.span
-                  key={filtered.length}
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.22 }}
-                  className="inline-block font-semibold text-ink"
-                >
-                  {filtered.length}
-                </m.span>
-              </AnimatePresence>{" "}
-              {filtered.length === 1 ? "treat" : "treats"}
-              {cat !== "all" && <> in {CATEGORY_META[cat as Category].label}</>}
-            </p>
-            <label className="sr-only" htmlFor="menu-sort">Sort treats</label>
-            <select
-              id="menu-sort"
-              value={sort}
-              onChange={(e) => update("sort", e.target.value)}
-              className="rounded-pill border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink shadow-e1 focus:outline-none focus:ring-2 focus:ring-flame/30"
-            >
-              <option value="featured">Featured</option>
-              <option value="price-asc">Price: low to high</option>
-              <option value="price-desc">Price: high to low</option>
-              <option value="name">Name A–Z</option>
-            </select>
-          </div>
-        </div>
-        <div className="container-x grid items-start gap-5 md:grid-cols-[260px_minmax(0,1fr)] md:gap-8">
-          <Filters cat={cat} flavor={flavor} bestseller={bestseller} max={max} />
+        </Filters>
 
-          <div>
-            {sorted.length === 0 ? (
-              <div className="card p-10 text-center">
-                <p className="t-h3">No treats found</p>
-                <p className="mt-2 text-ink-mut">
-                  {q ? <>Nothing matches “{q}” with those filters.</> : "Nothing matches those filters yet."}
-                </p>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                  <Link href="/menu" className="btn-line">Clear all filters</Link>
-                  <a
-                    href={whatsappLink(q ? `Hi, do you make “${q}”? I couldn't find it on the menu.` : "Hi, I couldn't find what I'm looking for on the menu.")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-accent"
-                  >
-                    <MessageCircle className="h-4 w-4" /> Can&apos;t find it? Ask us
-                  </a>
-                </div>
+        <div className="container-x mt-8 md:mt-12">
+          {!browsing && sorted.length > 0 && (
+            <p className="mb-6 text-ink-mut" aria-live="polite">
+              <b className="text-ink">{sorted.length}</b> {sorted.length === 1 ? "treat" : "treats"}
+              <Link href="/menu" scroll={false} className="focus-ring ml-4 rounded font-semibold text-cocoa underline decoration-butter decoration-2 underline-offset-4 hover:decoration-cocoa">Show everything</Link>
+            </p>
+          )}
+          {sorted.length === 0 ? (
+            <div className="max-w-xl py-6 md:py-12" aria-live="polite">
+              <h2 className="t-h2">{q ? <>No “{q}” yet.</> : "Nothing matches that."}</h2>
+              <p className="t-lead mt-4">Ask us. If it can be baked, we&apos;ll probably say yes.</p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <a
+                  href={whatsappLink(q ? `Hi, do you make “${q}”? I couldn't find it on the menu.` : "Hi, I couldn't find what I'm looking for on the menu.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-accent"
+                >
+                  <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
+                </a>
+                <Link href="/menu" scroll={false} className="focus-ring rounded font-semibold text-cocoa underline decoration-butter decoration-2 underline-offset-4">Show everything</Link>
               </div>
-            ) : (
-              <m.div layout className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-                <AnimatePresence mode="popLayout">
-                  {sorted.map((p, i) => (
-                    <ProductCard key={p.id} product={p} index={i} />
-                  ))}
-                </AnimatePresence>
-              </m.div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="space-y-14 md:space-y-24">
+              {groups.map((g) => (
+                <section key={g.key} aria-label={g.title ?? "Results"}>
+                  {g.title && g.key !== CATEGORIES[0] && (
+                    <TextReveal as="h2" onView className="mb-6 font-display text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-none text-cocoa md:mb-9" segments={[{ text: g.title }]} />
+                  )}
+                  <div className={GRID}>
+                    <AnimatePresence mode="popLayout">
+                      {g.items.map((p, i) => (
+                        <ProductCard key={p.id} product={p} index={i} />
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </>
@@ -178,20 +161,10 @@ export default function MenuPage() {
     <Suspense
       fallback={
         <>
-          <section className="page-header pt-7 md:pt-8">
-            <div className="container-x">
-              <div className="skeleton h-16 w-2/3 max-w-md rounded-xl" />
-              <div className="skeleton mt-5 h-4 w-1/2 max-w-sm rounded-md" />
-            </div>
-          </section>
+          <div className="skeleton -mt-[72px] h-[27rem] md:-mt-[76px] md:h-[min(68vh,40rem)]" />
           <section className="section">
-            <div className="container-x grid gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
-              <div className="skeleton hidden h-96 rounded-xl2 md:block" />
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <ProductCardSkeleton key={i} />
-                ))}
-              </div>
+            <div className={`container-x ${GRID}`}>
+              {Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)}
             </div>
           </section>
         </>
