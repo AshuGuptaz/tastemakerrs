@@ -8,6 +8,7 @@
  */
 import http from "node:http";
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -88,6 +89,10 @@ export async function start() {
   const uri = mongo.getUri("ttm_api_test");
   await mongoose.connect(uri);
 
+  // Next expands $VARS in env values, but only when the project has an .env file.
+  const hash = bcrypt.hashSync(ADMIN.password, 4);
+  const hasEnvFile = fs.readdirSync(process.cwd()).some((f) => /^\.env(\.|$)/.test(f) && f !== ".env.example");
+
   const [bin, ...args] = (process.env.API_TEST_CMD || "next dev").split(" ");
   server = spawn("npx", [bin, ...args, "-p", String(PORT)], {
     detached: true,
@@ -101,7 +106,7 @@ export async function start() {
       MONGODB_URI: uri,
       NEXT_PUBLIC_SITE_URL: "https://shop.test",
       ADMIN_EMAIL: ADMIN.email,
-      ADMIN_PASSWORD_HASH: bcrypt.hashSync(ADMIN.password, 4).replaceAll("$", "\\$"), // Next expands $VARS in env values
+      ADMIN_PASSWORD_HASH: hasEnvFile ? hash.replaceAll("$", "\\$") : hash,
       ADMIN_JWT_SECRET: "test-admin-secret-0123456789-0123456789",
       OTP_JWT_SECRET: "test-otp-secret-0123456789-0123456789",
       OTP_HASH_SECRET: "",
