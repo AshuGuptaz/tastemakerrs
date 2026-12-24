@@ -70,6 +70,7 @@ Customers save birthdays/anniversaries (`Customer.occasions`, month+day). `/api/
 | `RAZORPAY_KEY_ID` | Yes | Live key (`rzp_live_...`) |
 | `RAZORPAY_KEY_SECRET` | Yes | Live secret |
 | `RAZORPAY_WEBHOOK_SECRET` | Yes | Separate secret from Razorpay Dashboard → Settings → Webhooks (URL: `/api/razorpay/webhook`, events: `payment.captured`, `payment.failed`, `refund.processed`; Razorpay has no `payment.refunded` event); `/api/razorpay/webhook` 400s without it |
+| `CONTACT_TO` | Recommended | Shop inbox for paid orders, custom requests, enquiries; defaults to tastemakerrs@gmail.com |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Yes | Same as KEY_ID, needed by browser widget |
 | `RESEND_API_KEY` | For email OTP/confirmations | |
 | `FAST2SMS_API_KEY` | For SMS OTP | Needs ₹100 top-up before API works |
