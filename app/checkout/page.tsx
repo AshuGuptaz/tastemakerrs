@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentPropsWithRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import toast from "react-hot-toast";
-import { CreditCard, Globe, MapPin, Gift, CalendarDays, Clock, ChevronDown, Check } from "lucide-react";
+import { MapPin, ChevronDown } from "lucide-react";
 import { m, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/CartContext";
 import { useCustomer } from "@/context/CustomerContext";
@@ -16,6 +16,7 @@ import { whatsappLink } from "@/lib/site";
 import { track, trackBeginCheckout, stashPurchase } from "@/lib/analytics";
 import DatePicker from "@/components/DatePicker";
 import { formatINR } from "@/lib/format";
+import { normalizePhone } from "@/lib/phone";
 import { discountForRule, deliveryFee, type CouponRule } from "@/lib/pricing";
 import { DELIVERY_SLOTS, isoDateOffset, formatDeliveryDate, isSlotBookable, bookableSlots, type SlotId } from "@/lib/fulfillment";
 
@@ -348,25 +349,37 @@ export default function CheckoutPage() {
   };
 
   const validate = () => {
-    const required: (keyof Address)[] = ["name", "email", "phone", "street", "city", "state", "pincode"];
+    // Say what's wrong and take them to it; on a phone the field can be screens away from the Pay button.
+    const goTo = (id: string) => {
+      const el = document.getElementById(id);
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: "center" });
+    };
+    const fail = (key: keyof Address, message: string) => {
+      setErrorField(key);
+      toast.error(message);
+      goTo(`checkout-${key}`);
+      return false;
+    };
+    // same order as the form, so the first gap from the top is the one reported
+    const required: (keyof Address)[] = ["name", "phone", "email", "street", "pincode", "city", "state"];
     for (const r of required) {
-      if (!addr[r]) { setErrorField(r); toast.error(`Please fill ${LABELS[r]}`); return false; }
+      if (!addr[r]) return fail(r, `Please fill ${LABELS[r]}`);
     }
     if (!/^[6-9]\d{9}$/.test(addr.phone)) {
-      toast.error("Enter a valid 10-digit Indian mobile number");
-      return false;
+      return fail("phone", "Enter a valid 10-digit Indian mobile number");
     }
     if (!isValidPincode(addr.pincode.trim())) {
-      setErrorField("pincode");
-      toast.error("Enter a valid 6-digit pincode");
-      return false;
+      return fail("pincode", "Enter a valid 6-digit pincode");
     }
     if (!fulfillSlot) {
       toast.error("Please choose a delivery time slot");
+      goTo("checkout-slots");
       return false;
     }
     if (isGift && !gift.recipientName.trim()) {
       toast.error("Please add the recipient's name for the gift");
+      goTo("gift-name");
       return false;
     }
     return true;
@@ -421,7 +434,7 @@ export default function CheckoutPage() {
       // differs from what was displayed — stop and make the customer re-confirm
       // rather than silently charging a different number.
       if (typeof order.total === "number" && Math.round(order.total) !== Math.round(total)) {
-        toast.error(`Prices have changed — the total is now ${formatINR(order.total)}. Please review your cart and place the order again.`);
+        toast.error(`Prices have changed. The total is now ${formatINR(order.total)}. Please review your cart and place the order again.`);
         release();
         return;
       }
@@ -513,6 +526,23 @@ export default function CheckoutPage() {
     }
   };
 
+  /** One labelled address input. autoComplete + type let phones fill it in and show the right keyboard. */
+  const field = (key: keyof Address, label: string, props: ComponentPropsWithRef<"input">, span = "max-sm:col-span-2") => (
+    <div className={span}>
+      <label className="label" htmlFor={`checkout-${key}`}>{label}</label>
+      <input
+        {...props}
+        id={`checkout-${key}`}
+        required
+        aria-required="true"
+        aria-invalid={errorField === key}
+        className={`input ${errorField === key ? "ring-2 ring-flame/50" : ""}`}
+        value={addr[key]}
+        onChange={(e) => { setErrorField(null); setAddr((prev) => ({ ...prev, [key]: key === "phone" ? normalizePhone(e.target.value) : e.target.value })); }}
+      />
+    </div>
+  );
+
   if (!hydrated) {
     return (
       // min-h approximates the real form's height so the footer doesn't jump down
@@ -532,12 +562,12 @@ export default function CheckoutPage() {
   return (
     <section className="bg-transparent py-10 md:py-14">
       <div className="container-x">
-        <h1 className="t-h2 text-[clamp(2.25rem,5vw,3.5rem)]">Checkout</h1>
+        <h1 className="font-display text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-none text-cocoa">Checkout</h1>
 
-        <div className="mt-8 grid gap-8 pb-8 lg:grid-cols-[1fr_380px] lg:pb-0">
-          <div className="space-y-6">
-            <div className="card p-6">
-              <h3 className="t-h3">Delivery details</h3>
+        <div className="mt-8 grid gap-12 pb-8 md:mt-12 lg:grid-cols-[1fr_360px] lg:gap-16 lg:pb-0">
+          <div className="space-y-12">
+            <section className="border-t border-cocoa/15 pt-8">
+              <h2 className="font-display text-2xl font-semibold text-cocoa md:text-3xl">Where is it going?</h2>
 
               {/* Saved-address picker for signed-in customers — one tap to fill */}
               {customer && customer.addresses.length > 0 && (
@@ -556,70 +586,47 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <div><label className="label" htmlFor="checkout-name">Full name</label><input id="checkout-name" required aria-required="true" aria-invalid={errorField === "name"} className={`input ${errorField === "name" ? "ring-2 ring-flame/50" : ""}`} value={addr.name} onChange={(e) => { setErrorField(null); setAddr({ ...addr, name: e.target.value }); }} /></div>
-                <div><label className="label" htmlFor="checkout-email">Email</label><input id="checkout-email" type="email" required aria-required="true" aria-invalid={errorField === "email"} className={`input ${errorField === "email" ? "ring-2 ring-flame/50" : ""}`} value={addr.email} onChange={(e) => { setErrorField(null); setAddr({ ...addr, email: e.target.value }); }} /></div>
-                <div><label className="label" htmlFor="checkout-phone">Phone</label><input id="checkout-phone" required aria-required="true" aria-invalid={errorField === "phone"} className={`input ${errorField === "phone" ? "ring-2 ring-flame/50" : ""}`} value={addr.phone} onChange={(e) => { setErrorField(null); setAddr({ ...addr, phone: e.target.value }); }} /></div>
-                <div><label className="label" htmlFor="checkout-pincode">Pincode</label><input id="checkout-pincode" required aria-required="true" aria-invalid={errorField === "pincode"} className={`input ${errorField === "pincode" ? "ring-2 ring-flame/50" : ""}`} value={addr.pincode} onChange={(e) => { setErrorField(null); setAddr({ ...addr, pincode: e.target.value }); }} />
-                  {isValidPincode(addr.pincode) && !isServiceablePincode(addr.pincode) && (
-                    <p role="status" className="mt-1.5 text-xs text-flame-700">
-                      {addr.pincode} is outside our usual Lucknow delivery area. You can still order — we&apos;ll confirm delivery with you on WhatsApp,{" "}
-                      <a href={whatsappLink(`Hi, can you deliver to pincode ${addr.pincode}?`)} target="_blank" rel="noopener noreferrer" className="font-semibold underline">or ask us now</a>.
-                    </p>
-                  )}
+              <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
+                {field("name", "Full name", { autoComplete: "name" })}
+                {field("phone", "Phone", { type: "tel", autoComplete: "tel" })}
+                {field("email", "Email", { type: "email", autoComplete: "email" }, "col-span-2")}
+                {field("street", "Street address", { ref: streetRef, autoComplete: "address-line1", placeholder: "Start typing your address…" }, "col-span-2")}
+                {field("pincode", "Pincode", { inputMode: "numeric", autoComplete: "postal-code" }, "col-span-1")}
+                {field("city", "City", { autoComplete: "address-level2" }, "col-span-1")}
+                {isValidPincode(addr.pincode) && !isServiceablePincode(addr.pincode) && (
+                  <p role="status" className="col-span-2 -mt-2 text-sm text-flame-700">
+                    {addr.pincode} is outside our usual Lucknow delivery area. You can still order and we&apos;ll confirm delivery with you on WhatsApp,{" "}
+                    <a href={whatsappLink(`Hi, can you deliver to pincode ${addr.pincode}?`)} target="_blank" rel="noopener noreferrer" className="font-semibold underline">or ask us now</a>.
+                  </p>
+                )}
+                {field("state", "State", { autoComplete: "address-level1" }, "col-span-2")}
+                <div className="col-span-2">
+                  <label className="label" htmlFor="checkout-notes">Delivery notes <span className="font-normal text-ink-mut">(optional)</span></label>
+                  <textarea id="checkout-notes" rows={2} className="input" value={addr.notes} onChange={(e) => setAddr({ ...addr, notes: e.target.value })} placeholder="Gate code, landmark, who to call" />
                 </div>
-                <div className="md:col-span-2">
-                  <label className="label" htmlFor="checkout-street">Street address</label>
-                  <input
-                    id="checkout-street"
-                    ref={streetRef}
-                    required
-                    aria-required="true"
-                    aria-invalid={errorField === "street"}
-                    className={`input ${errorField === "street" ? "ring-2 ring-flame/50" : ""}`}
-                    value={addr.street}
-                    onChange={(e) => { setErrorField(null); setAddr((prev) => ({ ...prev, street: e.target.value })); }}
-                    placeholder="Start typing your address…"
-                  />
-                </div>
-                <div><label className="label" htmlFor="checkout-city">City</label><input id="checkout-city" required aria-required="true" aria-invalid={errorField === "city"} className={`input ${errorField === "city" ? "ring-2 ring-flame/50" : ""}`} value={addr.city} onChange={(e) => { setErrorField(null); setAddr({ ...addr, city: e.target.value }); }} /></div>
-                <div><label className="label" htmlFor="checkout-state">State</label><input id="checkout-state" required aria-required="true" aria-invalid={errorField === "state"} className={`input ${errorField === "state" ? "ring-2 ring-flame/50" : ""}`} value={addr.state} onChange={(e) => { setErrorField(null); setAddr({ ...addr, state: e.target.value }); }} /></div>
-                <div className="md:col-span-2"><label className="label" htmlFor="checkout-notes">Delivery notes</label><textarea id="checkout-notes" rows={3} className="input" value={addr.notes} onChange={(e) => setAddr({ ...addr, notes: e.target.value })} /></div>
                 {!customer && (
-                  <label className="md:col-span-2 flex cursor-pointer items-center gap-3 text-sm text-ink-soft">
+                  <label className="col-span-2 flex cursor-pointer items-center gap-3 text-sm text-ink-soft">
                     <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="h-5 w-5 accent-flame" />
                     Remember my details on this device for next time
                   </label>
                 )}
               </div>
 
-              {/* Map preview */}
-              {mapCoords ? (
-                <div className="mt-5">
-                  <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
-                    <MapPin className="h-4 w-4 text-flame" /> Delivery location
-                  </div>
-                  <div ref={mapRef} className="h-56 w-full rounded-2xl overflow-hidden border border-line shadow-card" />
-                </div>
-              ) : (
-                <div className="mt-5 flex items-center gap-3 rounded-2xl border border-dashed border-line bg-surface/40 px-4 py-4 text-sm text-ink-mut">
-                  <MapPin className="h-5 w-5 text-flame shrink-0" />
-                  Start typing your street address above to see your delivery location on the map.
-                </div>
-              )}
-            </div>
+              {/* Map preview, once an address is picked */}
+              {mapCoords && <div ref={mapRef} aria-label="Delivery location" className="mt-6 h-56 w-full overflow-hidden rounded-2xl" />}
+            </section>
 
             {/* ── Delivery schedule ─────────────────────────────────────── */}
-            <div className="card p-6">
-              <h3 className="t-h3 flex items-center gap-2"><CalendarDays className="h-5 w-5 text-flame" /> When should we deliver?</h3>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <section className="border-t border-cocoa/15 pt-8">
+              <h2 className="font-display text-2xl font-semibold text-cocoa md:text-3xl">When should it arrive?</h2>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="label">Delivery date</label>
+                  <span className="label">Date</span>
                   <button
                     type="button"
                     onClick={() => setShowCalendar((s) => !s)}
                     aria-expanded={showCalendar}
-                    className="flex w-full items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-left text-sm font-medium text-ink transition hover:border-flame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/30"
+                    className="flex w-full items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3 text-left font-medium text-ink transition hover:border-flame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/30"
                   >
                     <span>{formatDeliveryDate(fulfillDate)}</span>
                     <ChevronDown className={`h-4 w-4 text-ink-mut transition-transform ${showCalendar ? "rotate-180" : ""}`} />
@@ -644,8 +651,8 @@ export default function CheckoutPage() {
                   </AnimatePresence>
                 </div>
                 <div>
-                  <label className="label flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-flame" /> Time slot</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <span className="label">Time</span>
+                  <div id="checkout-slots" tabIndex={-1} role="group" aria-label="Delivery time" className="grid grid-cols-2 gap-2 focus:outline-none">
                     {DELIVERY_SLOTS.map((s) => {
                       const available = !clock || isSlotBookable(fulfillDate, s.id, clock);
                       return (
@@ -656,10 +663,10 @@ export default function CheckoutPage() {
                           onClick={() => setFulfillSlot(s.id)}
                           aria-pressed={fulfillSlot === s.id}
                           title={available ? undefined : "Not available for this date"}
-                          className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/30 ${
+                          className={`min-h-[3.125rem] rounded-2xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/30 ${
                             !available
-                              ? "cursor-not-allowed border-line bg-ink/[0.03] text-ink-mut/50 line-through"
-                              : fulfillSlot === s.id ? "border-flame bg-flame/5 text-flame-700 ring-2 ring-flame/30" : "border-line bg-white text-ink-soft hover:border-flame/50"
+                              ? "cursor-not-allowed border-line text-ink-mut/60 line-through"
+                              : fulfillSlot === s.id ? "border-cocoa bg-cocoa text-cream" : "border-line bg-surface text-ink hover:border-cocoa/50"
                           }`}
                         >
                           {s.label}
@@ -669,24 +676,24 @@ export default function CheckoutPage() {
                   </div>
                   {clock && bookableSlots(fulfillDate, clock).length === 0 && (
                     <p className="mt-2 text-xs text-flame-700">
-                      No slots are left for this date — same-day orders close at 12 noon. Please pick tomorrow or later.
+                      No slots are left for this date. Same-day orders close at 12 noon. Please pick tomorrow or later.
                     </p>
                   )}
                 </div>
               </div>
-            </div>
+            </section>
 
             {/* ── Send as a gift ────────────────────────────────────────── */}
-            <div className="card p-6">
+            <section className="border-t border-cocoa/15 pt-8">
               <button
                 type="button"
                 onClick={() => setIsGift((g) => !g)}
                 aria-pressed={isGift}
                 className="flex w-full items-center justify-between text-left"
               >
-                <span className="t-h3 flex items-center gap-2"><Gift className="h-5 w-5 text-flame" /> Send as a gift</span>
-                <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${isGift ? "bg-flame" : "bg-line"}`}>
-                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${isGift ? "left-[1.4rem]" : "left-0.5"}`} />
+                <span className="font-display text-2xl font-semibold text-cocoa md:text-3xl">Is it a gift?</span>
+                <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${isGift ? "bg-cocoa" : "bg-cocoa/25"}`}>
+                  <span className={`absolute top-1 h-6 w-6 rounded-full bg-white transition-all ${isGift ? "left-7" : "left-1"}`} />
                 </span>
               </button>
               <AnimatePresence initial={false}>
@@ -721,48 +728,55 @@ export default function CheckoutPage() {
                   </m.div>
                 )}
               </AnimatePresence>
-            </div>
+            </section>
 
-            <div className="card p-6">
-              <h3 className="t-h3">Payment method</h3>
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
-                {[
-                  { id: "razorpay", label: "UPI, cards & netbanking", Icon: CreditCard, desc: "GPay, PhonePe, Paytm · Recommended for India" },
-                  { id: "stripe", label: "Stripe (international cards)", Icon: Globe, desc: "For overseas customers" },
-                ].map((m) => (
-                  <button key={m.id} type="button" onClick={() => setMethod(m.id as any)}
-                    className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/40 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${method === m.id ? "border-flame bg-flame/5 ring-2 ring-flame/30" : "border-line bg-white"}`}>
-                    <m.Icon className="h-6 w-6 text-flame" />
-                    <div>
-                      <div className="font-semibold">{m.label}</div>
-                      <div className="text-xs text-ink-mut">{m.desc}</div>
-                    </div>
+            <section className="border-t border-cocoa/15 pt-8">
+              <h2 className="font-display text-2xl font-semibold text-cocoa md:text-3xl">How would you like to pay?</h2>
+              <div role="group" aria-label="Payment method" className="mt-4">
+                {([
+                  { id: "razorpay", label: "UPI, card or netbanking", desc: "GPay, PhonePe, Paytm and all Indian cards" },
+                  { id: "stripe", label: "International card", desc: "For cards issued outside India" },
+                ] as const).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setMethod(p.id)}
+                    aria-pressed={method === p.id}
+                    className="focus-ring flex w-full items-center gap-4 rounded-lg border-b border-cocoa/15 py-4 text-left last:border-b-0"
+                  >
+                    <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-cocoa">
+                      {method === p.id && <span className="h-3 w-3 rounded-full bg-cocoa" />}
+                    </span>
+                    <span>
+                      <span className="block text-lg font-semibold text-ink">{p.label}</span>
+                      <span className="block text-sm text-ink-mut">{p.desc}</span>
+                    </span>
                   </button>
                 ))}
               </div>
-            </div>
+            </section>
           </div>
 
-          <aside className="lg:sticky lg:top-24 self-start">
-            <div className="card p-6">
-              <h3 className="t-h3">Your order</h3>
-              <ul data-lenis-prevent className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-2">
+          <aside className="self-start lg:sticky lg:top-28">
+            <div className="border-t border-cocoa/15 pt-8">
+              <h2 className="font-display text-2xl font-semibold text-cocoa md:text-3xl">Your order</h2>
+              <ul data-lenis-prevent className="mt-6 max-h-72 space-y-4 overflow-y-auto pr-2">
                 {items.map((it) => (
-                  <li key={it.id + (it.variant ?? "")} className="flex items-center gap-3 text-sm">
-                    <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-surface text-xl">
+                  <li key={it.id + (it.variant ?? "")} className="flex items-center gap-4">
+                    <span className="relative grid aspect-[4/5] w-14 shrink-0 place-items-center overflow-hidden rounded-xl text-xl">
                       {it.image && (it.image.startsWith("/") || it.image.startsWith("http")) ? (
-                        <Image src={it.image} alt={it.name} fill sizes="40px" className="object-cover" />
+                        <Image src={it.image} alt={it.name} fill sizes="56px" className="object-cover" />
                       ) : (
                         it.image || "🎂"
                       )}
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{it.name} <span className="text-ink-mut">× {it.qty}</span></span>
+                    <span className="line-clamp-2 min-w-0 flex-1 leading-snug">{it.name}{it.qty > 1 && <span className="text-ink-mut"> × {it.qty}</span>}</span>
                     <span className="font-semibold">{formatINR(it.qty * it.price)}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-4 flex gap-2">
+              <div className="mt-7 flex gap-2">
                 <label className="sr-only" htmlFor="checkout-coupon">Coupon code</label>
                 <input id="checkout-coupon" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Coupon code" className="input" />
                 <button onClick={applyCoupon} disabled={couponBusy} className="btn-line shrink-0 rounded-2xl py-3">{couponBusy ? "Checking…" : "Apply"}</button>
@@ -774,20 +788,20 @@ export default function CheckoutPage() {
                 </p>
               )}
 
-              <ul className="mt-4 space-y-2 text-sm">
+              <ul className="mt-6 space-y-2.5">
                 <li className="flex justify-between"><span className="text-ink-mut">Subtotal</span><span>{formatINR(subtotal)}</span></li>
-                <li className="flex justify-between"><span className="text-ink-mut">Delivery</span><span>{delivery === 0 ? <span className="text-flame-700">FREE</span> : formatINR(delivery)}</span></li>
+                <li className="flex justify-between"><span className="text-ink-mut">Delivery</span><span>{delivery === 0 ? "Free" : formatINR(delivery)}</span></li>
                 {discount > 0 && <li className="flex justify-between text-flame-700"><span>Discount</span><span>−{formatINR(discount)}</span></li>}
               </ul>
-              <div className="mt-3 flex items-baseline justify-between border-t border-line pt-3">
-                <span className="t-h3">Total</span>
-                <span className="font-display text-3xl text-flame-700">{formatINR(total)}</span>
+              <div className="mt-4 flex items-baseline justify-between border-t border-cocoa/15 pt-4 font-display font-semibold text-cocoa">
+                <span className="text-2xl">Total</span>
+                <span className="text-4xl">{formatINR(total)}</span>
               </div>
-              <button onClick={placeOrder} disabled={loading} className="btn-accent mt-5 hidden w-full justify-center lg:inline-flex">
+              <button onClick={placeOrder} disabled={loading} className="btn-accent mt-6 hidden w-full !py-4 text-base lg:inline-flex">
                 {loading ? "Processing..." : `Pay ${formatINR(total)}`}
               </button>
-              <Link href="/cart" className="mt-2 block text-center text-xs text-ink-mut hover:text-flame">← Edit cart</Link>
-              <p className="mt-3 text-xs text-ink-mut">By placing the order you accept our <Link href="/privacy-policy" className="underline">privacy policy</Link>.</p>
+              <Link href="/cart" className="focus-ring mt-3 block rounded py-1.5 text-center text-sm font-semibold text-cocoa underline decoration-butter decoration-2 underline-offset-4">Edit cart</Link>
+              <p className="mt-3 text-center text-sm text-ink-mut">By placing the order you accept our <Link href="/privacy-policy" className="underline">privacy policy</Link>.</p>
             </div>
           </aside>
         </div>
@@ -796,11 +810,7 @@ export default function CheckoutPage() {
       {/* mobile sticky pay bar — keeps the total + Pay in reach without scrolling past the form */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 pb-[calc(env(safe-area-inset-bottom)+0.7rem)] pt-3 backdrop-blur lg:hidden">
         <div className="container-x flex items-center justify-between gap-4">
-          <div className="leading-tight">
-            <div className="text-[0.7rem] font-medium uppercase tracking-wide text-ink-mut">Total</div>
-            <div className="font-display text-xl font-semibold text-flame-700">{formatINR(total)}</div>
-          </div>
-          <button onClick={placeOrder} disabled={loading} className="btn-accent flex-1 justify-center" style={{ maxWidth: "62%" }}>
+          <button onClick={placeOrder} disabled={loading} className="btn-accent flex-1 !py-4 text-base">
             {loading ? "Processing…" : `Pay ${formatINR(total)}`}
           </button>
         </div>

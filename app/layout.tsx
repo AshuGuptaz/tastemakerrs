@@ -108,7 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <FlyToCart />
               <SugarBurst />
               <CartSync />
-              <Toaster position="bottom-right" toastOptions={{
+              <Toaster position="bottom-right" containerClassName="max-lg:!bottom-24" toastOptions={{
                 style: { background: "#6A2A1B", color: "#F6E7C9", borderRadius: "14px" },
                 iconTheme: { primary: "#F4CF7A", secondary: "#6A2A1B" },
               }} />

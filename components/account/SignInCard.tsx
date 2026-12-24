@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ShieldCheck, Mail, Phone, User, ArrowRight } from "lucide-react";
 import toast from "react-hot-toast";
+import PhotoPage from "@/components/ui/PhotoPage";
+import { normalizePhone } from "@/lib/phone";
 
 type SendRes = {
   enabled?: boolean;
@@ -16,19 +16,6 @@ type SendRes = {
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-/**
- * Reduce whatever was typed/pasted to a 10-digit Indian mobile. Pasting
- * "+91 98765 43210" or "09876543210" used to keep the FIRST 10 digits
- * ("9198765432") — a wrong number, silently. Strip a leading country code (91)
- * or trunk zero (0) when the input is too long to be a bare 10-digit number.
- */
-function normalizePhone(raw: string): string {
-  let d = raw.replace(/\D/g, "");
-  if (d.length >= 12 && d.startsWith("91")) d = d.slice(2);
-  else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
-  return d.slice(0, 10);
-}
 
 export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
   const reduce = useReducedMotion();
@@ -110,54 +97,8 @@ export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
 
   const dest = channels.sms ? `your phone ••• ${phone.slice(-4)}` : "your email";
 
-  // Staggered entrance helper (skipped under reduced motion).
   return (
-    <section className="relative flex min-h-[calc(100vh-76px)] items-center justify-center overflow-hidden px-4 py-10 md:py-14">
-      {/* ── The floating split card ── */}
-      <m.div
-        initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.7, ease: EASE }}
-        className="grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-line bg-surface shadow-e3 md:rounded-[2.5rem] lg:grid-cols-[1.02fr_1fr]"
-      >
-        {/* ══ LEFT · brand half (dark) ══ */}
-        <div className="on-dark flex flex-col bg-cocoa text-cream">
-          <div className="relative hidden flex-1 lg:block">
-            <Image src="/images/gallery/lily-cake.jpg" alt="" fill priority sizes="32rem" className="object-cover" />
-          </div>
-          <div className="px-7 py-7 md:px-10 md:py-9">
-            <h1 className="text-balance font-display text-[clamp(1.75rem,3vw,2.4rem)] font-semibold leading-[1.1]">
-              Your cakes, dates and addresses in one place.
-            </h1>
-            <p className="mt-3 hidden max-w-sm leading-relaxed text-cream/80 lg:block">
-              Reorder in a tap, track deliveries, and get a reminder before birthdays.
-            </p>
-          </div>
-        </div>
-
-        {/* ══ RIGHT · form half (light) ══ */}
-        <div className="relative px-7 py-10 md:px-10 md:py-12">
-          {/* animated shield badge */}
-          <div className="relative grid h-14 w-14 place-items-center">
-            {!reduce && (
-              <>
-                <m.span
-                  className="absolute inset-0 rounded-2xl bg-flame/15"
-                  animate={{ scale: [1, 1.45], opacity: [0.55, 0] }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
-                />
-                <m.span
-                  className="absolute inset-0 rounded-2xl bg-flame/15"
-                  animate={{ scale: [1, 1.45], opacity: [0.55, 0] }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 1.1 }}
-                />
-              </>
-            )}
-            <div className="relative grid h-14 w-14 place-items-center rounded-2xl bg-flame/10 text-flame">
-              <ShieldCheck className="h-7 w-7" />
-            </div>
-          </div>
-
+    <PhotoPage src="/images/gallery/lily-cake.jpg">
           <AnimatePresence mode="wait" initial={false}>
             {step === "contact" ? (
               <m.div
@@ -167,25 +108,25 @@ export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
                 exit={reduce ? undefined : { opacity: 0, x: -20 }}
                 transition={{ duration: 0.35, ease: EASE }}
               >
-                <h2 className="mt-5 font-display text-3xl font-semibold tracking-tighter2 text-ink">Sign in or join</h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink-mut">
-                  No password needed. We&apos;ll text or email you a one-time code to confirm it&apos;s you.
+                <h1 className="font-display text-[clamp(2.6rem,5vw,4.5rem)] font-semibold leading-none text-cocoa">Sign in</h1>
+                <p className="t-lead mt-4">
+                  New here or back for more, it&apos;s the same: we send you a code, no password. Then reorder in a tap and get a reminder before birthdays.
                 </p>
 
-                <div className="mt-6 space-y-3.5">
-                  <Field icon={User} label="Name">
-                    <input name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="Your name" className={inputCls} />
+                <div className="mt-8 space-y-5">
+                  <Field label="Name">
+                    <input name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="Your name" className="input" />
                   </Field>
-                  <Field icon={Phone} label="Mobile">
-                    <input name="tel" type="tel" autoComplete="tel-national" inputMode="numeric" value={phone} onChange={(e) => setPhone(normalizePhone(e.target.value))} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="10-digit mobile number" className={inputCls} />
+                  <Field label="Mobile">
+                    <input name="tel" type="tel" autoComplete="tel-national" inputMode="numeric" value={phone} onChange={(e) => setPhone(normalizePhone(e.target.value))} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="10-digit mobile number" className="input" />
                   </Field>
-                  <Field icon={Mail} label="Email" hint="optional">
-                    <input name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="you@email.com" className={inputCls} />
+                  <Field label="Email" hint="optional">
+                    <input name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="you@email.com" className="input" />
                   </Field>
                 </div>
 
-                <button onClick={send} disabled={busy} className="btn-accent group mt-6 w-full justify-center">
-                  {busy ? "Sending…" : <>Send my code <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></>}
+                <button onClick={send} disabled={busy} className="btn-accent mt-7 w-full !py-4 text-base">
+                  {busy ? "Sending…" : "Send my code"}
                 </button>
               </m.div>
             ) : (
@@ -196,8 +137,8 @@ export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
                 exit={reduce ? undefined : { opacity: 0, x: -20 }}
                 transition={{ duration: 0.35, ease: EASE }}
               >
-                <h2 className="mt-5 font-display text-3xl font-semibold tracking-tighter2 text-ink">Enter your code</h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink-mut">
+                <h1 className="font-display text-[clamp(2.6rem,5vw,4.5rem)] font-semibold leading-none text-cocoa">Enter your code</h1>
+                <p className="t-lead mt-4">
                   We sent a 6-digit code to <span className="font-semibold text-ink">{dest}</span>.
                 </p>
 
@@ -205,7 +146,7 @@ export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
                   <CodeInput value={code} disabled={busy} onChange={setCode} onComplete={(full) => { setCode(full); verify(full); }} />
                 </div>
 
-                <button onClick={() => verify()} disabled={code.length !== 6 || busy} className="btn-accent mt-6 w-full justify-center">
+                <button onClick={() => verify()} disabled={code.length !== 6 || busy} className="btn-accent mt-7 w-full !py-4 text-base">
                   {busy ? "Verifying…" : "Verify & sign in"}
                 </button>
 
@@ -221,30 +162,22 @@ export default function SignInCard({ onSignedIn }: { onSignedIn: () => void }) {
             )}
           </AnimatePresence>
 
-          <p className="mt-8 text-center text-xs text-ink-mut">
+          <p className="mt-6 text-sm text-ink-mut">
             By continuing you agree to our{" "}
             <a href="/privacy-policy" className="underline decoration-line underline-offset-2 hover:text-flame">privacy policy</a>.
           </p>
-        </div>
-      </m.div>
-    </section>
+    </PhotoPage>
   );
 }
 
-const inputCls =
-  "w-full rounded-2xl border border-line bg-surface py-3 pl-11 pr-4 text-ink placeholder:text-ink-mut/70 transition focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/25";
-
-function Field({ icon: Icon, label, hint, children }: { icon: React.ElementType; label: string; hint?: string; children: React.ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-mut">
+      <span className="label">
         {label}
-        {hint && <span className="font-medium normal-case tracking-normal text-ink-mut/60">({hint})</span>}
+        {hint && <span className="font-normal text-ink-mut"> ({hint})</span>}
       </span>
-      <span className="relative block">
-        <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mut/60" />
-        {children}
-      </span>
+      {children}
     </label>
   );
 }
