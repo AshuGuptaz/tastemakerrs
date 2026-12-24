@@ -14,6 +14,7 @@ export const maxDuration = 60;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thetastemakerrs.com";
 const MAX_PER_RUN = 200;
+const BATCH = 5;
 
 /**
  * GET /api/cron/cart-reminders — daily (see vercel.json). Emails ONE reminder to
@@ -48,20 +49,24 @@ export async function GET(req: Request) {
         $gte: new Date(now.getTime() - MAX_AGE_H * 3_600_000),
         $lte: new Date(now.getTime() - MIN_AGE_H * 3_600_000),
       },
-    }).limit(MAX_PER_RUN);
+      // Leave out carts already reminded, or they'd use up MAX_PER_RUN and starve the rest.
+      $or: [{ remindedAt: null }, { $expr: { $lt: ["$remindedAt", "$cartUpdatedAt"] } }],
+    })
+      .sort({ cartUpdatedAt: 1 }) // oldest first: they run out of time soonest
+      .limit(MAX_PER_RUN);
 
-    for (const snap of candidates) {
+    const remind = async (snap: (typeof candidates)[number]) => {
       scanned++;
       const paidSince = !!(await Order.exists({
         customerId: snap.customerId,
         paymentStatus: "paid",
         createdAt: { $gt: snap.cartUpdatedAt },
       }));
-      if (!isCartDue({ itemCount: snap.items.length, cartUpdatedAt: snap.cartUpdatedAt, remindedAt: snap.remindedAt, optedOut: snap.optedOut }, now, paidSince)) continue;
+      if (!isCartDue({ itemCount: snap.items.length, cartUpdatedAt: snap.cartUpdatedAt, remindedAt: snap.remindedAt, optedOut: snap.optedOut }, now, paidSince)) return;
 
       const customer = await Customer.findById(snap.customerId).catch(() => null);
       const email = customer ? customerEmail(customer) : null;
-      if (!customer || !email) continue; // can't reach them — leave it untouched
+      if (!customer || !email) return; // can't reach them — leave it untouched
 
       const res = await sendEmail({
         to: email,
@@ -75,10 +80,15 @@ export async function GET(req: Request) {
       });
       // Mark reminded only if it was actually delivered, so a transient outage retries next run.
       if (res && typeof res === "object" && "ok" in res && (res as { ok: boolean }).ok) {
-        snap.remindedAt = now;
-        await snap.save();
+        await CartReminder.updateOne({ _id: snap._id }, { $set: { remindedAt: now } });
         sent++;
       }
+    };
+
+    // A few at a time to fit in maxDuration; one failure must not stop the rest.
+    for (let i = 0; i < candidates.length; i += BATCH) {
+      const results = await Promise.allSettled(candidates.slice(i, i + BATCH).map(remind));
+      for (const r of results) if (r.status === "rejected") logError("cron/cart-reminders", r.reason);
     }
 
     logInfo("cron/cart-reminders", `scanned ${scanned} cart(s), sent ${sent} reminder(s)`);

@@ -22,6 +22,7 @@ export const maxDuration = 60;
 // (lastRemindedYear) means it sends exactly once even though a daily cron sees
 // the occasion inside the window on several consecutive days.
 const LEAD_DAYS = 7;
+const BATCH = 5;
 
 /** Days until the next occurrence of a recurring month/day, and that year. */
 function nextOccurrence(month: number, day: number, from: Date) {
@@ -61,10 +62,9 @@ export async function GET(req: Request) {
 
   try {
     await connectDB();
-    const customers = await Customer.find({ "occasions.remind": true });
+    const customers = await Customer.find({ "occasions.remind": true }).lean();
 
-    for (const c of customers) {
-      let dirty = false;
+    const remind = async (c: (typeof customers)[number]) => {
       const email = customerEmail(c);
       const phone = customerPhone(c);
 
@@ -94,15 +94,23 @@ export async function GET(req: Request) {
 
         const ok = (r: unknown) => !!r && typeof r === "object" && "ok" in r && (r as { ok: boolean }).ok === true;
         // Mark reminded only if at least one channel actually delivered, so a
-        // transient outage leaves it retry-eligible on the next daily run.
+        // transient outage leaves it retry-eligible on the next daily run. Written
+        // at once and to this occasion only: saving the whole customer could fail
+        // validation or clash with an edit, and would then re-send tomorrow.
         if (ok(emailRes) || ok(smsRes)) {
-          occ.lastRemindedYear = year;
-          dirty = true;
+          await Customer.updateOne({ _id: c._id, "occasions._id": occ._id }, { $set: { "occasions.$.lastRemindedYear": year } });
           sent++;
         }
       }
+    };
 
-      if (dirty) await c.save();
+    // A few at a time to fit in maxDuration; one customer failing must not stop the rest.
+    for (let i = 0; i < customers.length; i += BATCH) {
+      const batch = customers.slice(i, i + BATCH);
+      const results = await Promise.allSettled(batch.map(remind));
+      results.forEach((r, n) => {
+        if (r.status === "rejected") logError("cron/reminders", r.reason, { customerId: batch[n]._id.toString() });
+      });
     }
 
     logInfo("cron/reminders", `scanned ${scanned} occasion(s), sent ${sent} reminder(s)`);
