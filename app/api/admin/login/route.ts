@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { signAdmin, ADMIN_COOKIE } from "@/lib/auth";
 import { rateLimit, resetRateLimit, clientIp } from "@/lib/rate-limit";
+import { logError } from "@/lib/logger";
 
 const MAX_ATTEMPTS = 10;
 const LOCK_MS = 15 * 60_000;
@@ -29,7 +30,8 @@ export async function POST(req: Request) {
   const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@thetastemakerrs.com";
   const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || "";
 
-  if (!ADMIN_PASSWORD_HASH) {
+  if (!ADMIN_PASSWORD_HASH || (!process.env.ADMIN_JWT_SECRET && process.env.NODE_ENV === "production")) {
+    logError("admin/login", new Error("ADMIN_PASSWORD_HASH or ADMIN_JWT_SECRET is not set"));
     return NextResponse.json({ error: "Admin not configured" }, { status: 500 });
   }
 

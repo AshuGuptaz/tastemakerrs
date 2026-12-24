@@ -390,6 +390,14 @@ test("only buyers can review, and nothing shows until approved", async () => {
   assert.equal((await new h.Client().get(pub.reviews[0].photos[0])).headers.get("content-type"), "image/png");
 });
 
+test("an order placed before the account existed can still be reviewed", async () => {
+  const { c, id } = await h.paidOrder({ items: [{ productId: "rasmalai-fusion", name: "x", price: 1, qty: 1 }] });
+  await Order.updateOne({ _id: id }, { customerId: null });
+  assert.equal((await c.get("/api/account/orders")).body.orders.length, 1);
+  assert.equal((await c.get("/api/reviews?productId=rasmalai-fusion")).body.canReview, true);
+  assert.equal((await c.post("/api/reviews", { productId: "rasmalai-fusion", rating: 4, body: "Very good" })).status, 200);
+});
+
 /* ── scheduled jobs ── */
 
 const cron = (path: string) => new h.Client().get(path, { authorization: `Bearer ${h.CRON_SECRET}` });
@@ -430,6 +438,34 @@ test("one cart reminder, with trusted prices, and unsubscribe works", async () =
   assert.equal((await CartReminder.findOne({ customerId: id }))!.optedOut, true);
 });
 
+test("one bad record doesn't stop everyone else's reminder", async () => {
+  const d = new Date(Date.now() + 2 * 86_400_000);
+  const occ = { label: "Anniversary", month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+  const bad = await h.signIn();
+  await bad.post("/api/account/occasions", occ);
+  // an old/hand-edited record the current schema would refuse to save
+  await mongoose.connection.collection("customers").updateOne({ phone: bad.phone }, { $set: { "occasions.0.type": "wedding", "occasions.0.day": 99 } });
+  await mongoose.connection.collection("customers").updateOne({ phone: bad.phone }, { $push: { occasions: { ...occ, type: "wedding", remind: true, _id: new mongoose.Types.ObjectId() } } } as any);
+  const good = await h.signIn();
+  await good.post("/api/account/occasions", occ);
+  const r = await cron("/api/cron/reminders");
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(h.sent.sms.filter((m) => m.to === good.phone && /Anniversary/.test(m.body)).length, 1);
+  await cron("/api/cron/reminders");
+  assert.equal(h.sent.sms.filter((m) => m.to === bad.phone && /Anniversary/.test(m.body)).length, 1);
+});
+
+/* ── database ── */
+
+test("the unique indexes that prevent duplicates really exist", async () => {
+  const unique = async (col: string) =>
+    (await mongoose.connection.collection(col).indexes()).filter((i) => i.unique).map((i) => Object.keys(i.key).join("+")).sort();
+  assert.deepEqual(await unique("customers"), ["email", "phone"]);
+  assert.deepEqual(await unique("reviews"), ["productId+customerId"]);
+  assert.deepEqual(await unique("cartreminders"), ["customerId"]);
+  assert.deepEqual(await unique("coupons"), ["code"]);
+});
+
 /* ── enquiries ── */
 
 test("contact and custom-cake requests are saved and emailed to staff", async () => {
@@ -440,5 +476,9 @@ test("contact and custom-cake requests are saved and emailed to staff", async ()
   const cake = { flavor: "chocolate", weight: "1kg", shape: "round", eggless: true, date: h.istDate(4), contact: { name: "B", phone: h.newPhone() } };
   assert.equal((await c.post("/api/custom-orders", cake)).status, 200);
   assert.equal((await c.post("/api/custom-orders", { ...cake, contact: { name: "B", phone: "123" } })).status, 400);
-  assert.equal(await mongoose.connection.collection("customorders").countDocuments(), 1);
+  // the quoted estimate is ours, not whatever the browser sent
+  assert.equal((await c.post("/api/custom-orders", { ...cake, price: 1 })).status, 200);
+  const saved = await mongoose.connection.collection("customorders").find().toArray();
+  assert.deepEqual(saved.map((o) => o.price), [1200, 1200]); // (600 + 50) × 1.8 + 30
+  assert.equal((await c.post("/api/contact", { name: "  ", email: "a@test.local", message: "   " })).status, 400);
 });
