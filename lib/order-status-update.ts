@@ -54,20 +54,27 @@ export async function updateOrderStatus(
   status: OrderStatus
 ): Promise<{ ok: boolean; error?: string }> {
   await connectDB();
-  const order = await Order.findById(orderId);
-  if (!order) return { ok: false, error: "Order not found" };
-  if (order.status === status) return { ok: true }; // idempotent no-op
 
   // Fulfilment can only advance on an order that was actually paid. "paid" and
-  // "refunded" are set solely by the payment webhooks/verify, never by hand —
-  // otherwise status and paymentStatus drift apart (and /track 404s on unpaid).
-  if (FULFILMENT.includes(status) && order.paymentStatus !== "paid") {
-    return { ok: false, error: "This order hasn't been paid yet." };
-  }
+  // "refunded" are set solely by lib/order-payment, never by hand — otherwise
+  // status and paymentStatus drift apart (and /track 404s on unpaid). For the same
+  // reason a paid order can't go back to "awaiting payment".
+  const paymentStatus = FULFILMENT.includes(status) ? "paid" : status === "pending" ? { $in: ["unpaid", "failed"] } : { $ne: "refunded" };
 
-  order.status = status;
-  order.statusHistory = [...(order.statusHistory ?? []), { status, at: new Date() }];
-  await order.save();
+  // One conditional write: a double click, or a refund landing at the same moment,
+  // can't notify twice or overwrite the other change.
+  const order = await Order.findOneAndUpdate(
+    { _id: orderId, status: { $ne: status }, paymentStatus },
+    { $set: { status }, $push: { statusHistory: { status, at: new Date() } } },
+    { new: true }
+  );
+  if (!order) {
+    const now = await Order.findById(orderId).select("status paymentStatus").lean();
+    if (!now) return { ok: false, error: "Order not found" };
+    if (now.status === status) return { ok: true }; // idempotent no-op
+    if (now.paymentStatus === "refunded") return { ok: false, error: "This order was refunded, so its status is final." };
+    return { ok: false, error: status === "pending" ? "This order is already paid." : "This order hasn't been paid yet." };
+  }
 
   await notifyStatus(order, status);
   return { ok: true };
