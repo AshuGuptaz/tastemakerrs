@@ -29,7 +29,7 @@ export default function Showcase() {
           </Link>
         </Reveal>
 
-        <div className="mt-6 no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 scroll-px-5 md:mx-0 md:grid md:gap-5 md:overflow-visible md:px-0 md:pb-0 md:mt-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 scroll-px-5 md:mx-0 md:grid md:gap-x-5 md:gap-y-12 md:overflow-visible md:px-0 md:pb-0 md:mt-8 md:grid-cols-2 lg:grid-cols-4">
           {items.map((p, i) => (
             <div key={p.id} className="w-[72vw] max-w-[18rem] shrink-0 snap-start md:w-auto md:max-w-none">
               <ProductCard product={p} index={i} />
