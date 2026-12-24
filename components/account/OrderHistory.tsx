@@ -41,10 +41,21 @@ export default function OrderHistory() {
       .catch(() => setError(true));
   }, []);
 
-  const reorder = (order: OrderRow) => {
+  const reorder = async (order: OrderRow) => {
+    let items = order.items;
+    if (items.some((i) => i.custom)) {
+      // The list leaves out custom-cake photos; without one the cake would come
+      // back cheaper and with no picture to print.
+      const full = await fetch(`/api/account/orders/${order.id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (!full) {
+        toast.error("Couldn't load that order. Please try again.");
+        return;
+      }
+      items = full.items;
+    }
     let added = 0;
     let skipped = 0;
-    order.items.forEach((i, idx) => {
+    items.forEach((i, idx) => {
       if (i.custom) {
         // Re-derive from the live pricing formula, same as the catalog branch
         // below — otherwise a reordered custom cake carries its historical

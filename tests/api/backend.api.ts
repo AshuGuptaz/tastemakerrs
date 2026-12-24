@@ -322,6 +322,54 @@ test("admin moves an order along and the customer hears about it", async () => {
   assert.equal((await admin.patch(`/api/admin/orders/${unpaid.id}`, { status: "in_kitchen" })).status, 409);
 });
 
+test("order statuses can't be moved somewhere impossible", async () => {
+  const admin = await h.adminClient();
+  const { c, id, total, paymentId } = await h.paidOrder();
+  const to = (status: string) => admin.patch(`/api/admin/orders/${id}`, { status });
+  assert.equal((await to("pending")).status, 409); // it's paid
+  // a double click tells the customer once
+  await Promise.all([to("in_kitchen"), to("in_kitchen")]);
+  assert.equal(h.sent.mail.filter((m) => m.to === `c${c.phone}@test.local` && /In the kitchen/.test(m.subject)).length, 1);
+  await h.razorpayWebhook("refund.processed", { payment: { entity: { id: paymentId, amount: total * 100, amount_refunded: total * 100 } } });
+  assert.equal((await to("cancelled")).status, 409); // refunded is final
+  assert.equal((await getOrder(id)).status, "refunded");
+});
+
+test("the shop is emailed everything it needs for a paid order", async () => {
+  const c = await h.signIn();
+  const { id } = await h.paidOrder({
+    items: [{ productId: "custom-1", name: "x", price: 1, qty: 1, custom: { flavor: "chocolate", weight: "1kg", shape: "heart", message: "Happy <5th>" } }],
+    gift: { isGift: true, recipientName: "Meera", recipientPhone: "9123456789", message: "With love" },
+  }, c);
+  const mails = h.sent.mail.filter((m) => m.to === h.STAFF_EMAIL && m.subject.includes(id.slice(-8).toUpperCase()));
+  assert.equal(mails.length, 1);
+  for (const part of ["Rich Chocolate", "1 kg", "Heart", "Happy &lt;5th&gt;", "12 Hazratganj", c.phone, "Ring twice", "Meera", "With love", "3 – 6 PM"]) {
+    assert.ok(mails[0].html.includes(part), part);
+  }
+});
+
+test("order lists stay small however big the cake photos are; the full order has them", async () => {
+  const image = `data:image/png;base64,${"A".repeat(1_500_000)}`;
+  const { c, id } = await h.paidOrder({ items: [{ productId: "custom-1", name: "x", price: 1, qty: 1, custom: { flavor: "vanilla", weight: "500g", shape: "round", image } }] });
+  const admin = await h.adminClient();
+  const list = await admin.get("/api/orders?view=paid");
+  assert.ok(list.bytes < 200_000, `${list.bytes} bytes`);
+  assert.ok(list.body.orders.every((o: any) => ["paid", "refunded"].includes(o.paymentStatus)));
+  assert.ok((await c.get("/api/account/orders")).bytes < 10_000);
+  assert.equal((await admin.get(`/api/admin/orders/${id}`)).body.order.items[0].custom.image, image);
+  assert.equal((await c.get(`/api/account/orders/${id}`)).body.items[0].custom.image, image);
+  const other = await h.signIn();
+  assert.equal((await other.get(`/api/account/orders/${id}`)).status, 404);
+  assert.equal((await other.get(`/api/admin/orders/${id}`)).status, 401);
+});
+
+test("signing out of admin lands on the login page", async () => {
+  const admin = await h.adminClient();
+  const r = await admin.post("/api/admin/logout");
+  assert.equal(r.status, 303); // "now GET this": a 307 makes the browser re-POST to the page
+  assert.equal(admin.cookies.has("ttm_admin_token"), false);
+});
+
 /* ── reviews ── */
 
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";

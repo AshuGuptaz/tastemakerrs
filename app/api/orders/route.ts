@@ -187,11 +187,15 @@ export async function GET(req: Request) {
     const page = Math.max(1, intParam(searchParams.get("page"), 1));
     const limit = Math.min(50, Math.max(1, intParam(searchParams.get("limit"), 50)));
     const skip = (page - 1) * limit;
+    // ?view=paid hides checkouts that were started but never paid for
+    const filter = searchParams.get("view") === "paid" ? { paymentStatus: { $in: ["paid", "refunded"] } } : {};
 
     await connectDB();
     const [orders, total] = await Promise.all([
-      Order.find().sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
-      Order.countDocuments(),
+      // Custom-cake photos (up to 2MB each) would push this past Vercel's 4.5MB
+      // response limit; the full order is at /api/admin/orders/:id.
+      Order.find(filter, { "items.custom.image": 0 }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      Order.countDocuments(filter),
     ]);
     return NextResponse.json({ orders, total, page, pages: Math.ceil(total / limit) });
   } catch (e) {

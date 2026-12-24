@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import mongoose from "mongoose";
+import { connectDB } from "@/lib/mongodb";
+import { Order } from "@/models/Order";
 import { getAdminFromCookies } from "@/lib/auth-server";
 import { updateOrderStatus } from "@/lib/order-status-update";
 import { logError } from "@/lib/logger";
@@ -11,6 +13,22 @@ export const dynamic = "force-dynamic";
 const Body = z.object({
   status: z.enum(["pending", "in_kitchen", "out_for_delivery", "delivered", "cancelled"]),
 });
+
+/** GET /api/admin/orders/:id — admin: everything needed to make and deliver one order, photos included. */
+export async function GET(_req: Request, { params }: { params: { id: string } }) {
+  const admin = await getAdminFromCookies();
+  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!mongoose.isValidObjectId(params.id)) return NextResponse.json({ error: "Invalid order id" }, { status: 400 });
+  try {
+    await connectDB();
+    const order = await Order.findById(params.id).lean();
+    if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    return NextResponse.json({ order });
+  } catch (e) {
+    logError("admin/orders/[id]/GET", e);
+    return NextResponse.json({ error: "Could not load the order." }, { status: 500 });
+  }
+}
 
 /** PATCH /api/admin/orders/:id — admin: advance an order's status (notifies the customer). */
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {

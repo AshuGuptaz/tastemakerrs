@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { Order } from "@/models/Order";
 import { getCustomerFromCookies } from "@/lib/customer-server";
+import { ownOrders } from "@/lib/customer";
 import { logError } from "@/lib/logger";
 
 export const runtime = "nodejs";
@@ -9,22 +10,16 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/account/orders — this customer's order history.
- *
- * Matches by the linked customerId AND by any order whose address contact is a
- * channel this customer has proven — so orders placed as a guest BEFORE the
- * account existed still surface. Since you can only ever prove your own
- * channel, this never leaks another person's orders.
+ * See `ownOrders` for which orders those are.
  */
 export async function GET() {
   const claim = await getCustomerFromCookies();
   if (!claim) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   try {
     await connectDB();
-    const or: Record<string, unknown>[] = [{ customerId: claim.cid }];
-    if (claim.phone) or.push({ "address.phone": claim.phone });
-    if (claim.email) or.push({ "address.email": claim.email });
-
-    const orders = await Order.find({ $or: or, paymentStatus: { $ne: "unpaid" } })
+    // Custom-cake photos are megabytes each: left out here, fetched per order by
+    // /api/account/orders/:id when it's reordered.
+    const orders = await Order.find({ ...ownOrders(claim), paymentStatus: { $ne: "unpaid" } }, { "items.custom.image": 0 })
       .sort({ createdAt: -1 })
       .limit(50)
       // Case-insensitive: orders placed before emails were normalised may be mixed-case.

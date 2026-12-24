@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/mongodb";
 import { Customer, type ICustomer } from "@/models/Customer";
+import type { CustomerClaim } from "@/lib/customer-auth";
 
 const norm = (s: string) => s.trim().toLowerCase();
 const normPhone = (s: string) => s.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
@@ -46,6 +47,20 @@ export async function upsertVerifiedCustomer(input: {
     await doc.save();
   }
   return doc as ICustomer;
+}
+
+/**
+ * Filter for the orders a signed-in customer owns: linked to the account, or
+ * placed with a contact they have PROVEN (so orders from before the account
+ * existed count too). You can only prove your own channel, so this never
+ * reaches someone else's. Query with a case-insensitive collation: older orders
+ * may hold mixed-case emails.
+ */
+export function ownOrders(claim: CustomerClaim) {
+  const or: Record<string, string>[] = [{ customerId: claim.cid }];
+  if (claim.phone) or.push({ "address.phone": claim.phone });
+  if (claim.email) or.push({ "address.email": claim.email });
+  return { $or: or };
 }
 
 /** The best email we have for a customer (proven first, then convenience). */
