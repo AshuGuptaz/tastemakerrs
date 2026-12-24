@@ -46,7 +46,13 @@ export function otpEnabled() {
  * like any other delivery failure (callers already handle that).
  */
 const PROVIDER_TIMEOUT_MS = 6000;
-const providerSignal = () => AbortSignal.timeout(PROVIDER_TIMEOUT_MS);
+/**
+ * `no-store` is essential: Next.js caches server-side fetches, POSTs included, and
+ * replays the stored response for an identical request. A repeated message (next
+ * year's birthday text, a retried email) was reported as sent without ever leaving
+ * the server, and Fast2SMS failures, which come back as HTTP 200, stuck for good.
+ */
+const providerCall = () => ({ signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS), cache: "no-store" as const });
 
 /* ───────────────────────────── Email (Resend) ───────────────────────────── */
 
@@ -63,7 +69,7 @@ export async function sendEmail(opts: { to: string; subject: string; html: strin
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [opts.to], subject: opts.subject, html: opts.html, text: opts.text, ...(opts.replyTo ? { reply_to: opts.replyTo } : {}) }),
-      signal: providerSignal(),
+      ...providerCall(),
     });
     if (!res.ok) {
       const body = await res.text();
@@ -98,7 +104,7 @@ export async function sendSMS(opts: { to: string; body: string }) {
         method: "POST",
         headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ From: process.env.TWILIO_FROM!, To: to, Body: opts.body }),
-        signal: providerSignal(),
+        ...providerCall(),
       });
       if (!res.ok) { logError("notify/sms/twilio", new Error(await res.text())); return { ok: false as const }; }
       return { ok: true as const };
@@ -117,7 +123,7 @@ export async function sendSMS(opts: { to: string; body: string }) {
           numbers: opts.to.replace(/\D/g, "").slice(-10),
           flash: 0,
         }),
-        signal: providerSignal(),
+        ...providerCall(),
       });
       const data = await res.json();
       if (!data.return) {
@@ -140,7 +146,7 @@ export async function sendSMS(opts: { to: string; body: string }) {
           mobiles: to.replace("+", ""),
           message: opts.body,
         }),
-        signal: providerSignal(),
+        ...providerCall(),
       });
       if (!res.ok) { logError("notify/sms/msg91", new Error(await res.text())); return { ok: false as const }; }
       return { ok: true as const };
