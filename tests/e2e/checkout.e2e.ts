@@ -244,6 +244,29 @@ test("dismissing the Razorpay modal keeps the cart and re-enables Pay", async ()
   }
 });
 
+test("trying to pay again reuses the same order; changing anything makes a new one", async () => {
+  const { ctx, page, m } = await newCheckoutPage();
+  try {
+    await page.evaluate(() => { (window as any).__rzpMode = "dismiss"; });
+    await fillForm(page);
+    const tap = async (n: number) => {
+      await payButton(page).click();
+      await page.waitForFunction((x) => (window as any).__rzpOpened === x, n, { timeout: 20_000 });
+      await page.waitForFunction(() => !document.querySelector("button[disabled][type=button] .animate-spin"));
+    };
+    await tap(1);
+    await tap(2);
+    assert.equal(m.orderBodies.length, 1, "one order, however many attempts");
+    assert.equal(m.createOrderCalls, 2);
+    await page.fill("#checkout-street", "14 MG Road, Indiranagar");
+    await tap(3);
+    assert.equal(m.orderBodies.length, 2, "a changed address must reach the kitchen");
+    assert.equal(m.orderBodies[1].address.street, "14 MG Road, Indiranagar");
+  } finally {
+    await ctx.close();
+  }
+});
+
 test("out-of-area pincode shows a notice but never blocks the order", async () => {
   const { ctx, page, m } = await newCheckoutPage();
   try {

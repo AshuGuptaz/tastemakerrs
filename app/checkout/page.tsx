@@ -105,6 +105,10 @@ export default function CheckoutPage() {
   const [mapCoords, setMapCoords] = useState<{ lat: number; lng: number } | null>(null);
   const streetRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
+  // The order from a Pay tap that didn't finish. Trying again with nothing changed
+  // reuses it: a UPI payment on the first attempt can settle minutes later, and a
+  // second order would then be paid for as well.
+  const openOrderRef = useRef<{ body: string; order: any } | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
@@ -413,21 +417,22 @@ export default function CheckoutPage() {
     };
 
     try {
-      const orderRes = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: items.map((i) => ({ productId: i.id, name: i.name, price: i.price, qty: i.qty, variant: i.variant, custom: i.custom })),
-          address: addr, subtotal, delivery, discount, total,
-          fulfillment: { date: fulfillDate, slot: fulfillSlot },
-          gift: isGift
-            ? { isGift: true, recipientName: gift.recipientName, recipientPhone: gift.recipientPhone, message: gift.message, hidePrices: gift.hidePrices }
-            : { isGift: false },
-          coupon: appliedCoupon || null, paymentMethod: method,
-        }),
+      const body = JSON.stringify({
+        items: items.map((i) => ({ productId: i.id, name: i.name, price: i.price, qty: i.qty, variant: i.variant, custom: i.custom })),
+        address: addr, subtotal, delivery, discount, total,
+        fulfillment: { date: fulfillDate, slot: fulfillSlot },
+        gift: isGift
+          ? { isGift: true, recipientName: gift.recipientName, recipientPhone: gift.recipientPhone, message: gift.message, hidePrices: gift.hidePrices }
+          : { isGift: false },
+        coupon: appliedCoupon || null, paymentMethod: method,
       });
-      const order = await orderRes.json();
-      if (!orderRes.ok) throw new Error(order.error || "Order creation failed");
+      let order = openOrderRef.current?.body === body ? openOrderRef.current.order : null;
+      if (!order) {
+        const orderRes = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        order = await orderRes.json();
+        if (!orderRes.ok) throw new Error(order.error || "Order creation failed");
+        openOrderRef.current = { body, order };
+      }
 
       // Reconcile against the server's authoritative total. If a catalog price
       // changed since these items were added to the cart, the amount we'd charge
@@ -467,7 +472,11 @@ export default function CheckoutPage() {
           router.push(`/order-success?id=${order.id}`);
           return;
         }
-        if (!rpRes.ok || !rp.id) throw new Error(rp.error || "Razorpay order failed");
+        if (!rpRes.ok || !rp.id) {
+          // Refused for good (cancelled, coupon used up…): next time start a fresh order.
+          if (rpRes.status === 400 || rpRes.status === 404) openOrderRef.current = null;
+          throw new Error(rp.error || "Razorpay order failed");
+        }
 
         const options = {
           key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
@@ -517,7 +526,10 @@ export default function CheckoutPage() {
           body: JSON.stringify({ amount: total, orderId: order.id, items, address: addr }),
         }).then((r) => r.json());
         if (s.url) window.location.href = s.url;
-        else throw new Error(s.error || "Stripe checkout failed");
+        else {
+          openOrderRef.current = null;
+          throw new Error(s.error || "Stripe checkout failed");
+        }
         // No release() on the success path either — the page is navigating away.
       }
     } catch (e: any) {
