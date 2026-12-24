@@ -5,7 +5,6 @@ import Image from "next/image";
 import { m } from "framer-motion";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useCart, MAX_QTY } from "@/context/CartContext";
-import Underlined from "@/components/Underlined";
 import DeliveryCheck from "@/components/DeliveryCheck";
 import AddOns from "@/components/AddOns";
 import PopularPicks from "@/components/PopularPicks";
@@ -37,16 +36,14 @@ export default function CartPage() {
   return (
     <section className="bg-transparent py-10 md:py-14 min-h-[60vh]">
       <div className="container-x">
-        <h1 className="t-h2 text-[clamp(2.25rem,5vw,3.5rem)]">Your <Underlined>cart</Underlined>.</h1>
+        <h1 className="font-display text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-none text-cocoa">{items.length ? "Your cart" : "Your cart is empty."}</h1>
 
         {items.length === 0 ? (
           <>
-          <div className="card mt-8 grid place-items-center px-6 py-12 text-center">
-            <div className="grid h-20 w-20 place-items-center rounded-full bg-cream text-flame"><ShoppingBag className="h-9 w-9" /></div>
-            <p className="mt-4 t-h3">Your cart is empty</p>
-            <p className="mt-2 text-ink-mut">Pick something sweet to get started.</p>
-            <Link href="/menu" className="btn-accent mt-6">Browse the menu</Link>
-          </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+              <p className="t-lead">Pick something sweet and it will show up here.</p>
+              <Link href="/menu" className="btn-accent">Browse the menu</Link>
+            </div>
           <PopularPicks />
           </>
         ) : (

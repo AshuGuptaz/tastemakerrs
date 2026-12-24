@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Heart } from "lucide-react";
 import { useWishlist } from "@/context/WishlistContext";
 import { getBySlug } from "@/lib/products";
 import ProductCard from "@/components/ProductCard";
@@ -16,7 +15,7 @@ export default function WishlistPage() {
   const items = ids.map((id) => getBySlug(id)).filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
-    <section className="bg-transparent py-4 md:py-6">
+    <section>
       <PageHeader
         title="Your wishlist."
         photo="lily"
@@ -25,21 +24,19 @@ export default function WishlistPage() {
 
       <div className="container-x py-8 md:py-10">
         {!hydrated ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)}
           </div>
         ) : items.length === 0 ? (
           <>
-          <div className="card grid place-items-center px-6 py-12 text-center">
-            <div className="grid h-20 w-20 place-items-center rounded-full bg-cream text-flame"><Heart className="h-9 w-9" /></div>
-            <p className="mt-4 t-h3">Nothing saved yet</p>
-            <p className="mt-2 text-ink-mut">Tap the heart on anything you love and it'll show up here.</p>
-            <Link href="/menu" className="btn-accent mt-6">Browse the menu</Link>
-          </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+              <p className="t-lead max-w-md">Nothing here yet. Tap the heart on any cake and it will be waiting for you.</p>
+              <Link href="/menu" className="btn-accent">Browse the menu</Link>
+            </div>
           <PopularPicks />
           </>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4">
             {items.map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
