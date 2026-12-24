@@ -4,7 +4,7 @@ import crypto from "crypto";
 import { connectDB } from "@/lib/mongodb";
 import { Otp } from "@/models/Otp";
 import { hashCode } from "@/lib/checkout-token";
-import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { rateLimit, resetRateLimit, clientIp } from "@/lib/rate-limit";
 import { logError } from "@/lib/logger";
 import {
   otpEnabled,
@@ -99,40 +99,53 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `Please wait ${wait}s before requesting another code.`, retryAfter: wait }, { status: 429 });
     }
 
-    // Deliver to exactly ONE channel, never both — knowing the code only
-    // proves whichever channel it was actually sent to, and binding both
-    // fields into the checkout token from delivery-to-either would let
-    // someone attach a victim's untouched channel to their own order (see
-    // lib/checkout-token.ts). Phone is preferred: it's the channel Footer.tsx
-    // already calls "preferred" contact, and the billed/primary channel per
-    // the rate-limit comments above.
-    const channel: "phone" | "email" = smsConfigured() ? "phone" : "email";
+    // Prove exactly ONE channel per code, never both: knowing a code only proves
+    // whichever channel it was sent to, and binding both fields into the checkout
+    // token would let someone attach a victim's untouched channel to their own
+    // order (see lib/checkout-token.ts). Phone is preferred; if the text can't be
+    // sent (SMS balance ran out, provider down) we fall back to email with a FRESH
+    // code, so a late text can't be used to claim the email.
+    const tries: ("phone" | "email")[] = [];
+    if (smsConfigured()) tries.push("phone");
+    if (emailLc && (emailConfigured() || tries.length === 0)) tries.push("email");
 
-    const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
-    const doc = await Otp.create({
-      email: emailLc || undefined,
-      phone,
-      name: name?.trim() || undefined,
-      channel,
-      codeHash: hashCode(code),
-      codeExpiresAt: new Date(now + CODE_TTL_MS),
-      expiresAt: new Date(now + RATE_WINDOW_MS),
-    });
+    let sentVia: { channel: "phone" | "email"; otpId: string; code: string } | null = null;
+    for (const channel of tries) {
+      const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
+      const doc = await Otp.create({
+        email: emailLc || undefined,
+        phone,
+        name: name?.trim() || undefined,
+        channel,
+        codeHash: hashCode(code),
+        codeExpiresAt: new Date(now + CODE_TTL_MS),
+        expiresAt: new Date(now + RATE_WINDOW_MS),
+      });
+      const res =
+        channel === "phone"
+          ? await sendSMS({ to: phone, body: otpSmsTemplate(code) })
+          : await sendEmail({ to: emailLc, subject: `${code} is your Taste Makerrs code`, html: otpEmailTemplate(code, name) });
+      // "skipped" = no provider set up, which only gets this far in development (code is returned below).
+      if ("skipped" in res || res.ok) {
+        sentVia = { channel, otpId: doc._id.toString(), code };
+        break;
+      }
+      await Otp.deleteOne({ _id: doc._id });
+    }
 
-    const deliveryRes =
-      channel === "phone"
-        ? await sendSMS({ to: phone, body: otpSmsTemplate(code) })
-        : await sendEmail({ to: emailLc, subject: `${code} is your Taste Makerrs code`, html: otpEmailTemplate(code, name) });
-
-    const delivered = "ok" in deliveryRes && deliveryRes.ok === true;
-    const emailSent = channel === "email" && delivered;
-    const smsSent = channel === "phone" && delivered;
+    if (!sentVia) {
+      // Nothing was sent, so don't make them sit out the cooldown.
+      await Promise.all([resetRateLimit(`otp-cd:phone:${phone}`), emailLc ? resetRateLimit(`otp-cd:email:${emailLc}`) : null]);
+      return NextResponse.json(
+        { error: emailLc ? "We couldn't send your code just now. Please try again in a minute." : "We couldn't text you just now. Add your email and we'll send the code there." },
+        { status: 502 }
+      );
+    }
+    const { channel, otpId, code } = sentVia;
 
     return NextResponse.json({
       enabled: true,
-      otpId: doc._id.toString(),
-      emailSent,
-      smsSent,
+      otpId,
       channels: { email: channel === "email", sms: channel === "phone" },
       // Dev convenience only — never returned in production.
       ...(process.env.NODE_ENV !== "production" ? { devCode: code } : {}),
