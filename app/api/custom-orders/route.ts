@@ -3,6 +3,8 @@ import { z } from "zod";
 import { connectDB } from "@/lib/mongodb";
 import { CustomOrder } from "@/models/CustomOrder";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { getBySlug } from "@/lib/products";
+import { priceCustomCake } from "@/lib/custom-cake";
 import { logError } from "@/lib/logger";
 import {
   emailConfigured,
@@ -14,7 +16,7 @@ import {
 } from "@/lib/notify";
 
 const ContactSchema = z.object({
-  name: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(100),
   phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
   email: z.string().email().max(200).optional().or(z.literal("")),
 });
@@ -39,7 +41,6 @@ const Body = z.object({
     .nullable()
     .optional(),
   contact: ContactSchema,
-  price: z.number().nonnegative().optional().default(0),
 });
 
 export async function POST(req: Request) {
@@ -60,7 +61,10 @@ export async function POST(req: Request) {
 
   try {
     await connectDB();
-    const doc = await CustomOrder.create({ ...data, image: data.image ?? undefined, status: "new" });
+    // The estimate staff quote from is worked out here, never taken from the browser.
+    const base = data.base && getBySlug(data.base)?.customizable ? data.base : null;
+    const price = priceCustomCake({ ...data, base, hasImage: !!data.image });
+    const doc = await CustomOrder.create({ ...data, price, image: data.image ?? undefined, status: "new" });
 
     // Notify staff a request came in — best-effort, must not fail the
     // customer's submission if delivery fails. Previously nothing alerted
@@ -84,7 +88,7 @@ export async function POST(req: Request) {
                 eggless: data.eggless,
                 message: data.message,
                 date: data.date,
-                price: data.price,
+                price,
                 hasImage: !!data.image,
               }),
             })
