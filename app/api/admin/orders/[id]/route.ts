@@ -15,13 +15,14 @@ const Body = z.object({
 });
 
 /** GET /api/admin/orders/:id — admin: everything needed to make and deliver one order, photos included. */
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const admin = await getAdminFromCookies();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!mongoose.isValidObjectId(params.id)) return NextResponse.json({ error: "Invalid order id" }, { status: 400 });
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid order id" }, { status: 400 });
   try {
     await connectDB();
-    const order = await Order.findById(params.id).lean();
+    const order = await Order.findById(id).lean();
     if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
     return NextResponse.json({ order });
   } catch (e) {
@@ -31,15 +32,16 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 }
 
 /** PATCH /api/admin/orders/:id — admin: advance an order's status (notifies the customer). */
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const admin = await getAdminFromCookies();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    if (!mongoose.isValidObjectId(params.id)) {
+    if (!mongoose.isValidObjectId(id)) {
       return NextResponse.json({ error: "Invalid order id" }, { status: 400 });
     }
     const { status } = Body.parse(await req.json().catch(() => null));
-    const res = await updateOrderStatus(params.id, status);
+    const res = await updateOrderStatus(id, status);
     if (!res.ok) return NextResponse.json({ error: res.error || "Update failed" }, { status: res.error === "Order not found" ? 404 : 409 });
     return NextResponse.json({ ok: true, status });
   } catch (e: unknown) {

@@ -6,6 +6,6 @@ import { verifyAdmin, ADMIN_COOKIE } from "./auth";
  * Returns the decoded payload or null.
  */
 export async function getAdminFromCookies() {
-  const c = cookies().get(ADMIN_COOKIE)?.value;
+  const c = (await cookies()).get(ADMIN_COOKIE)?.value;
   return verifyAdmin(c);
 }

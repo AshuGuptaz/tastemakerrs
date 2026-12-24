@@ -33,7 +33,7 @@ function MenuContent() {
 
   // Typing stays instant (local state); the URL commit is debounced.
   const [qInput, setQInput] = useState(q);
-  const qTimer = useRef<ReturnType<typeof setTimeout>>();
+  const qTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => setQInput(q), [q]); // back/forward, Reset
   useEffect(() => () => clearTimeout(qTimer.current), []);
   const onSearch = (v: string) => {

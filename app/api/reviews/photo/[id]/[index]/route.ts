@@ -17,13 +17,14 @@ const notFound = () => new Response("Not found", { status: 404, headers: { "Cach
  * Raster formats only, served with a locked-down CSP + nosniff so an uploaded
  * file can never execute as a page.
  */
-export async function GET(_req: Request, { params }: { params: { id: string; index: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string; index: string }> }) {
+  const { id, index } = await params;
   try {
-    const idx = Number(params.index);
-    if (!mongoose.isValidObjectId(params.id) || !Number.isInteger(idx) || idx < 0 || idx > 10) return notFound();
+    const idx = Number(index);
+    if (!mongoose.isValidObjectId(id) || !Number.isInteger(idx) || idx < 0 || idx > 10) return notFound();
 
     await connectDB();
-    const r = await Review.findById(params.id).select("photos status").lean();
+    const r = await Review.findById(id).select("photos status").lean();
     if (!r) return notFound();
 
     const admin = r.status === "approved" ? null : await getAdminFromCookies();

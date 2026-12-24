@@ -39,7 +39,7 @@ export default function OtpDialog({
   const [cooldown, setCooldown] = useState(0);
   const sentOnce = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const verifyTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const verifyTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const send = async () => {
     setSending(true);

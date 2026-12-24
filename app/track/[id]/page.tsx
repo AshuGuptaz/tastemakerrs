@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { use, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import PhotoPage from "@/components/ui/PhotoPage";
@@ -22,16 +22,17 @@ type Track = {
   placedAt: string;
 };
 
-export default function TrackPage({ params }: { params: { id: string } }) {
+export default function TrackPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const [data, setData] = useState<Track | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "notfound">("loading");
 
   useEffect(() => {
-    fetch(`/api/track/${params.id}`, { cache: "no-store" })
+    fetch(`/api/track/${id}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => { setData(d); setState("ok"); })
       .catch(() => setState("notfound"));
-  }, [params.id]);
+  }, [id]);
 
   if (state === "loading") {
     return (

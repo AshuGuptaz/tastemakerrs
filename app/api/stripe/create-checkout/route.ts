@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
     if (otpEnabled()) {
-      const jar = cookies();
+      const jar = await cookies();
       const address = { email: order.address.email ?? "", phone: order.address.phone ?? "" };
       const checkoutOk = contactMatches(await verifyCheckout(jar.get(CHECKOUT_COOKIE)?.value), address);
       const customer = await verifyCustomer(jar.get(CUSTOMER_COOKIE)?.value);

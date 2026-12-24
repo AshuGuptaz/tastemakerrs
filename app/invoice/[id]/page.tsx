@@ -26,14 +26,15 @@ async function canView(order: { customerId?: string | null; address: { email?: s
     if (claim.phone && a.phone && contactMatches({ phone: claim.phone }, { phone: a.phone, email: a.email ?? "" })) return true;
     if (claim.email && a.email && contactMatches({ email: claim.email }, { phone: a.phone ?? "", email: a.email })) return true;
   }
-  const token = await verifyCheckout(cookies().get(CHECKOUT_COOKIE)?.value);
+  const token = await verifyCheckout((await cookies()).get(CHECKOUT_COOKIE)?.value);
   return contactMatches(token, { email: order.address.email ?? "", phone: order.address.phone ?? "" });
 }
 
-export default async function InvoicePage({ params }: { params: { id: string } }) {
-  if (!mongoose.isValidObjectId(params.id)) notFound();
+export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) notFound();
   await connectDB();
-  const order = await Order.findById(params.id).lean();
+  const order = await Order.findById(id).lean();
   // Invoices exist only for orders that were actually paid (and refunded ones keep theirs out).
   if (!order || order.paymentStatus !== "paid") notFound();
   if (!(await canView(order))) notFound();

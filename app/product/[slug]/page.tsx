@@ -10,8 +10,9 @@ export async function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const p = getBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = getBySlug(slug);
   if (!p) return {};
   // Only advertise a preview image when the product has a real photo (some
   // fall back to an emoji placeholder, which isn't a valid OG image).
@@ -36,8 +37,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default function ProductPage({ params }: { params: { slug: string } }) {
-  const product = getBySlug(params.slug);
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = getBySlug(slug);
   if (!product) notFound();
   // Same category first, then bestsellers; never a photo already on the page.
   const photos = new Set([product.image]);

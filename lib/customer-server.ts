@@ -6,6 +6,6 @@ import { verifyCustomer, CUSTOMER_COOKIE, type CustomerClaim } from "./customer-
  * context only). Returns the decoded claim ({ cid, phone?, email? }) or null.
  */
 export async function getCustomerFromCookies(): Promise<CustomerClaim | null> {
-  const c = cookies().get(CUSTOMER_COOKIE)?.value;
+  const c = (await cookies()).get(CUSTOMER_COOKIE)?.value;
   return verifyCustomer(c);
 }

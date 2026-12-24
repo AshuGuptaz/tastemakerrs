@@ -61,7 +61,7 @@ export async function POST(req: Request) {
     // A signed-in customer's session doubles as checkout proof (they proved the
     // channel via OTP at sign-in), so a returning customer checks out in one tap
     // with no re-OTP. Fall back to the short-lived checkout token otherwise.
-    const jar = cookies();
+    const jar = await cookies();
     const customer = await verifyCustomer(jar.get(CUSTOMER_COOKIE)?.value);
 
     if (otpEnabled()) {

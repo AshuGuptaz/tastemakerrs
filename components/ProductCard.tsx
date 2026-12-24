@@ -27,7 +27,7 @@ const ProductCard = forwardRef<HTMLDivElement, { product: Product; index?: numbe
   const saved = has(product.id);
 
   const [added, setAdded] = useState(false);
-  const addedTimeout = useRef<ReturnType<typeof setTimeout>>();
+  const addedTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => () => clearTimeout(addedTimeout.current), []);
 

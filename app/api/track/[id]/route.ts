@@ -19,13 +19,14 @@ export const dynamic = "force-dynamic";
  * so its tracking link 404s the same way, even though the customer already
  * holds that order id from checkout.
  */
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   try {
-    if (!mongoose.isValidObjectId(params.id)) {
+    if (!mongoose.isValidObjectId(id)) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
     await connectDB();
-    const o = await Order.findById(params.id).lean();
+    const o = await Order.findById(id).lean();
     if (!o || !["paid", "refunded"].includes(o.paymentStatus)) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }

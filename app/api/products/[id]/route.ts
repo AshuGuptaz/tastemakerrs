@@ -10,10 +10,11 @@ import { logError } from "@/lib/logger";
  * PATCH  /api/products/:id — admin only: update
  * DELETE /api/products/:id — admin only: soft-delete (active=false)
  */
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const admin = await getAdminFromCookies();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!mongoose.isValidObjectId(params.id)) {
+  if (!mongoose.isValidObjectId(id)) {
     return NextResponse.json({ error: "Invalid product id" }, { status: 400 });
   }
   try {
@@ -21,7 +22,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     // operator injection like { "$where": "..." } in the body.
     const data = ProductInput.partial().parse(await req.json().catch(() => null));
     await connectDB();
-    const updated = await Product.findByIdAndUpdate(params.id, { $set: data }, { new: true });
+    const updated = await Product.findByIdAndUpdate(id, { $set: data }, { new: true });
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json(updated);
   } catch (e: unknown) {
@@ -36,15 +37,16 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-export async function DELETE(_: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const admin = await getAdminFromCookies();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!mongoose.isValidObjectId(params.id)) {
+  if (!mongoose.isValidObjectId(id)) {
     return NextResponse.json({ error: "Invalid product id" }, { status: 400 });
   }
   try {
     await connectDB();
-    const updated = await Product.findByIdAndUpdate(params.id, { active: false }, { new: true });
+    const updated = await Product.findByIdAndUpdate(id, { active: false }, { new: true });
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ ok: true, updated });
   } catch (e: unknown) {
