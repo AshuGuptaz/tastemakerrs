@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import Reveal from "@/components/ui/Reveal";
+import PipedWordmark from "@/components/ui/PipedWordmark";
 import { whatsappLink } from "@/lib/site";
 
 const SHOP = [
@@ -73,12 +73,9 @@ export default function Footer() {
         </div>
       </div>
 
-      <Reveal y={48} className="mt-14 md:mt-20 lg:px-8">
-        <Link href="/" aria-label="The Taste Makerrs, home" className={`block ${ring}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/v5/wordmark-cream.svg" alt="" width={700} height={170} loading="lazy" className="h-auto w-full select-none" />
-        </Link>
-      </Reveal>
+      <div className="mt-14 md:mt-20 lg:px-8">
+        <Link href="/" aria-label="The Taste Makerrs, home" className={`block ${ring}`}><PipedWordmark /></Link>
+      </div>
 
       <div className="container-x flex flex-col gap-4 pb-8 pt-4 text-sm text-cream/85 md:flex-row md:justify-between md:pb-10">
         <p>© {new Date().getFullYear()} The Taste Makerrs</p>
