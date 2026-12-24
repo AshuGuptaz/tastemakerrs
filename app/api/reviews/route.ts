@@ -5,6 +5,7 @@ import { Review } from "@/models/Review";
 import { Order } from "@/models/Order";
 import { Customer } from "@/models/Customer";
 import { getCustomerFromCookies } from "@/lib/customer-server";
+import { ownOrders } from "@/lib/customer";
 import { PRODUCTS } from "@/lib/products";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { logError } from "@/lib/logger";
@@ -13,6 +14,7 @@ import { reviewPhotoUrls, isAllowedPhotoDataUrl } from "@/lib/review-photos";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const CI = { locale: "en", strength: 2 } as const;
 const MAX_PHOTOS = 4;
 const MAX_PHOTO_CHARS = 900_000; // ~650KB raw per image, inline data URL
 
@@ -69,7 +71,7 @@ export async function GET(req: Request) {
     const claim = await getCustomerFromCookies();
     if (claim) {
       const [purchased, mine] = await Promise.all([
-        Order.exists({ customerId: claim.cid, paymentStatus: "paid", "items.productId": productId }),
+        Order.exists({ ...ownOrders(claim), paymentStatus: "paid", "items.productId": productId }).collation(CI),
         Review.exists({ productId, customerId: claim.cid }),
       ]);
       canReview = !!purchased;
@@ -126,7 +128,7 @@ export async function POST(req: Request) {
     await connectDB();
 
     // Verified-purchase gate.
-    const order = await Order.findOne({ customerId: claim.cid, paymentStatus: "paid", "items.productId": product.id }).select("_id").lean();
+    const order = await Order.findOne({ ...ownOrders(claim), paymentStatus: "paid", "items.productId": product.id }).collation(CI).select("_id").lean();
     if (!order) {
       return NextResponse.json({ error: "Only verified buyers can review this product." }, { status: 403 });
     }
