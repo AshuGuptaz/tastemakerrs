@@ -10,7 +10,7 @@ import {
   useSpring,
   useReducedMotion,
 } from "framer-motion";
-import { ShoppingBag, Menu as MenuIcon, X, ArrowRight, User, Heart } from "lucide-react";
+import { ShoppingBag, Menu as MenuIcon, X, User, Heart } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useCart } from "@/context/CartContext";
 import { useCartUI } from "@/context/CartUIContext";
@@ -67,6 +67,12 @@ export default function Navbar() {
     return () => { document.body.style.overflow = ""; };
   }, [open]);
   useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 pt-3 md:pt-4">
@@ -211,75 +217,52 @@ export default function Navbar() {
             <button
               className="grid h-9 w-9 place-items-center rounded-pill text-ink hover:bg-ink/[0.05] md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/15"
               onClick={() => setOpen(!open)}
-              aria-label="Toggle menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="phone-menu"
             >
               {open ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
             </button>
           </div>
         </m.div>
 
-        {/* ── Mobile menu + scrim ────────────────────────────────────────── */}
+        {/* ── Phone menu, full screen ────────────────────────────────────────── */}
         <AnimatePresence>
           {open && (
             <m.div
-              key="scrim"
+              key="menu"
+              id="phone-menu"
+              data-lenis-prevent
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setOpen(false)}
-              className="fixed inset-0 -z-10 bg-ink/40 backdrop-blur-sm md:hidden"
-            />
-          )}
-          {open && (
-            <m.div
-              key="menu"
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="mx-auto mt-2 max-w-5xl overflow-hidden rounded-[1.5rem] border border-line bg-surface/95 p-2 shadow-e2 backdrop-blur-xl md:hidden"
+              transition={{ duration: 0.25 }}
+              className="on-dark fixed inset-0 -z-10 flex flex-col justify-between gap-8 overflow-y-auto bg-cocoa-deep bg-[url(/images/cocoa-silk.webp)] bg-cover bg-center px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-28 text-cream md:hidden"
             >
-              {NAV.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={pathname === n.href ? "page" : undefined}
-                  className={`block rounded-xl px-4 py-3 text-base tracking-tight transition-colors ${
-                    pathname === n.href
-                      ? "bg-flame/10 font-semibold text-flame-700"
-                      : "font-medium text-ink hover:bg-ink/[0.04]"
-                  }`}
-                >
-                  {n.label}
-                </Link>
-              ))}
-              <Link
-                href="/account"
-                onClick={() => setOpen(false)}
-                aria-current={pathname === "/account" ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-xl px-4 py-3 text-base tracking-tight transition-colors ${
-                  pathname === "/account"
-                    ? "bg-flame/10 font-semibold text-flame-700"
-                    : "font-medium text-ink hover:bg-ink/[0.04]"
-                }`}
-              >
-                <User className="h-4 w-4" /> {signedIn ? "Your account" : "Sign in"}
-              </Link>
-              <Link
-                href="/wishlist"
-                onClick={() => setOpen(false)}
-                aria-current={pathname === "/wishlist" ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-xl px-4 py-3 text-base tracking-tight transition-colors ${
-                  pathname === "/wishlist"
-                    ? "bg-flame/10 font-semibold text-flame-700"
-                    : "font-medium text-ink hover:bg-ink/[0.04]"
-                }`}
-              >
-                <Heart className="h-4 w-4" /> Wishlist{wishlistCount > 0 ? ` (${wishlistCount})` : ""}
-              </Link>
-              <Link href="/menu" onClick={() => setOpen(false)} className="btn-ink mt-1 w-full">
-                Order now <ArrowRight className="h-4 w-4" />
-              </Link>
+              <nav aria-label="Main">
+                <ul>
+                  {NAV.map((n, i) => (
+                    <m.li key={n.href} initial={reduce ? false : { y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5, delay: 0.05 + i * 0.045, ease: [0.22, 1, 0.36, 1] }}>
+                      <Link
+                        href={n.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={pathname === n.href ? "page" : undefined}
+                        className={`block rounded py-1.5 font-display text-[clamp(2.25rem,11vw,3.25rem)] font-semibold leading-[1.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-butter ${pathname === n.href ? "text-butter" : ""}`}
+                      >
+                        {n.label}
+                      </Link>
+                    </m.li>
+                  ))}
+                </ul>
+              </nav>
+              <div>
+                <div className="mb-5 flex flex-wrap gap-x-7 gap-y-1 font-semibold">
+                  <Link href="/account" onClick={() => setOpen(false)} className="py-2">{signedIn ? "Your account" : "Sign in"}</Link>
+                  <Link href="/wishlist" onClick={() => setOpen(false)} className="py-2">Wishlist{wishlistCount > 0 ? ` (${wishlistCount})` : ""}</Link>
+                  <a href="tel:+917905717007" className="py-2">Call us</a>
+                </div>
+                <Link href="/menu" onClick={() => setOpen(false)} className="btn-accent w-full justify-center !py-4 text-base">Order now</Link>
+              </div>
             </m.div>
           )}
         </AnimatePresence>
