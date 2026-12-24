@@ -30,7 +30,6 @@ export async function upsertVerifiedCustomer(input: {
   const set: Record<string, unknown> = {};
   if (input.channel === "phone" && email) set.contactEmail = email;
   if (input.channel === "email" && phone) set.contactPhone = phone;
-  if (input.name) set.name = input.name;
 
   const doc = await Customer.findOneAndUpdate(
     query,
@@ -40,6 +39,12 @@ export async function upsertVerifiedCustomer(input: {
     },
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
+  // Checkout asks for the delivery name, which on a gift is someone else's, so it
+  // only names an account that has no name yet. /account/profile changes it.
+  if (input.name && !doc.name) {
+    doc.name = input.name;
+    await doc.save();
+  }
   return doc as ICustomer;
 }
 

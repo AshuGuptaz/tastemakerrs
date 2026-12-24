@@ -122,6 +122,7 @@ export async function start() {
   });
   server.stdout?.on("data", (d) => (serverLog += d));
   server.stderr?.on("data", (d) => (serverLog += d));
+  if (process.env.API_TEST_LOG) { server.stdout?.pipe(process.stderr); server.stderr?.pipe(process.stderr); }
 
   const end = Date.now() + 90_000;
   while (Date.now() < end) {

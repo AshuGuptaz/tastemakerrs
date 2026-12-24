@@ -57,6 +57,27 @@ test("bad orders are refused with a 400", async () => {
   assert.equal((await c.post("/api/orders", "not json")).status, 400);
 });
 
+test("what the kitchen is told to make is exactly what was charged for", async () => {
+  const c = await h.signIn();
+  const custom = { base: null, flavor: "chocolate", weight: "1kg", shape: "round", eggless: false, message: "Hi" };
+  const place = (item: Record<string, unknown>) =>
+    c.post("/api/orders", h.orderBody(c.phone, { items: [{ name: "x", price: 1, qty: 1, ...item }] }));
+
+  // made-up sizes used to be charged as 500g, but still reach the kitchen as written
+  assert.equal((await place({ productId: "custom-1", custom: { ...custom, weight: "5kg" } })).status, 400);
+  assert.equal((await place({ productId: "custom-1", custom: { ...custom, shape: "castle" } })).status, 400);
+  // a ₹60 muffin is not a cake base
+  assert.equal((await place({ productId: "custom-1", custom: { ...custom, base: "vanilla-muffin" } })).status, 400);
+  // a normal cake can't carry instructions that were never paid for
+  const o = await getOrder((await place({ productId: "truffle", variant: "3 kg", custom: { ...custom, weight: "2kg" } })).body.id);
+  assert.equal(o.items[0].variant, undefined);
+  assert.equal(o.items[0].custom, undefined);
+  // the genuine article still works
+  const ok = await getOrder((await place({ productId: "custom-1", custom: { ...custom, price: 1 } })).body.id);
+  assert.equal(ok.items[0].price, 1170); // (600 + 50) × 1.8
+  assert.equal((ok.items[0].custom as any).price, 1170);
+});
+
 /* ── coupons ── */
 
 test("a first-order code works once per customer, even with a new email", async () => {
@@ -198,6 +219,38 @@ test("codes can't be spammed to one phone", async () => {
   assert.equal((await new h.Client().post("/api/otp/send", { phone })).status, 429);
 });
 
+test("if texts are failing, the code goes by email instead", async () => {
+  h.broken.sms = true;
+  const phone = h.newPhone(), email = `${phone}@test.local`;
+  const c = new h.Client();
+  const s = await c.post("/api/otp/send", { phone, email, name: "Ravi" });
+  assert.deepEqual(s.body.channels, { email: true, sms: false });
+  assert.equal((await c.post("/api/otp/verify", { otpId: s.body.otpId, code: h.lastCode(phone, email) })).body.ok, true);
+  assert.equal((await c.post("/api/orders", h.orderBody(phone, { address: h.address(phone, { email }) }))).status, 200);
+  // only the email was proven, so it can't be used to order as somebody else
+  assert.equal((await c.post("/api/orders", h.orderBody(phone))).status, 401);
+});
+
+test("if no code could be sent we say so, and they can try again at once", async () => {
+  h.broken.sms = h.broken.email = true;
+  const phone = h.newPhone(), email = `${phone}@test.local`;
+  const c = new h.Client();
+  const s = await c.post("/api/otp/send", { phone, email });
+  assert.equal(s.status, 502);
+  assert.ok(s.body.error);
+  h.broken.sms = h.broken.email = false;
+  assert.equal((await c.post("/api/otp/send", { phone, email })).status, 200);
+});
+
+test("signing in again doesn't rename the account", async () => {
+  const c = await h.signIn(undefined, { name: "Asha" });
+  await Customer.updateOne({ phone: c.phone }, { name: "Asha Rao" });
+  const { RateLimit } = await import("../../models/RateLimit");
+  await RateLimit.deleteOne({ _id: `otp-cd:phone:${c.phone}` });
+  await h.signIn(c.phone, { name: "Gift For Bob" });
+  assert.equal((await Customer.findOne({ phone: c.phone }))!.name, "Asha Rao");
+});
+
 /* ── accounts ── */
 
 test("account pages are private to their owner", async () => {
@@ -297,11 +350,17 @@ test("birthday reminders go out once a year", async () => {
   assert.equal((await new h.Client().get("/api/cron/reminders")).status, 401);
   const c = await h.signIn();
   const d = new Date(Date.now() + 3 * 86_400_000);
-  await c.post("/api/account/occasions", { label: "Mum's birthday", month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+  const saved = await c.post("/api/account/occasions", { label: "Mum's birthday", month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
   const texts = () => h.sent.sms.filter((m) => m.to === c.phone && /birthday/.test(m.body)).length;
-  assert.equal((await cron("/api/cron/reminders")).status, 200);
+  const run = await cron("/api/cron/reminders");
+  assert.deepEqual(run.body, { ok: true, scanned: 1, sent: 1 });
   await cron("/api/cron/reminders");
   assert.equal(texts(), 1);
+  // next year's text is word for word the same: it must really go out, not be replayed from Next's fetch cache
+  await Customer.updateOne({ phone: c.phone }, { $set: { "occasions.0.lastRemindedYear": 2000 } });
+  await cron("/api/cron/reminders");
+  assert.equal(texts(), 2);
 });
 
 test("one cart reminder, with trusted prices, and unsubscribe works", async () => {
