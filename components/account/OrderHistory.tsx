@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { RotateCcw, Package, ExternalLink, FileText } from "lucide-react";
 import toast from "react-hot-toast";
 import { useCart } from "@/context/CartContext";
 import { PRODUCTS } from "@/lib/products";
+import { orderPhoto } from "@/lib/order-photo";
 import { priceCustomCake, customCakeName, type CustomCakeSpec } from "@/lib/custom-cake";
 import { formatINR } from "@/lib/format";
 import { STATUS_META, isCancelledLike } from "@/lib/order-status";
@@ -107,67 +108,43 @@ export default function OrderHistory() {
 
   if (orders.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-line bg-cream-50/50 px-6 py-10 text-center">
-        <Package className="mx-auto h-8 w-8 text-ink-mut/50" />
-        <p className="mt-3 text-ink-mut">No orders yet. Your first cake is waiting.</p>
-        <Link href="/menu" className="btn-accent mt-4">Browse the menu →</Link>
-      </div>
+      <>
+        <p className="t-lead">No orders yet. Your first cake is waiting.</p>
+        <Link href="/menu" className="btn-accent mt-6">Browse the menu</Link>
+      </>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <ul className="border-t border-cocoa/15">
       {orders.map((o) => {
-        const meta = STATUS_META[o.status];
+        const photo = orderPhoto(o.items);
+        const link = "focus-ring rounded py-2 font-semibold text-cocoa underline decoration-butter decoration-2 underline-offset-4 hover:decoration-cocoa";
         return (
-          <div key={o.id} className="rounded-2xl border border-line bg-white p-5 shadow-e1">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-display text-lg font-semibold text-ink">#{o.id.slice(-8).toUpperCase()}</span>
-                  <span
-                    className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${
-                      isCancelledLike(o.status) ? "bg-red-50 text-red-600" : "bg-flame/10 text-flame-700"
-                    }`}
-                  >
-                    {meta.emoji} {meta.label}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-ink-mut">
-                  {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                </p>
+          <li key={o.id} className="flex gap-4 border-b border-cocoa/15 py-6 md:gap-7">
+            <div className="relative aspect-[4/5] w-24 shrink-0 self-start overflow-hidden rounded-2xl md:w-32">
+              <Image src={photo.src} alt="" fill sizes="128px" className="object-cover" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="font-display text-xl font-semibold leading-tight text-cocoa sm:flex sm:justify-between sm:gap-6 md:text-2xl">
+                <h3 className="line-clamp-2">{o.items.map((i) => `${i.name}${i.qty > 1 ? ` × ${i.qty}` : ""}`).join(", ")}</h3>
+                <p className="mt-1 sm:mt-0">{formatINR(o.total)}</p>
               </div>
-              <div className="text-right">
-                <div className="font-display text-lg font-semibold text-ink">{formatINR(o.total)}</div>
-                <div className="text-xs text-ink-mut">{o.items.reduce((s, i) => s + i.qty, 0)} item(s)</div>
+              <p className="mt-2 text-sm text-ink-mut">
+                <span className={`font-semibold ${isCancelledLike(o.status) ? "text-red-700" : "text-ink"}`}>{STATUS_META[o.status].label}</span>
+                {" · "}
+                {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                {" · #"}{o.id.slice(-8).toUpperCase()}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+                <button onClick={() => reorder(o)} className={link}>Order again</button>
+                {!isCancelledLike(o.status) && o.status !== "pending" && <Link href={`/track/${o.id}`} className={link}>Track</Link>}
+                {o.paymentStatus === "paid" && <Link href={`/invoice/${o.id}`} className={link}>Invoice</Link>}
               </div>
             </div>
-
-            <p className="mt-3 line-clamp-1 text-sm text-ink-soft">
-              {o.items.map((i) => `${i.name}${i.qty > 1 ? ` ×${i.qty}` : ""}`).join(", ")}
-            </p>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button onClick={() => reorder(o)} className="btn-line group text-sm">
-                <RotateCcw className="h-4 w-4 transition-transform group-hover:-rotate-45" />
-                Reorder
-              </button>
-              {!isCancelledLike(o.status) && o.status !== "pending" && (
-                <Link href={`/track/${o.id}`} className="btn-line text-sm">
-                  <ExternalLink className="h-4 w-4" />
-                  Track order
-                </Link>
-              )}
-              {o.paymentStatus === "paid" && (
-                <Link href={`/invoice/${o.id}`} className="btn-line text-sm">
-                  <FileText className="h-4 w-4" />
-                  Invoice
-                </Link>
-              )}
-            </div>
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

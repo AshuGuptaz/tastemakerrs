@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import { CalendarHeart, Plus, Trash2, Bell } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import type { OccasionDTO } from "@/lib/account-serialize";
 
@@ -63,25 +63,20 @@ export default function OccasionsManager({ occasions, onChanged }: { occasions: 
       )}
 
       {occasions.map((o) => (
-        <div key={o._id} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-white p-4">
-          <div className="flex gap-3">
-            <CalendarHeart className="mt-0.5 h-4 w-4 shrink-0 text-flame" />
-            <div>
+        <div key={o._id} className="flex items-start justify-between gap-3 border-b border-cocoa/15 pb-4">
+          <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-ink">{o.label}</span>
+                <span className="font-semibold text-ink">{o.label}</span>
                 {o.remind && (
-                  <span className="flex items-center gap-1 rounded-pill bg-flame/10 px-2 py-0.5 text-[0.65rem] font-semibold text-flame-700">
-                    <Bell className="h-2.5 w-2.5" /> Reminder on
-                  </span>
+                  <span className="text-sm text-ink-mut">Reminder on</span>
                 )}
               </div>
               <p className="mt-0.5 text-sm text-ink-mut">
                 {MONTHS[(o.month ?? 1) - 1]} {o.day}
                 {o.recipientName ? ` · ${o.recipientName}` : ""}
               </p>
-            </div>
           </div>
-          <button onClick={() => remove(o._id)} aria-label="Remove occasion" className="text-ink-mut transition-colors hover:text-red-500">
+          <button onClick={() => remove(o._id)} aria-label="Remove occasion" className="focus-ring -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-pill text-ink-mut transition-colors hover:text-red-700">
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
@@ -90,18 +85,18 @@ export default function OccasionsManager({ occasions, onChanged }: { occasions: 
       <AnimatePresence initial={false}>
         {adding && (
           <m.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-            <div className="rounded-2xl border border-line bg-cream-50/60 p-4">
+            <div className="p-1">
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <input
                   value={form.label}
                   onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
                   placeholder="e.g. Mom's birthday"
-                  className="rounded-xl border border-line bg-cream-50 px-3.5 py-2.5 text-sm text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20 sm:col-span-2"
+                  className="rounded-2xl border border-line bg-surface px-4 py-3 text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20 sm:col-span-2"
                 />
                 <select
                   value={form.type}
                   onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as typeof f.type }))}
-                  className="rounded-xl border border-line bg-cream-50 px-3.5 py-2.5 text-sm text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20"
+                  className="rounded-2xl border border-line bg-surface px-4 py-3 text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20"
                 >
                   {TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
                 </select>
@@ -109,13 +104,13 @@ export default function OccasionsManager({ occasions, onChanged }: { occasions: 
                   type="date"
                   value={form.date}
                   onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-                  className="rounded-xl border border-line bg-cream-50 px-3.5 py-2.5 text-sm text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20"
+                  className="rounded-2xl border border-line bg-surface px-4 py-3 text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20"
                 />
                 <input
                   value={form.recipientName}
                   onChange={(e) => setForm((f) => ({ ...f, recipientName: e.target.value }))}
                   placeholder="Whose occasion? (optional)"
-                  className="rounded-xl border border-line bg-cream-50 px-3.5 py-2.5 text-sm text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20 sm:col-span-2"
+                  className="rounded-2xl border border-line bg-surface px-4 py-3 text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20 sm:col-span-2"
                 />
               </div>
               <p className="mt-2 text-xs text-ink-mut">We only use the day &amp; month. Reminders repeat every year.</p>

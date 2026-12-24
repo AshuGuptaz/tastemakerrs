@@ -53,10 +53,9 @@ export default function AccountPage() {
   return (
     <div className="container-x py-10 md:py-14">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="t-eyebrow text-flame">Your account</p>
-          <div className="mt-1 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             {editingName ? (
               <div className="flex items-center gap-2">
                 <input
@@ -71,18 +70,18 @@ export default function AccountPage() {
               </div>
             ) : (
               <>
-                <h1 className="font-display text-3xl font-semibold tracking-tighter2 text-ink md:text-4xl">Hi, {greeting} 👋</h1>
+                <h1 className="font-display text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-none text-cocoa">Hi, {greeting}.</h1>
                 <button
                   onClick={() => { setNameDraft(customer.name); setEditingName(true); }}
                   aria-label="Edit name"
-                  className="text-ink-mut transition-colors hover:text-flame"
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-pill text-ink-mut transition-colors hover:text-flame"
                 >
                   <Pencil className="h-4 w-4" />
                 </button>
               </>
             )}
           </div>
-          <p className="mt-1 text-sm text-ink-mut">
+          <p className="mt-3 text-ink-mut">
             {customer.phone && <span>{customer.phone}</span>}
             {customer.phone && customer.email && <span> · </span>}
             {customer.email && <span>{customer.email}</span>}
@@ -93,23 +92,20 @@ export default function AccountPage() {
         </button>
       </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-12 grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
         <section>
-          <h2 className="t-h3 mb-4">Order history</h2>
+          <h2 className="mb-5 font-display text-2xl font-semibold text-cocoa md:text-3xl">Your orders</h2>
           <OrderHistory />
         </section>
 
-        <div className="space-y-10">
+        <div className="space-y-14">
           <section>
-            <h2 className="t-h3 mb-4">Saved addresses</h2>
+            <h2 className="mb-5 font-display text-2xl font-semibold text-cocoa md:text-3xl">Saved addresses</h2>
             <AddressBook addresses={customer.addresses} onChanged={refresh} />
           </section>
 
           <section>
-            <div className="mb-4 flex items-center gap-2">
-              <h2 className="t-h3">Occasions</h2>
-              <span className="rounded-pill bg-flame/10 px-2.5 py-0.5 text-xs font-semibold text-flame-700">We&apos;ll remind you</span>
-            </div>
+            <h2 className="mb-5 font-display text-2xl font-semibold text-cocoa md:text-3xl">Dates to remember</h2>
             <OccasionsManager occasions={customer.occasions} onChanged={refresh} />
           </section>
         </div>

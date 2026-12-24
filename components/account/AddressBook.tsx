@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import { MapPin, Plus, Trash2, Star } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import type { AddressDTO } from "@/lib/account-serialize";
 
@@ -55,7 +55,7 @@ export default function AddressBook({ addresses, onChanged }: { addresses: Addre
       value={form[key] as string}
       onChange={(e) => setForm((f) => ({ ...f, [key]: key === "phone" ? e.target.value.replace(/\D/g, "").slice(0, 10) : e.target.value }))}
       placeholder={placeholder}
-      className={`rounded-xl border border-line bg-cream-50 px-3.5 py-2.5 text-sm text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20 ${extra ?? ""}`}
+      className={`rounded-2xl border border-line bg-surface px-4 py-3 text-ink focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/20 ${extra ?? ""}`}
     />
   );
 
@@ -66,23 +66,18 @@ export default function AddressBook({ addresses, onChanged }: { addresses: Addre
       )}
 
       {addresses.map((a) => (
-        <div key={a._id} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-white p-4">
-          <div className="flex gap-3">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-flame" />
-            <div>
+        <div key={a._id} className="flex items-start justify-between gap-3 border-b border-cocoa/15 pb-4">
+          <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-ink">{a.label || "Address"}</span>
+                <span className="font-semibold text-ink">{a.label || "Address"}</span>
                 {a.isDefault && (
-                  <span className="flex items-center gap-1 rounded-pill bg-flame/10 px-2 py-0.5 text-[0.65rem] font-semibold text-flame-700">
-                    <Star className="h-2.5 w-2.5 fill-current" /> Default
-                  </span>
+                  <span className="text-sm text-ink-mut">Default</span>
                 )}
               </div>
               <p className="mt-0.5 text-sm text-ink-soft">{a.name} · {a.phone}</p>
               <p className="text-sm text-ink-mut">{a.street}, {a.city}, {a.state} {a.pincode}</p>
-            </div>
           </div>
-          <button onClick={() => remove(a._id)} aria-label="Remove address" className="text-ink-mut transition-colors hover:text-red-500">
+          <button onClick={() => remove(a._id)} aria-label="Remove address" className="focus-ring -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-pill text-ink-mut transition-colors hover:text-red-700">
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
@@ -96,7 +91,7 @@ export default function AddressBook({ addresses, onChanged }: { addresses: Addre
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="rounded-2xl border border-line bg-cream-50/60 p-4">
+            <div className="p-1">
               <div className="grid grid-cols-2 gap-2.5">
                 {field("label", "Label (Home / Office)")}
                 {field("name", "Recipient name")}
