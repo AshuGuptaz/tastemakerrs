@@ -37,7 +37,7 @@ Coupons are DATABASE-backed (`models/Coupon.ts`, managed at `/admin/coupons`, `/
 `/api/orders` reprices every item from `lib/products.ts` PRODUCTS catalog. Client-sent `price`/`total` are ignored. Non-catalog items need a `custom` payload or are rejected.
 
 ### Payment flow
-Razorpay: `/api/razorpay/create-order` (loads total from DB) → Razorpay modal → `/api/razorpay/verify` (client-side, HMAC check) AND `/api/razorpay/webhook` (server-to-server, independent of the browser — catches the case where the customer closes the tab right after paying). Both idempotent via `findOneAndUpdate { paymentStatus: { $in: ["unpaid", "failed"] } }` — deliberately not `{ $ne: "paid" }`, which would also match `"refunded"` and let a redelivered webhook resurrect a refund.
+Razorpay: `/api/razorpay/create-order` (loads total from DB) → Razorpay modal → `/api/razorpay/verify` (client-side, HMAC check) AND `/api/razorpay/webhook` (server-to-server, independent of the browser — catches the case where the customer closes the tab right after paying). Both idempotent via `findOneAndUpdate { paymentStatus: { $in: ["unpaid", "failed"] } }` — deliberately not `{ $ne: "paid" }`, which would also match `"refunded"` and let a redelivered webhook resurrect a refund. All paid/refunded transitions go through `lib/order-payment.ts` (`recordPayment`, `recordRefund`): history, confirmation retry, double-payment and paid-after-cancel alerts live there; never write `paymentStatus` in a route.
 Stripe: `/api/stripe/create-checkout` → redirect → `/api/stripe/webhook` (same idempotency rule as above)
 
 ### Admin JWT
@@ -56,7 +56,7 @@ Accounts reuse the OTP infra — there are NO passwords. `/api/otp/verify` upser
 `lib/gst.ts` is the pure, integer-paise source of truth (`buildInvoice`, `gstConfig`, `invoiceNumber`; tests in `tests/gst.test.ts`). Prices are TAX-INCLUSIVE: tax is backed out of what was paid, the coupon discount is allocated across item lines pro rata, delivery is a taxed line, and the invoice grand total always equals `Order.total`. `/invoice/[id]` (server page, print → PDF) is viewable only by admin, the owning customer session, or a matching checkout token, and only for `paid` orders (else 404). Invoice numbers are derived from the order id (`TTM/FY/XXXXXX`), NOT a gapless counter — swap in a counter collection if your CA requires strictly consecutive numbers.
 
 ### Live order tracking
-`Order.statusHistory` records each transition. `updateOrderStatus` (`lib/order-status-update.ts`) is the ONLY path that should change status — it appends history and notifies the customer (email/SMS with a tracking link) for customer-facing transitions. Admin advances status via the dropdown on `/admin/orders` (`PATCH /api/admin/orders/:id`). `/track/:id` is a public capability link (`/api/track/:id` returns ONLY non-sensitive fields — no email/phone/address/totals; unpaid orders 404). `lib/order-status.ts` holds shared `STATUS_META`/`TRACK_STEPS`.
+`Order.statusHistory` records each transition. `updateOrderStatus` (`lib/order-status-update.ts`) is the ONLY path (besides `lib/order-payment.ts` for paid/refunded) that should change status — it appends history and notifies the customer (email/SMS with a tracking link) for customer-facing transitions. Admin advances status via the dropdown on `/admin/orders` (`PATCH /api/admin/orders/:id`). `/track/:id` is a public capability link (`/api/track/:id` returns ONLY non-sensitive fields — no email/phone/address/totals; unpaid orders 404). `lib/order-status.ts` holds shared `STATUS_META`/`TRACK_STEPS`.
 
 ### Occasion reminders (cron)
 Customers save birthdays/anniversaries (`Customer.occasions`, month+day). `/api/cron/reminders` (daily Vercel Cron, `vercel.json`, protected by `CRON_SECRET`) emails/SMSes ~7 days before; `lastRemindedYear` guarantees at-most-once-per-year even on a daily schedule, and it only marks reminded when a channel actually delivered.
@@ -69,7 +69,7 @@ Customers save birthdays/anniversaries (`Customer.occasions`, month+day). `/api/
 | `OTP_JWT_SECRET` | Yes | MUST differ from ADMIN_JWT_SECRET; otp/send returns 500 without it |
 | `RAZORPAY_KEY_ID` | Yes | Live key (`rzp_live_...`) |
 | `RAZORPAY_KEY_SECRET` | Yes | Live secret |
-| `RAZORPAY_WEBHOOK_SECRET` | Yes | Separate secret from Razorpay Dashboard → Settings → Webhooks (URL: `/api/razorpay/webhook`, events: `payment.captured`, `payment.failed`, `payment.refunded`); `/api/razorpay/webhook` 400s without it |
+| `RAZORPAY_WEBHOOK_SECRET` | Yes | Separate secret from Razorpay Dashboard → Settings → Webhooks (URL: `/api/razorpay/webhook`, events: `payment.captured`, `payment.failed`, `refund.processed`; Razorpay has no `payment.refunded` event); `/api/razorpay/webhook` 400s without it |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Yes | Same as KEY_ID, needed by browser widget |
 | `RESEND_API_KEY` | For email OTP/confirmations | |
 | `FAST2SMS_API_KEY` | For SMS OTP | Needs ₹100 top-up before API works |

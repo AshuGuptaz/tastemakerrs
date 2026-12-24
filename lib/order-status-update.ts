@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/mongodb";
-import { Order, type OrderStatus } from "@/models/Order";
+import { Order, type IOrder, type OrderStatus } from "@/models/Order";
+import type { Types } from "mongoose";
 import { STATUS_META } from "@/lib/order-status";
 import {
   emailConfigured,
@@ -17,6 +18,31 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thetastemakerr
 // by the order confirmation, and "pending" isn't meaningful to notify about.
 const FULFILMENT: OrderStatus[] = ["in_kitchen", "out_for_delivery", "delivered"];
 const NOTIFY_ON: OrderStatus[] = ["in_kitchen", "out_for_delivery", "delivered", "cancelled", "refunded"];
+
+/** Email/SMS the customer about a status, with a tracking link. Best-effort: never throws. */
+export async function notifyStatus(order: Pick<IOrder, "address"> & { _id: Types.ObjectId }, status: OrderStatus) {
+  if (!NOTIFY_ON.includes(status)) return;
+  const orderId = order._id.toString();
+  try {
+    const meta = STATUS_META[status];
+    const a = order.address || {};
+    const trackUrl = `${SITE_URL}/track/${orderId}`;
+    await Promise.all([
+      emailConfigured() && a.email
+        ? sendEmail({
+            to: a.email,
+            subject: `${meta.emoji} ${meta.label} — order #${orderId.slice(-8).toUpperCase()}`,
+            html: orderStatusEmailTemplate({ id: orderId, name: a.name || "there", label: meta.label, blurb: meta.blurb, emoji: meta.emoji, trackUrl }),
+          })
+        : Promise.resolve(null),
+      smsConfigured() && a.phone
+        ? sendSMS({ to: a.phone, body: orderStatusSmsTemplate({ id: orderId, emoji: meta.emoji, label: meta.label, trackUrl }) })
+        : Promise.resolve(null),
+    ]);
+  } catch (e) {
+    logError("order-status-update:notify", e, { orderId, status });
+  }
+}
 
 /**
  * Move an order to a new status: records the transition on statusHistory and,
@@ -43,27 +69,6 @@ export async function updateOrderStatus(
   order.statusHistory = [...(order.statusHistory ?? []), { status, at: new Date() }];
   await order.save();
 
-  if (NOTIFY_ON.includes(status)) {
-    try {
-      const meta = STATUS_META[status];
-      const a = order.address || {};
-      const trackUrl = `${SITE_URL}/track/${orderId}`;
-      await Promise.all([
-        emailConfigured() && a.email
-          ? sendEmail({
-              to: a.email,
-              subject: `${meta.emoji} ${meta.label} — order #${orderId.slice(-8).toUpperCase()}`,
-              html: orderStatusEmailTemplate({ id: orderId, name: a.name || "there", label: meta.label, blurb: meta.blurb, emoji: meta.emoji, trackUrl }),
-            })
-          : Promise.resolve(null),
-        smsConfigured() && a.phone
-          ? sendSMS({ to: a.phone, body: orderStatusSmsTemplate({ id: orderId, emoji: meta.emoji, label: meta.label, trackUrl }) })
-          : Promise.resolve(null),
-      ]);
-    } catch (e) {
-      logError("order-status-update:notify", e, { orderId, status });
-    }
-  }
-
+  await notifyStatus(order, status);
   return { ok: true };
 }

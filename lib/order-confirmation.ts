@@ -24,7 +24,7 @@ export async function sendOrderConfirmation(orderId: string) {
     // absent will get the document back and proceed. Concurrent webhook retries
     // see null and return immediately, preventing duplicate notifications.
     const order = await Order.findOneAndUpdate(
-      { _id: orderId, confirmationSentAt: { $exists: false } },
+      { _id: orderId, paymentStatus: "paid", status: { $nin: ["cancelled", "refunded"] }, confirmationSentAt: { $exists: false } },
       { $set: { confirmationSentAt: new Date() } },
       { new: true }
     );
@@ -62,10 +62,13 @@ export async function sendOrderConfirmation(orderId: string) {
     // than rejecting, so a bare try/catch here never actually saw a failed
     // delivery — confirmationSentAt was already committed above, silently
     // and permanently marking a confirmation "sent" when it never went out.
-    const failed = (r: unknown) => !!r && typeof r === "object" && "ok" in r && (r as { ok: boolean }).ok === false;
-    if (failed(emailRes) || failed(smsRes)) {
-      // Un-claim so this stays retry-eligible instead of permanently lost.
-      await Order.updateOne({ _id: orderId }, { $unset: { confirmationSentAt: "" } });
+    const outcome = (r: unknown) => (r && typeof r === "object" && "ok" in r ? (r as { ok: boolean }).ok : null);
+    const results = [outcome(emailRes), outcome(smsRes)];
+    if (results.includes(false)) {
+      // Un-claim only if NOTHING got through: the next report of this payment
+      // (lib/order-payment) then retries, without re-emailing someone whose
+      // email arrived but whose SMS didn't.
+      if (!results.includes(true)) await Order.updateOne({ _id: orderId }, { $unset: { confirmationSentAt: "" } });
       logError("order-confirmation", new Error("delivery failed"), { orderId, emailRes, smsRes });
     }
   } catch (e) {

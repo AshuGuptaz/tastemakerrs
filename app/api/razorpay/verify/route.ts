@@ -2,10 +2,9 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/mongodb";
-import { Order } from "@/models/Order";
-import { sendOrderConfirmation } from "@/lib/order-confirmation";
+import { recordPayment } from "@/lib/order-payment";
 import { logError } from "@/lib/logger";
-import { matchRazorpayOrderId, hasRazorpayOrderId } from "@/lib/razorpay-order";
+import { matchRazorpayOrderId } from "@/lib/razorpay-order";
 
 /**
  * POST /api/razorpay/verify
@@ -54,33 +53,16 @@ export async function POST(req: Request) {
 
     await connectDB();
 
-    // Single atomic transition: cross-check that razorpay_order_id matches the
-    // one we created for this DB order (prevents reusing a valid signature from
-    // a different/cheaper Razorpay order) AND that the order hasn't already been
-    // paid. `{ $in: ["unpaid", "failed"] }` — deliberately not `{ $ne: "paid" }`,
-    // which would also match "refunded" — the signature triple is client-visible
-    // and long-lived (HMAC never expires), so without this a replayed verify
-    // payload could revert a refunded order back to "paid" (the same bug already
-    // fixed on both webhook handlers).
-    const updated = await Order.findOneAndUpdate(
-      // matchRazorpayOrderId: the current id OR an earlier retry's id (a late UPI payment on an older attempt).
-      { _id: orderId, ...matchRazorpayOrderId(razorpay_order_id), paymentStatus: { $in: ["unpaid", "failed"] } },
-      { paymentStatus: "paid", status: "paid", razorpayPaymentId: razorpay_payment_id },
-      { new: true }
+    // Cross-check that razorpay_order_id belongs to THIS order (a valid signature
+    // from a different, cheaper Razorpay order must not pay for it). The match
+    // accepts earlier attempts too: a late UPI payment can land on an older one.
+    const result = await recordPayment(
+      { _id: orderId, ...matchRazorpayOrderId(razorpay_order_id) },
+      { razorpayPaymentId: razorpay_payment_id }
     );
-
-    if (!updated) {
-      // Either the order/id didn't match, or it was already paid. Distinguish so
-      // a genuine double-submit of an already-paid order still reports success
-      // (the client polls this), while a mismatch is rejected.
-      const existing = await Order.findById(orderId);
-      if (existing && hasRazorpayOrderId(existing, razorpay_order_id) && existing.paymentStatus === "paid") {
-        return NextResponse.json({ ok: true });
-      }
+    if (result !== "paid") {
       return NextResponse.json({ ok: false, error: "Invalid request" }, { status: 400 });
     }
-
-    await sendOrderConfirmation(orderId);
 
     return NextResponse.json({ ok: true });
   } catch (e: unknown) {

@@ -34,11 +34,3 @@ export function decideRazorpayOrder(existing: RpOrderLite | null, amountPaise: n
 export const matchRazorpayOrderId = (rpOrderId: string) => ({
   $or: [{ razorpayOrderId: rpOrderId }, { razorpayOrderIds: rpOrderId }],
 });
-
-/** True if `rpOrderId` is the order's current id or one of its earlier attempts. */
-export function hasRazorpayOrderId(
-  order: { razorpayOrderId?: string | null; razorpayOrderIds?: string[] | null },
-  rpOrderId: string
-): boolean {
-  return order.razorpayOrderId === rpOrderId || !!order.razorpayOrderIds?.includes(rpOrderId);
-}

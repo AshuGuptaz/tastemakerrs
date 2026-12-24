@@ -12,6 +12,14 @@ after(h.stop);
 beforeEach(() => { h.broken.email = h.broken.sms = h.broken.razorpay = false; });
 
 const truffle = getBySlug("truffle")!;
+/** Sign in while providers work, then let the caller's outage resume. */
+async function signInWhileUp() {
+  const was = { ...h.broken };
+  h.broken.email = h.broken.sms = false;
+  const c = await h.signIn();
+  Object.assign(h.broken, was);
+  return c;
+}
 const getOrder = async (id: string) => (await Order.findById(id).lean())!;
 
 /* ── orders ── */
@@ -113,6 +121,47 @@ test("retrying a payment reuses the same Razorpay order", async () => {
   assert.equal(await h.startPayment(c, id), await h.startPayment(c, id));
 });
 
+test("a refund in Razorpay marks the order refunded, records when, and tells the customer", async () => {
+  const { c, id, total, paymentId } = await h.paidOrder();
+  const refund = (amount: number) => h.razorpayWebhook("refund.processed", {
+    refund: { entity: { id: "rfnd_1", payment_id: paymentId, amount, status: "processed" } },
+    payment: { entity: { id: paymentId, amount: total * 100, amount_refunded: amount, refund_status: amount < total * 100 ? "partial" : "full" } },
+  });
+  await refund(5000);
+  assert.equal((await getOrder(id)).paymentStatus, "paid"); // a goodwill refund keeps the order going
+  await refund(total * 100);
+  await refund(total * 100);
+  const o = await getOrder(id);
+  assert.equal(o.paymentStatus, "refunded");
+  assert.equal(o.status, "refunded");
+  assert.deepEqual(o.statusHistory!.map((s) => s.status), ["paid", "refunded"]);
+  assert.equal(h.sent.mail.filter((m) => m.to === `c${c.phone}@test.local` && /Refunded/.test(m.subject)).length, 1);
+});
+
+test("a payment that lands on a cancelled order is recorded but doesn't revive it", async () => {
+  const { c, id } = await h.placeOrder();
+  const rp = await h.startPayment(c, id);
+  await (await h.adminClient()).patch(`/api/admin/orders/${id}`, { status: "cancelled" });
+  await h.razorpayWebhook("payment.captured", { payment: { entity: { id: h.newPaymentId(), order_id: rp } } });
+  const o = await getOrder(id);
+  assert.equal(o.paymentStatus, "paid");
+  assert.equal(o.status, "cancelled");
+  assert.equal(h.sent.mail.filter((m) => m.to === `c${c.phone}@test.local` && /is confirmed/.test(m.subject)).length, 0);
+});
+
+test("a confirmation that failed to send goes out on the next webhook, and only once", async () => {
+  h.broken.email = h.broken.sms = true;
+  const { c, id, rzpOrderId, paymentId } = await h.paidOrder({}, await signInWhileUp());
+  const got = () => h.sent.mail.filter((m) => m.to === `c${c.phone}@test.local` && /is confirmed/.test(m.subject)).length;
+  assert.equal(got(), 0);
+  h.broken.email = false; // texts still failing
+  const hook = () => h.razorpayWebhook("payment.captured", { payment: { entity: { id: paymentId, order_id: rzpOrderId } } });
+  await hook();
+  await hook();
+  assert.equal(got(), 1);
+  assert.equal((await getOrder(id)).paymentStatus, "paid");
+});
+
 /* ── Stripe ── */
 
 test("Stripe: paid, refunded, and a replay can't undo the refund", async () => {
@@ -178,10 +227,10 @@ test("addresses: the first is default, and deleting it promotes another", async 
 /* ── tracking ── */
 
 test("tracking shows progress but no private details", async () => {
-  const { id } = await h.paidOrder();
+  const { c, id } = await h.paidOrder();
   const r = await new h.Client().get(`/api/track/${id}`);
   assert.equal(r.status, 200);
-  assert.doesNotMatch(JSON.stringify(r.body), /Hazratganj|test\.local|9\d{9}|total|Rao/);
+  assert.doesNotMatch(JSON.stringify(r.body), new RegExp(`Hazratganj|test\\.local|${c.phone}|total|Rao`));
   const unpaid = await h.placeOrder();
   assert.equal((await new h.Client().get(`/api/track/${unpaid.id}`)).status, 404);
 });

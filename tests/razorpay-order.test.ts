@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decideRazorpayOrder, hasRazorpayOrderId, matchRazorpayOrderId } from "../lib/razorpay-order";
+import { decideRazorpayOrder, matchRazorpayOrderId } from "../lib/razorpay-order";
 
 test("no previous Razorpay order → create", () => assert.equal(decideRazorpayOrder(null, 72900), "create"));
 
@@ -21,12 +21,5 @@ test("already paid on Razorpay's side → never create another (would invite a d
 test("unknown/other status → create", () => assert.equal(decideRazorpayOrder({ id: "o1", status: "expired", amount: 72900 }, 72900), "create"));
 
 test("matches current id OR any earlier attempt (the late-UPI case)", () => {
-  const order = { razorpayOrderId: "new", razorpayOrderIds: ["old", "new"] };
-  assert.equal(hasRazorpayOrderId(order, "new"), true);
-  assert.equal(hasRazorpayOrderId(order, "old"), true);
-  assert.equal(hasRazorpayOrderId(order, "other"), false);
-  // legacy orders created before this change only have the single field
-  assert.equal(hasRazorpayOrderId({ razorpayOrderId: "legacy" }, "legacy"), true);
-  assert.equal(hasRazorpayOrderId({}, "x"), false);
   assert.deepEqual(matchRazorpayOrderId("x"), { $or: [{ razorpayOrderId: "x" }, { razorpayOrderIds: "x" }] });
 });

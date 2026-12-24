@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
+import mongoose from "mongoose";
 import { getStripe } from "@/lib/stripe";
 import { connectDB } from "@/lib/mongodb";
-import { Order } from "@/models/Order";
-import { sendOrderConfirmation } from "@/lib/order-confirmation";
+import { recordPayment, recordRefund } from "@/lib/order-payment";
 import { logError, logWarn } from "@/lib/logger";
 
 export const runtime = "nodejs";
@@ -50,26 +50,15 @@ export async function POST(req: Request) {
         // funds clear; guard against marking as paid prematurely.
         if (s.payment_status !== "paid") break;
         const orderId = s.metadata?.orderId;
-        if (orderId) {
-          // Idempotent: only a pre-paid order matches, so a replayed webhook
-          // won't re-trigger confirmation side-effects. Matching on
-          // `{ $ne: "paid" }` would also match "refunded" — a redelivered
-          // checkout.session.completed (Stripe's delivery is at-least-once;
-          // a dashboard "Resend" hits this too) arriving AFTER a refund would
-          // then flip the order straight back to "paid", erasing the refund.
-          const updated = await Order.findOneAndUpdate(
-            { _id: orderId, paymentStatus: { $in: ["unpaid", "failed"] } },
-            { paymentStatus: "paid", status: "paid", paymentIntentId: s.payment_intent as string },
-            { new: true }
-          );
-          if (updated) await sendOrderConfirmation(orderId);
-          else if (!(await Order.exists({ _id: orderId }))) {
+        if (orderId && mongoose.isValidObjectId(orderId)) {
+          const result = await recordPayment({ _id: orderId }, { paymentIntentId: s.payment_intent as string });
+          if (result === "none") {
             logError("stripe/webhook", new Error("checkout.session.completed matches no order — reconcile or refund"), {
               orderId, paymentIntent: s.payment_intent,
             });
           }
         } else {
-          logError("stripe/webhook", new Error("paid checkout session has no orderId metadata — reconcile or refund"), {
+          logError("stripe/webhook", new Error("paid checkout session has no valid orderId metadata — reconcile or refund"), {
             sessionId: s.id, paymentIntent: s.payment_intent,
           });
         }
@@ -84,12 +73,7 @@ export async function POST(req: Request) {
         // (e.g. ₹100 goodwill on a ₹2000 order) must not drop the whole order out
         // of fulfillment — the customer still paid the balance.
         const fullyRefunded = c.refunded === true || (c.amount_refunded ?? 0) >= (c.amount ?? 0);
-        if (piId && fullyRefunded) {
-          await Order.findOneAndUpdate(
-            { paymentIntentId: piId, paymentStatus: { $ne: "refunded" } },
-            { paymentStatus: "refunded", status: "refunded" }
-          );
-        }
+        if (piId && fullyRefunded) await recordRefund({ paymentIntentId: piId });
         break;
       }
     }

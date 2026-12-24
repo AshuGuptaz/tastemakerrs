@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { connectDB } from "@/lib/mongodb";
 import { Order } from "@/models/Order";
-import { sendOrderConfirmation } from "@/lib/order-confirmation";
+import { recordPayment, recordRefund } from "@/lib/order-payment";
 import { logError, logWarn } from "@/lib/logger";
 import { matchRazorpayOrderId } from "@/lib/razorpay-order";
 
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 /**
  * POST /api/razorpay/webhook
  * Wire this URL in Razorpay Dashboard → Settings → Webhooks.
- * Subscribe to: payment.captured, payment.failed, payment.refunded.
+ * Subscribe to: payment.captured, payment.failed, refund.processed.
  *
  * Server-to-server confirmation, independent of the customer's browser.
  * Without this, a payment only gets marked "paid" if the customer's tab
@@ -72,21 +72,10 @@ export async function POST(req: Request) {
         const razorpayOrderId = payment?.order_id;
         const razorpayPaymentId = payment?.id;
         if (razorpayOrderId && razorpayPaymentId) {
-          // Idempotent: only a pre-paid order matches, so a redelivered webhook
-          // (Razorpay retries on non-2xx, same as Stripe) can't re-trigger
-          // confirmation side-effects or resurrect a refunded order back to
-          // "paid" — the exact bug already fixed on the Stripe side.
-          const updated = await Order.findOneAndUpdate(
-            // ANY attempt's Razorpay order id: money collected on an older retry must still mark the order paid.
-            { ...matchRazorpayOrderId(razorpayOrderId), paymentStatus: { $in: ["unpaid", "failed"] } },
-            { paymentStatus: "paid", status: "paid", razorpayPaymentId },
-            { new: true }
-          );
-          if (updated) await sendOrderConfirmation(updated._id.toString());
-          else if (!(await Order.exists(matchRazorpayOrderId(razorpayOrderId)))) {
-            // Money was captured but no order carries this Razorpay order id — the one
-            // case that needs a human (reconcile/refund). "Already paid" is the benign
-            // no-op and is NOT reported.
+          // Match ANY attempt's Razorpay order id: money collected on an older retry must still count.
+          const result = await recordPayment(matchRazorpayOrderId(razorpayOrderId), { razorpayPaymentId });
+          if (result === "none") {
+            // Money was captured but no order carries this id: needs a human.
             logError("razorpay/webhook", new Error("payment.captured matches no order — reconcile or refund"), {
               razorpayOrderId, razorpayPaymentId,
             });
@@ -108,20 +97,17 @@ export async function POST(req: Request) {
         }
         break;
       }
-      case "payment.refunded": {
+      // Razorpay has no "payment.refunded" event; refunds arrive as refund.* and carry
+      // the parent payment. "processed" (not "created") = the money actually went back.
+      case "refund.processed": {
         const payment = event.payload?.payment?.entity;
-        const razorpayPaymentId = payment?.id;
+        const razorpayPaymentId = payment?.id ?? event.payload?.refund?.entity?.payment_id;
         // Only mark fully refunded — a partial refund must not drop the order
         // out of fulfillment (same rule as the Stripe refund handler).
         const fullyRefunded =
           payment?.refund_status === "full" ||
           (payment?.amount > 0 && (payment?.amount_refunded ?? 0) >= payment.amount); // no amount → not proof of a full refund
-        if (razorpayPaymentId && fullyRefunded) {
-          await Order.findOneAndUpdate(
-            { razorpayPaymentId, paymentStatus: { $ne: "refunded" } },
-            { paymentStatus: "refunded", status: "refunded" }
-          );
-        }
+        if (razorpayPaymentId && fullyRefunded) await recordRefund({ razorpayPaymentId });
         break;
       }
     }

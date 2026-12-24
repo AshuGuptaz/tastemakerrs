@@ -9,7 +9,7 @@ import { verifyCheckout, contactMatches, CHECKOUT_COOKIE } from "@/lib/checkout-
 import { verifyCustomer, CUSTOMER_COOKIE } from "@/lib/customer-auth";
 import { canStartPayment } from "@/lib/order-payable";
 import { logError } from "@/lib/logger";
-import { sendOrderConfirmation } from "@/lib/order-confirmation";
+import { recordPayment } from "@/lib/order-payment";
 import { orderCouponStillValid } from "@/lib/coupons";
 import { decideRazorpayOrder, type RpOrderLite } from "@/lib/razorpay-order";
 
@@ -92,12 +92,7 @@ export async function POST(req: Request) {
         const pays = await rp.orders.fetchPayments(existing.id);
         const captured = pays.items?.find((p) => p.status === "captured");
         if (captured) {
-          const updated = await Order.findOneAndUpdate(
-            { _id: orderId, paymentStatus: { $in: ["unpaid", "failed"] } },
-            { paymentStatus: "paid", status: "paid", razorpayPaymentId: captured.id },
-            { new: true }
-          );
-          if (updated) await sendOrderConfirmation(orderId);
+          await recordPayment({ _id: orderId }, { razorpayPaymentId: captured.id });
           return NextResponse.json({ error: "Your payment was already received — your order is confirmed.", paid: true }, { status: 409 });
         }
       } catch (e) {
