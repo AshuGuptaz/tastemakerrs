@@ -32,29 +32,21 @@ export function isSlotId(id: unknown): id is SlotId {
 // 400s at submit with no warning in the UI.
 export const MAX_LEAD_DAYS = 120;
 
-/** Local YYYY-MM-DD `offset` days from today (used for the picker's min date). */
-export function isoDateOffset(offset = 0): string {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/**
+ * YYYY-MM-DD `offset` days from today IN INDIA. Deliveries happen in Lucknow, so
+ * "today" can't depend on where the customer's phone or our server (UTC) is.
+ */
+export function isoDateOffset(offset = 0, now: Date = new Date()): string {
+  return addDays(istNow(now).date, offset);
 }
 
-/**
- * Server-side date sanity check. Deliberately forgiving on the near boundary
- * (accepts yesterday) so a UTC-vs-IST server/client timezone gap can never
- * reject a legitimately "today" selection on the payment path.
- */
-export function isValidDeliveryDate(dateStr: string): boolean {
+const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** A real calendar date (no 31 Feb) from today to MAX_LEAD_DAYS ahead, in India time. */
+export function isValidDeliveryDate(dateStr: string, now: Date = new Date()): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
-  const picked = new Date(dateStr + "T00:00:00");
-  if (Number.isNaN(picked.getTime())) return false;
-  const now = new Date();
-  const floor = new Date(now);
-  floor.setDate(floor.getDate() - 1); // 1-day TZ slack
-  const ceil = new Date(now);
-  ceil.setDate(ceil.getDate() + MAX_LEAD_DAYS);
-  return picked >= new Date(floor.toDateString()) && picked <= ceil;
+  if (Number.isNaN(Date.parse(`${dateStr}T00:00:00Z`)) || addDays(dateStr, 0) !== dateStr) return false;
+  return dateStr >= isoDateOffset(0, now) && dateStr <= isoDateOffset(MAX_LEAD_DAYS, now);
 }
 
 /* ── Same-day rules ───────────────────────────────────────────────────────

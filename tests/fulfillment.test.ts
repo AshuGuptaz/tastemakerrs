@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isSlotBookable, bookableSlots, DELIVERY_SLOTS, SLOT_START_HOUR } from "../lib/fulfillment";
+import { isValidDeliveryDate, isoDateOffset, MAX_LEAD_DAYS, isSlotBookable, bookableSlots, DELIVERY_SLOTS, SLOT_START_HOUR } from "../lib/fulfillment";
 import { istNow } from "../lib/delivery-area";
 
 // IST = UTC+5:30. Helper: build a Date from an IST wall-clock time.
@@ -52,4 +52,20 @@ test("server grace: a slot that just became unbookable still passes within grace
   assert.equal(isSlotBookable(D, "afternoon", now, 15), true);
   // grace only softens the lead time slightly — it never reopens a slot that has already started
   assert.equal(isSlotBookable(D, "afternoon", ist(D, "12:10"), 15), false);
+});
+
+test("delivery dates are judged in India time, to the day", () => {
+  const night = ist(D, "01:00"); // still the 9th in UTC, where the server runs
+  assert.equal(isoDateOffset(0, night), D);
+  assert.equal(isoDateOffset(1, night), TOMORROW);
+  assert.ok(isValidDeliveryDate(D, night));
+  assert.ok(!isValidDeliveryDate("2026-08-09", night));
+  assert.ok(isValidDeliveryDate(isoDateOffset(MAX_LEAD_DAYS, night), night)); // the last day the picker offers
+  assert.ok(!isValidDeliveryDate(isoDateOffset(MAX_LEAD_DAYS + 1, night), night));
+});
+
+test("dates that don't exist are refused", () => {
+  const now = ist("2027-02-10", "10:00");
+  assert.ok(isValidDeliveryDate("2027-02-28", now));
+  for (const bad of ["2027-02-30", "2027-02-31", "2027-13-01", "2027-00-10", "28-02-2027", ""]) assert.ok(!isValidDeliveryDate(bad, now), bad);
 });
