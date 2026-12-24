@@ -1,7 +1,7 @@
 # The Taste Makerrs — Claude Context
 
 ## Stack
-- Next.js 14 App Router, TypeScript, Tailwind CSS
+- Next.js 15.5 App Router + React 19, TypeScript, Tailwind CSS. `params`, `searchParams`, `cookies()` and `headers()` are async: always `await` them (`use(params)` in client pages)
 - Framer Motion with **LazyMotion `domMax`** (required — `layoutId` and `layout` props need it; do NOT downgrade to `domAnimation`)
 - Always use `m` (not `motion`) for JSX elements; `motion` is only for portals outside the LazyMotion context
 - MongoDB + Mongoose, Razorpay + Stripe, OTP via Resend (email) + Fast2SMS (SMS)
