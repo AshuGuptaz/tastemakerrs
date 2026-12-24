@@ -33,3 +33,16 @@ test("spreads across categories and respects the limit", () => {
   assert.equal(out.length, 3);
   assert.equal(new Set(out.map((p) => p.category)).size, 3);
 });
+
+test("never suggests two items that share a photo", () => {
+  for (const subtotal of [100, 600, 719, 950, 2000]) {
+    const out = suggestAddOns([], subtotal, 6);
+    assert.equal(new Set(out.map((p) => p.image)).size, out.length);
+  }
+});
+
+test("never suggests an item whose photo is already in the cart", () => {
+  for (const item of PRODUCTS) {
+    for (const p of suggestAddOns([item.id], item.price, 3)) assert.notEqual(p.image, item.image);
+  }
+});

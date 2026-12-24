@@ -14,6 +14,7 @@ const ADD_ON_CATEGORIES: ReadonlyArray<Product["category"]> = ["cookies", "muffi
  *   (cheapest crossing first — least extra spend), then the rest by price desc.
  * - Otherwise: bestsellers first, then cheapest.
  * - One per category before repeating, so the strip isn't three muffins.
+ * - Never an item sharing a photo with another pick or with the cart; side by side they look like a mistake.
  */
 export function suggestAddOns(cartProductIds: readonly string[], subtotal: number, limit = 3): Product[] {
   if (subtotal <= 0) return [];
@@ -33,13 +34,15 @@ export function suggestAddOns(cartProductIds: readonly string[], subtotal: numbe
 
   const picked: Product[] = [];
   const seen = new Set<Product["category"]>();
+  const cartPhotos = new Set(PRODUCTS.filter((p) => inCart.has(p.id)).map((p) => p.image));
+  const samePhoto = (p: Product) => cartPhotos.has(p.image) || picked.some((x) => x.image === p.image);
   for (const p of ranked) {
     if (picked.length >= limit) break;
-    if (!seen.has(p.category)) { seen.add(p.category); picked.push(p); }
+    if (!seen.has(p.category) && !samePhoto(p)) { seen.add(p.category); picked.push(p); }
   }
   for (const p of ranked) {
     if (picked.length >= limit) break;
-    if (!picked.includes(p)) picked.push(p);
+    if (!picked.includes(p) && !samePhoto(p)) picked.push(p);
   }
   return picked;
 }

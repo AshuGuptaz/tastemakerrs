@@ -11,7 +11,7 @@ import { formatINR } from "@/lib/format";
 import { trackAddToCart } from "@/lib/analytics";
 
 /**
- * "Complete your order" strip for the cart. Suggestions are real catalog items
+ * Add-on strip for the cart, led by how far the order is from free delivery. Suggestions are real catalog items
  * (server reprices them), nudged toward free delivery when the cart is close.
  */
 export default function AddOns() {
@@ -22,24 +22,20 @@ export default function AddOns() {
   const gap = FREE_DELIVERY_ABOVE - subtotal;
 
   return (
-    <section aria-labelledby="addons-h" className="mt-2">
-      <h2 id="addons-h" className="t-h3">Complete your order</h2>
-      <p className="mt-1 text-sm text-ink-mut">
-        {gap > 0 ? <>Add <b>{formatINR(gap)}</b> more to unlock free delivery.</> : "Goes beautifully with what you picked."}
-      </p>
-      <ul className="mt-4 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+    <section aria-labelledby="addons-h">
+      <h2 id="addons-h" className="font-display text-2xl font-semibold text-cocoa md:text-3xl">
+        {gap > 0 ? `${formatINR(gap)} away from free delivery` : "Something small to go with it?"}
+      </h2>
+      {gap > 0 && (
+        <div aria-hidden className="mt-4 h-1.5 overflow-hidden rounded-full bg-cocoa/10">
+          <div className="h-full rounded-full bg-cocoa transition-[width] duration-500" style={{ width: `${(subtotal / FREE_DELIVERY_ABOVE) * 100}%` }} />
+        </div>
+      )}
+      <ul className="mt-6 grid grid-cols-3 gap-3 sm:gap-5">
         {picks.map((p) => (
-          <li key={p.id} className="card flex items-center gap-3 p-2.5 sm:flex-col sm:items-stretch sm:gap-0 sm:p-3">
-            <div className="relative grid h-16 w-16 shrink-0 place-items-center sm:aspect-[4/3] sm:h-auto sm:w-full overflow-hidden rounded-xl bg-surface text-3xl">
-              {p.image.startsWith("/") || p.image.startsWith("http") ? (
-                <Image src={p.image} alt="" fill sizes="(min-width:640px) 160px, 50vw" className="object-cover" />
-              ) : (
-                p.image
-              )}
-            </div>
-            <p className="line-clamp-2 min-w-0 flex-1 text-sm sm:mt-2 sm:flex-none font-semibold text-ink">{p.name}</p>
-            <div className="flex shrink-0 items-center justify-between gap-3 sm:mt-auto sm:pt-2">
-              <span className="font-display text-flame-700">{formatINR(p.price)}</span>
+          <li key={p.id}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
+              <Image src={p.image} alt="" fill sizes="(min-width:1024px) 260px, 33vw" className="object-cover" />
               <button
                 type="button"
                 aria-label={`Add ${p.name} to cart`}
@@ -51,11 +47,13 @@ export default function AddOns() {
                     { duration: 2400, position: "top-right" }
                   );
                 }}
-                className="grid h-11 w-11 place-items-center rounded-pill bg-flame text-white transition hover:bg-flame-700 focus-ring"
+                className="focus-ring absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-pill bg-flame text-cream transition-transform hover:scale-110"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-5 w-5" />
               </button>
             </div>
+            <p className="mt-2.5 text-pretty text-sm font-semibold leading-snug text-ink sm:text-base">{p.name}</p>
+            <p className="font-display font-semibold text-cocoa">{formatINR(p.price)}</p>
           </li>
         ))}
       </ul>
