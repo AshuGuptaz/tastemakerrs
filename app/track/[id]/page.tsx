@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { m } from "framer-motion";
-import { Check, PackageX, MapPin, CalendarClock, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import PhotoPage from "@/components/ui/PhotoPage";
+import { orderPhoto } from "@/lib/order-photo";
 import { whatsappLink } from "@/lib/site";
 import { STATUS_META, TRACK_STEPS, trackIndex, isCancelledLike } from "@/lib/order-status";
 import type { OrderStatus } from "@/models/Order";
@@ -42,12 +43,16 @@ export default function TrackPage({ params }: { params: { id: string } }) {
 
   if (state === "notfound" || !data) {
     return (
-      <div className="container-x py-20 text-center">
-        <PackageX className="mx-auto h-10 w-10 text-ink-mut/50" />
-        <h1 className="mt-4 font-display text-2xl font-semibold text-ink">We couldn&apos;t find that order</h1>
-        <p className="mt-2 text-ink-mut">The link may be old or incomplete. Check your confirmation email, or reach us on WhatsApp.</p>
-        <Link href="/" className="btn-accent mt-6">Back home</Link>
-      </div>
+      <section className="container-x min-h-[60vh] py-14 md:py-20">
+        <h1 className="t-h2">We couldn&apos;t find that order.</h1>
+        <p className="t-lead mt-4 max-w-md">The link may be old or incomplete. Check your confirmation email, or ask us on WhatsApp.</p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <a href={whatsappLink("Hi, I can't open my order tracking link.")} target="_blank" rel="noopener noreferrer" className="btn-accent">
+            <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
+          </a>
+          <Link href="/" className="focus-ring rounded font-semibold text-cocoa underline decoration-butter decoration-2 underline-offset-4">Back home</Link>
+        </div>
+      </section>
     );
   }
 
@@ -55,56 +60,34 @@ export default function TrackPage({ params }: { params: { id: string } }) {
   const cancelled = isCancelledLike(data.status);
   const currentIdx = trackIndex(data.status);
   const atFor = (s: OrderStatus) => data.history.find((h) => h.status === s)?.at;
+  const photo = orderPhoto(data.items);
+  const ref = `#${data.id.slice(-8).toUpperCase()}`;
 
   return (
-    <div className="container-x max-w-2xl py-12 md:py-16">
-      <p className="t-eyebrow text-flame">Order tracking</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold tracking-tighter2 text-ink md:text-4xl">
-        #{data.id.slice(-8).toUpperCase()}
-      </h1>
-      <p className="mt-1 text-ink-mut">Hi {data.firstName} — here&apos;s where your order is right now.</p>
+    <PhotoPage src={photo.src} alt={photo.alt}>
+      <p className="text-ink-mut">Hi {data.firstName}, your order {ref} is</p>
+      <h1 className="mt-2 font-display text-[clamp(2.6rem,5vw,4.5rem)] font-semibold leading-none text-cocoa">{meta.label}</h1>
+      <p className="t-lead mt-4">{meta.blurb}</p>
 
-      {/* Current status hero */}
-      <div className={`mt-6 rounded-[1.5rem] border p-6 ${cancelled ? "border-red-200 bg-red-50/50" : "border-flame/20 bg-flame/5"}`}>
-        <div className="flex items-center gap-4">
-          <div className="text-4xl">{meta.emoji}</div>
-          <div>
-            <div className={`font-display text-2xl font-semibold ${cancelled ? "text-red-600" : "text-flame-700"}`}>{meta.label}</div>
-            <p className="text-sm text-ink-soft">{meta.blurb}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Timeline stepper (hidden for cancelled/refunded) */}
       {!cancelled && (
-        <ol className="mt-8 space-y-0">
+        <ol className="mt-9">
           {TRACK_STEPS.map((step, i) => {
             const done = currentIdx >= 0 && i <= currentIdx;
             const isCurrent = i === currentIdx;
-            const sMeta = STATUS_META[step];
             const at = atFor(step);
             const last = i === TRACK_STEPS.length - 1;
             return (
-              <li key={step} className="flex gap-4">
+              <li key={step} aria-current={isCurrent ? "step" : undefined} className="flex gap-4">
                 <div className="flex flex-col items-center">
-                  <m.span
-                    initial={false}
-                    animate={{ scale: isCurrent ? 1.1 : 1 }}
-                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 ${
-                      done ? "border-flame bg-flame text-white" : "border-line bg-white text-ink-mut"
-                    }`}
-                  >
-                    {done ? <Check className="h-4 w-4 stroke-[3]" /> : <span className="h-2 w-2 rounded-full bg-current" />}
-                  </m.span>
-                  {!last && <span className={`w-0.5 flex-1 ${i < currentIdx ? "bg-flame" : "bg-line"}`} style={{ minHeight: 44 }} />}
+                  <span className={`mt-1.5 h-4 w-4 shrink-0 rounded-full border-2 border-cocoa ${done ? "bg-cocoa" : "opacity-35"} ${isCurrent ? "ring-4 ring-butter/60" : ""}`} />
+                  {!last && <span className={`mt-1.5 w-0.5 flex-1 rounded-full ${i < currentIdx ? "bg-cocoa" : "bg-cocoa/15"}`} />}
                 </div>
-                <div className={`pb-8 ${done ? "" : "opacity-55"}`}>
-                  <div className={`font-semibold ${isCurrent ? "text-flame-700" : "text-ink"}`}>{sMeta.label}</div>
-                  <p className="text-sm text-ink-mut">{sMeta.blurb}</p>
-                  {at && (
-                    <p className="mt-0.5 text-xs text-ink-mut/80">
+                <div className={`flex flex-1 flex-wrap items-baseline justify-between gap-x-4 ${last ? "" : "pb-6"}`}>
+                  <span className={`font-display text-xl font-semibold ${done ? "text-cocoa" : "text-cocoa/65"}`}>{STATUS_META[step].label}</span>
+                  {done && at && (
+                    <span className="text-sm text-ink-mut">
                       {new Date(at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
-                    </p>
+                    </span>
                   )}
                 </div>
               </li>
@@ -113,49 +96,28 @@ export default function TrackPage({ params }: { params: { id: string } }) {
         </ol>
       )}
 
-      {/* Order details */}
-      <div className="mt-6 space-y-4 rounded-2xl border border-line bg-white p-5">
-        {data.schedule && (
-          <div className="flex items-start gap-3">
-            <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-flame" />
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-ink-mut">Scheduled delivery</div>
-              <div className="text-sm text-ink">{data.schedule}</div>
-            </div>
-          </div>
-        )}
-        <div className="flex items-start gap-3">
-          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-flame" />
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-ink-mut">Delivering to</div>
-            <div className="text-sm text-ink">
-              {data.isGift && data.recipientName ? `${data.recipientName} (gift) · ` : ""}{data.city}
-            </div>
-          </div>
-        </div>
-        <div className="border-t border-line pt-3">
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-ink-mut">Items</div>
-          <ul className="text-sm text-ink-soft">
-            {data.items.map((it, i) => (
-              <li key={i}>{it.name}{it.qty > 1 ? ` × ${it.qty}` : ""}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <dl className="mt-9 border-t border-cocoa/15">
+        {data.schedule && <Row label="Arriving">{data.schedule}</Row>}
+        <Row label="Going to">{data.isGift && data.recipientName ? `${data.recipientName} (gift), ` : ""}{data.city}</Row>
+        <Row label="Order">
+          {data.items.map((it, i) => (
+            <span key={i} className="block">{it.name}{it.qty > 1 ? ` × ${it.qty}` : ""}</span>
+          ))}
+        </Row>
+      </dl>
 
-      <p className="mt-6 text-center text-sm text-ink-mut">
-        Questions about your order?
-      </p>
-      <div className="mt-3 flex justify-center">
-        <a
-          href={whatsappLink(`Hi, I have a question about my order #${data.id.slice(-8).toUpperCase()}`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-line"
-        >
-          <MessageCircle className="h-4 w-4 text-flame" /> Message us on WhatsApp
-        </a>
-      </div>
+      <a href={whatsappLink(`Hi, I have a question about my order ${ref}`)} target="_blank" rel="noopener noreferrer" className="btn-accent mt-8">
+        <MessageCircle className="h-4 w-4" /> Ask about this order
+      </a>
+    </PhotoPage>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-6 border-b border-cocoa/15 py-3.5">
+      <dt className="shrink-0 text-ink-mut">{label}</dt>
+      <dd className="text-right font-semibold text-ink">{children}</dd>
     </div>
   );
 }

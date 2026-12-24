@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { m, useReducedMotion } from "framer-motion";
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import PhotoPage from "@/components/ui/PhotoPage";
+import { orderPhoto } from "@/lib/order-photo";
 import { whatsappLink } from "@/lib/site";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
-import Underlined from "@/components/Underlined";
 import { trackPurchaseOnce } from "@/lib/analytics";
 
 function OrderSuccessInner() {
@@ -15,9 +14,9 @@ function OrderSuccessInner() {
   const id = sp.get("id");
   const { clear } = useCart();
   const cleared = useRef(false);
-  const reduce = useReducedMotion();
   // null = checking, true = really paid, false = not found / not actually paid.
   const [verified, setVerified] = useState<boolean | null>(null);
+  const [order, setOrder] = useState<{ items?: { name: string }[]; schedule?: string | null } | null>(null);
 
   // This page used to trust the URL alone — a stale bookmark, a shared link,
   // or even just a back-button visit to a cancelled checkout could show a
@@ -37,9 +36,15 @@ function OrderSuccessInner() {
     const MAX_ATTEMPTS = 5;
     const check = () => {
       fetch(`/api/track/${id}`, { cache: "no-store" })
-        .then((r) => {
+        .then(async (r) => {
+          if (r.ok) {
+            const data = await r.json().catch(() => null); // photo and date only; a bad body is still a paid order
+            if (cancelled) return;
+            setOrder(data);
+            setVerified(true);
+            return;
+          }
           if (cancelled) return;
-          if (r.ok) { setVerified(true); return; }
           attempt++;
           if (attempt < MAX_ATTEMPTS) setTimeout(check, 1500);
           else setVerified(false);
@@ -94,34 +99,33 @@ function OrderSuccessInner() {
     );
   }
 
+  const photo = orderPhoto(order?.items);
+  const ref = `#${id.slice(-8).toUpperCase()}`;
+
   return (
-    <section className="bg-transparent py-12 md:py-20 min-h-[70vh]">
-      <div className="container-x text-center">
-        <m.div initial={{ scale: reduce ? 1 : 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 260, damping: 22, mass: 0.9 }} className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-flame text-white">
-          <CheckCircle2 className="h-14 w-14" />
-        </m.div>
-        <h1 className="t-display mt-6">Order <Underlined>confirmed</Underlined></h1>
-        <p className="mt-4 max-w-xl mx-auto text-ink-soft">
-          Thank you for ordering from The Taste Makerrs. Our kitchen has started baking. We&apos;ll send you delivery updates on WhatsApp &amp; email.
-        </p>
-        <p className="mt-4 inline-flex items-center gap-2 rounded-pill border border-line bg-surface px-4 py-2 text-sm">Order ref <b className="tracking-wide text-ink">#{id.slice(-8).toUpperCase()}</b></p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href={`/track/${id}`} className="btn-accent">Track your order</Link>
-          <Link href="/menu" className="btn-line">Order more</Link>
-          <Link href="/" className="btn-line">Back to home</Link>
-        </div>
-        <p className="mt-6">
-          <a
-            href={whatsappLink(`Hi, I just placed order #${id.slice(-8).toUpperCase()}. Track: ${typeof window !== "undefined" ? window.location.origin : ""}/track/${id}`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-flame hover:text-flame-700"
-          >
-            <MessageCircle className="h-4 w-4" /> Message us about this order on WhatsApp
-          </a>
-        </p>
+    <PhotoPage src={photo.src} alt={photo.alt}>
+      <h1 className="font-display text-[clamp(2.9rem,6vw,5.25rem)] font-semibold leading-none text-cocoa">
+        Order <span className="text-gradient">confirmed.</span>
+      </h1>
+      <p className="t-lead mt-5">Thank you. We&apos;ll message you when it leaves our kitchen.</p>
+      <dl className="mt-8 border-t border-cocoa/15">
+        {order?.schedule && (
+          <div className="flex justify-between gap-6 border-b border-cocoa/15 py-3.5"><dt className="text-ink-mut">Arriving</dt><dd className="text-right font-semibold text-ink">{order.schedule}</dd></div>
+        )}
+        <div className="flex justify-between gap-6 border-b border-cocoa/15 py-3.5"><dt className="text-ink-mut">Order number</dt><dd className="font-semibold text-ink">{ref}</dd></div>
+      </dl>
+      <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+        <Link href={`/track/${id}`} className="btn-accent !px-8 !py-4 text-base">Track your order</Link>
+        <a
+          href={whatsappLink(`Hi, I just placed order ${ref}. Track: ${typeof window !== "undefined" ? window.location.origin : ""}/track/${id}`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="focus-ring rounded font-semibold text-cocoa underline decoration-butter decoration-2 underline-offset-4"
+        >
+          Message us on WhatsApp
+        </a>
       </div>
-    </section>
+    </PhotoPage>
   );
 }
 

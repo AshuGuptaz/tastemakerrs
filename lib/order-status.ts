@@ -10,9 +10,9 @@ export const STATUS_META: Record<
   { label: string; blurb: string; emoji: string }
 > = {
   pending: { label: "Awaiting payment", blurb: "We're waiting for your payment to confirm.", emoji: "⏳" },
-  paid: { label: "Order confirmed", blurb: "Payment received — we're preheating the oven!", emoji: "✅" },
+  paid: { label: "Order confirmed", blurb: "Payment received. We're preheating the oven!", emoji: "✅" },
   in_kitchen: { label: "In the kitchen", blurb: "Your cake is being freshly baked and hand-finished.", emoji: "👩‍🍳" },
-  out_for_delivery: { label: "Out for delivery", blurb: "On its way to you — keep your phone handy!", emoji: "🛵" },
+  out_for_delivery: { label: "Out for delivery", blurb: "On its way to you. Keep your phone handy!", emoji: "🛵" },
   delivered: { label: "Delivered", blurb: "Enjoy every bite. Thank you for ordering with us!", emoji: "🎂" },
   cancelled: { label: "Cancelled", blurb: "This order was cancelled.", emoji: "✖️" },
   refunded: { label: "Refunded", blurb: "This order was refunded.", emoji: "↩️" },
