@@ -344,6 +344,35 @@ export function orderStatusSmsTemplate(o: { id: string; emoji: string; label: st
   return `${o.emoji} ${BRAND} order #${o.id.slice(-8).toUpperCase()}: ${o.label}. Track it: ${o.trackUrl}`;
 }
 
+/** Staff-facing: a paid order to make. */
+export function newOrderStaffEmailTemplate(o: {
+  id: string;
+  schedule: string;
+  items: { name: string; qty: number; details: string }[];
+  address: { name?: string; phone?: string; street?: string; city?: string; state?: string; pincode?: string; notes?: string };
+  gift?: { recipientName?: string; recipientPhone?: string; message?: string; hidePrices?: boolean };
+  total: number;
+}) {
+  const a = o.address;
+  const row = (k: string, v?: string) =>
+    v ? `<tr><td style="padding:6px 16px 6px 0;color:#7A5A4C;vertical-align:top;white-space:nowrap;">${k}</td><td style="padding:6px 0;font-weight:600;">${escapeHtml(v)}</td></tr>` : "";
+  return shell(`
+    <h1 style="margin:0 0 4px;font-size:22px;">New paid order #${o.id.slice(-8).toUpperCase()}</h1>
+    <p style="margin:0 0 18px;font-size:16px;"><b>${escapeHtml(o.schedule || "No delivery time chosen: call the customer")}</b></p>
+    ${o.items.map((i) => `<p style="margin:0 0 10px;font-size:15px;"><b>${i.qty} × ${escapeHtml(i.name)}</b>${i.details ? `<br>${escapeHtml(i.details)}` : ""}</p>`).join("")}
+    <table style="width:100%;border-collapse:collapse;font-size:15px;border-top:1px solid #EBDCC3;margin-top:8px;">
+      ${row("Deliver to", [a.name, a.street, a.city, a.state, a.pincode].filter(Boolean).join(", "))}
+      ${row("Phone", a.phone)}
+      ${row("Notes", a.notes)}
+      ${row("Gift for", o.gift && [o.gift.recipientName, o.gift.recipientPhone].filter(Boolean).join(", "))}
+      ${row("Gift message", o.gift?.message)}
+      ${row("Packing slip", o.gift?.hidePrices ? "Hide prices" : "")}
+      ${row("Paid", formatINR(o.total))}
+    </table>
+    <p style="margin:18px 0 0;"><a href="${SITE_URL}/admin/orders" style="color:${ACCENT};font-weight:700;">Open orders</a></p>
+  `);
+}
+
 /** Staff-facing (not customer-facing) — a custom-cake quote request just came in. */
 export function customOrderAdminEmailTemplate(order: {
   name: string;

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/mongodb";
 import { Order } from "@/models/Order";
-import { slotLabel, formatDeliveryDate } from "@/lib/fulfillment";
+import { scheduleText } from "@/lib/order-details";
 import { logError } from "@/lib/logger";
 
 export const runtime = "nodejs";
@@ -31,9 +31,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     }
 
     const firstName = (o.address?.name || "").trim().split(/\s+/)[0] || "there";
-    const schedule = o.fulfillment?.date
-      ? `${formatDeliveryDate(o.fulfillment.date)}${o.fulfillment.slot ? ` · ${slotLabel(o.fulfillment.slot)}` : ""}`
-      : null;
+    const schedule = scheduleText(o.fulfillment) || null;
 
     return NextResponse.json({
       id: o._id.toString(),

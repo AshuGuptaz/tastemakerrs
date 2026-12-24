@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/mongodb";
-import { Order } from "@/models/Order";
+import { Order, type IOrder } from "@/models/Order";
 import { logError } from "@/lib/logger";
 import {
   emailConfigured,
@@ -8,8 +8,9 @@ import {
   sendSMS,
   orderEmailTemplate,
   orderSmsTemplate,
+  newOrderStaffEmailTemplate,
 } from "@/lib/notify";
-import { slotLabel, formatDeliveryDate } from "@/lib/fulfillment";
+import { customSummary, scheduleText } from "@/lib/order-details";
 
 /**
  * Send the order confirmation email + SMS. Idempotent (guarded atomically by
@@ -32,10 +33,7 @@ export async function sendOrderConfirmation(orderId: string) {
     claimed = true;
 
     const a = order.address || {};
-    const f = order.fulfillment;
-    const schedule = f?.date
-      ? `${formatDeliveryDate(f.date)}${f.slot ? ` · ${slotLabel(f.slot)}` : ""}`
-      : undefined;
+    const schedule = scheduleText(order.fulfillment) || undefined;
     const payload = {
       id: order._id.toString(),
       name: a.name || "there",
@@ -76,5 +74,28 @@ export async function sendOrderConfirmation(orderId: string) {
       await Order.updateOne({ _id: orderId }, { $unset: { confirmationSentAt: "" } }).catch(() => {});
     }
     logError("order-confirmation", e, { orderId });
+  }
+}
+
+/** Email the shop that a paid order came in, with everything needed to make and deliver it. Best-effort. */
+export async function notifyStaffOfOrder(order: Omit<IOrder, "_id"> & { _id: { toString(): string } }) {
+  if (!emailConfigured()) return;
+  try {
+    const id = order._id.toString();
+    const schedule = scheduleText(order.fulfillment);
+    await sendEmail({
+      to: process.env.CONTACT_TO || "tastemakerrs@gmail.com",
+      subject: `New order #${id.slice(-8).toUpperCase()}${schedule ? ` for ${schedule}` : ""}`,
+      html: newOrderStaffEmailTemplate({
+        id,
+        schedule,
+        items: (order.items || []).map((i) => ({ name: i.name ?? "Item", qty: i.qty ?? 1, details: customSummary(i) })),
+        address: order.address || {},
+        gift: order.gift?.isGift ? order.gift : undefined,
+        total: order.total,
+      }),
+    });
+  } catch (e) {
+    logError("order-confirmation:staff", e, { orderId: order._id.toString() });
   }
 }

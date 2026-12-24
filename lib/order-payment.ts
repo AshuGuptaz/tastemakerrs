@@ -1,6 +1,6 @@
 import type { FilterQuery } from "mongoose";
 import { Order, type IOrder } from "@/models/Order";
-import { sendOrderConfirmation } from "@/lib/order-confirmation";
+import { sendOrderConfirmation, notifyStaffOfOrder } from "@/lib/order-confirmation";
 import { notifyStatus } from "@/lib/order-status-update";
 import { logError } from "@/lib/logger";
 
@@ -28,7 +28,7 @@ export async function recordPayment(match: FilterQuery<IOrder>, ref: PaymentRef)
     { new: true }
   );
   if (paid) {
-    await sendOrderConfirmation(paid._id.toString());
+    await Promise.all([sendOrderConfirmation(paid._id.toString()), notifyStaffOfOrder(paid)]);
     return "paid";
   }
 
