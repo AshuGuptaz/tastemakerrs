@@ -20,7 +20,7 @@ const { props: phone } = getImageProps({ src: "/hero-choc-phone-poster.jpg", alt
 /**
  * The cake turns to show its inside, rests, and turns back. The poster is the film's first
  * frame and paints first; the film loads after the page does, in a smaller cut for phones
- * and tablets, and never with data saver, a slow connection or reduced motion.
+ * and tablets, and never with data saver, a 2g connection or reduced motion.
  */
 export default function Hero() {
   const reduce = useReducedMotion();
@@ -31,7 +31,8 @@ export default function Hero() {
   useEffect(() => {
     if (reduce) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (conn?.saveData || /(^|-)(2g|3g)$/.test(conn?.effectiveType ?? "")) return;
+    // Not "3g": Chrome reports that on ordinary broadband while a page is still loading.
+    if (conn?.saveData || /2g$/.test(conn?.effectiveType ?? "")) return;
     const start = () => setFilm(window.matchMedia(WIDE).matches ? "/hero-choc.mp4" : "/hero-choc-phone.mp4");
     if (document.readyState === "complete") {
       const t = setTimeout(start, 300);
