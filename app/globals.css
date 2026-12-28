@@ -316,10 +316,15 @@ body { background: transparent; }
 }
 .reveal-word { animation: reveal-word 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; will-change: transform, filter, opacity; }
 .reveal-rise { animation: reveal-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Hero film melts into the wall behind it: downwards on phones, left and top on wide screens */
+.hero-film { mask-image: linear-gradient(to top, transparent, #000 14%), linear-gradient(to bottom, transparent, #000 9%); mask-composite: intersect; }
+@media (min-width: 1024px) {
+  .hero-film { mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to bottom, transparent, #000 8%); }
+}
 .hero-fade { animation: hero-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .hero-word, .hero-fade { animation: none; }
-  .hero-shimmer { animation: none; background-image: none; color: #F4CF7A; -webkit-text-fill-color: #F4CF7A; }
+  .hero-shimmer { animation: none; background-image: none; color: var(--shimmer-rest, #F4CF7A); -webkit-text-fill-color: var(--shimmer-rest, #F4CF7A); }
 }
 
 /* Cake photo growing from a card into the product page (lib/photo-transition.ts) */
