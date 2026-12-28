@@ -1,7 +1,6 @@
 import Hero from "@/components/home/Hero";
 import TrustStrip from "@/components/home/TrustStrip";
-import SignatureGallery from "@/components/home/SignatureGallery";
-import Occasions from "@/components/home/Occasions";
+import Celebrations from "@/components/home/Celebrations";
 import Showcase from "@/components/home/Showcase";
 import Packages from "@/components/home/Packages";
 import Testimonials from "@/components/home/Testimonials";
@@ -22,14 +21,9 @@ export default function HomePage() {
       <Hero />
 
       <TrustStrip />
+      <Showcase />
+      <Celebrations />
       <RecentlyViewed />
-      <SignatureGallery />
-
-      <Occasions />
-      <div className="band-warm">
-        <Showcase />
-      </div>
-
       <Packages />
 
       <div className="band-warm">

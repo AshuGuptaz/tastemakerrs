@@ -18,7 +18,7 @@ import { growPhoto } from "@/lib/photo-transition";
 import toast from "react-hot-toast";
 
 /** Photo first, no box: the cake, its name and its price. The ref lets AnimatePresence popLayout measure it. */
-const ProductCard = forwardRef<HTMLDivElement, { product: Product; index?: number }>(function ProductCard({ product, index = 0 }, ref) {
+const ProductCard = forwardRef<HTMLDivElement, { product: Product; index?: number; showBadge?: boolean }>(function ProductCard({ product, index = 0, showBadge = true }, ref) {
   const router = useRouter();
   const { add } = useCart();
   const { flyToCart } = useCartUI();
@@ -116,7 +116,7 @@ const ProductCard = forwardRef<HTMLDivElement, { product: Product; index?: numbe
             Eggless
           </span>
         )}
-        {product.bestseller && <span className="font-semibold text-cocoa">Bestseller</span>}
+        {showBadge && product.bestseller && <span className="font-semibold text-cocoa">Bestseller</span>}
       </p>
     </m.div>
   );
