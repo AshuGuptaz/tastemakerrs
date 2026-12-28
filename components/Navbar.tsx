@@ -87,7 +87,7 @@ export default function Navbar() {
             transformOrigin: "center top",
             willChange:      "transform",
           }}
-          className="mx-auto flex max-w-3xl items-center lg:max-w-[52rem] justify-between gap-3 rounded-pill border border-line px-3.5 py-3 backdrop-blur-md"
+          className="mx-auto flex max-w-3xl items-center lg:max-w-[58rem] justify-between gap-3 rounded-pill border border-line px-3.5 py-3 backdrop-blur-md"
         >
 
           {/* ── Logo + desktop nav, grouped so they sit close together ── */}
@@ -212,6 +212,8 @@ export default function Navbar() {
               )}
             </button>
 
+
+            <Link href="/menu" className="btn-accent ml-1.5 hidden !px-5 !py-2.5 lg:inline-flex">Order now</Link>
 
             {/* Mobile hamburger */}
             <button
