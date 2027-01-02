@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MAX_LEAD_DAYS } from "@/lib/fulfillment";
+import { isoDateOffset, MAX_LEAD_DAYS } from "@/lib/fulfillment";
 
 interface DatePickerProps {
   value: string;
@@ -17,18 +17,20 @@ const MONTHS = [
 ];
 
 export default function DatePicker({ value, onChange, min }: DatePickerProps) {
-  const today = new Date();
+  // "Today" is the day in Lucknow, the same one checkout and /api/orders use.
+  const today = new Date(isoDateOffset(0) + "T00:00:00");
   const minDate = min ? new Date(min + "T00:00:00") : today;
   const maxDate = new Date(today);
   maxDate.setDate(maxDate.getDate() + MAX_LEAD_DAYS);
 
-  const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(today.getMonth());
+  const selected = value ? new Date(value + "T00:00:00") : null;
+
+  // Open on the chosen day's month, or the first month that has a free day.
+  const [viewYear, setViewYear] = useState((selected ?? minDate).getFullYear());
+  const [viewMonth, setViewMonth] = useState((selected ?? minDate).getMonth());
 
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-  const selected = value ? new Date(value + "T00:00:00") : null;
 
   const toStr = (y: number, m: number, d: number) =>
     `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -136,10 +138,10 @@ export default function DatePicker({ value, onChange, min }: DatePickerProps) {
                 mx-auto flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition
                 ${selected
                   ? "bg-flame text-white shadow-glow"
-                  : todayMark
-                  ? "bg-surface text-ink font-bold"
                   : disabled
                   ? "text-cocoa/20 cursor-not-allowed"
+                  : todayMark
+                  ? "bg-surface text-ink font-bold"
                   : "text-ink hover:bg-surface"
                 }
               `}
