@@ -57,24 +57,23 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const has: WishlistCtx["has"] = (id) => ids.includes(id);
-
-  const toggle: WishlistCtx["toggle"] = (id) => {
-    let saved = false;
-    setIds((prev) => {
-      if (prev.includes(id)) return prev.filter((x) => x !== id);
-      saved = true;
-      return [...prev, id];
-    });
-    return saved;
-  };
-
-  const remove: WishlistCtx["remove"] = (id) => setIds((prev) => prev.filter((x) => x !== id));
-
-  const value = useMemo<WishlistCtx>(
-    () => ({ ids, count: ids.length, hydrated, has, toggle, remove }),
-    [ids, hydrated]
-  );
+  const value = useMemo<WishlistCtx>(() => {
+    const without = (prev: string[], id: string) => prev.filter((x) => x !== id);
+    return {
+      ids,
+      count: ids.length,
+      hydrated,
+      has: (id) => ids.includes(id),
+      toggle: (id) => {
+        // Decided here, not inside the setIds updater: React may run that later, which
+        // made the message say "removed" when the item had just been saved.
+        const saved = !ids.includes(id);
+        setIds((prev) => (saved ? [...without(prev, id), id] : without(prev, id)));
+        return saved;
+      },
+      remove: (id) => setIds((prev) => without(prev, id)),
+    };
+  }, [ids, hydrated]);
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
 }
