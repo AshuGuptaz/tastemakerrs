@@ -334,6 +334,7 @@ body { background: transparent; }
 /* Page header photo: a slow settle from slightly closer in */
 @keyframes header-settle { from { transform: scale(1.06); } to { transform: none; } }
 .header-settle { animation: header-settle 1.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .reveal-word, .reveal-rise, .header-settle { animation: none; } }
 
 /* Footer satin: moves slowly, like the cream silk behind the pages */
 @keyframes satin-drift { from { transform: scale(1.02); } to { transform: scale(1.18) translate(-3%, 2.5%); } }

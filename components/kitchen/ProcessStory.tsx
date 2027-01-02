@@ -19,6 +19,8 @@ const TOTAL = (animationData as { op: number }).op; // 300 frames @ 30fps
 // The first ~1s of the artwork is an empty counter, so scrubbing starts with the
 // bowl already in frame and catches up with real time by the end of chapter one.
 const START = 32;
+// Reduced motion shows one still: the finished cake (the last frame is an empty counter).
+const STILL = 233;
 const frameAt = (v: number) => {
   const f = Math.min(TOTAL - 1, Math.max(0, v * (TOTAL - 1)));
   const end = CHAPTERS[0].to;
@@ -45,7 +47,11 @@ function Segment({ p, index }: { p: MotionValue<number>; index: number }) {
 }
 
 export default function ProcessStory() {
-  const reduce = useReducedMotion();
+  const prefersReduced = useReducedMotion();
+  // The server can't know the setting, so the first render must match its HTML; switch after hydration.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  const reduce = hydrated && prefersReduced;
   const containerRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<{ goToAndStop: (f: number, isFrame: boolean) => void; destroy: () => void } | null>(null);
@@ -65,7 +71,7 @@ export default function ProcessStory() {
         autoplay: false,
         animationData: animationData as object,
       });
-      anim.goToAndStop(reduce ? TOTAL - 1 : frameAt(scrollYProgress.get()), true);
+      anim.goToAndStop(reduce ? STILL : frameAt(scrollYProgress.get()), true);
       animRef.current = anim;
     });
     return () => {
@@ -76,7 +82,7 @@ export default function ProcessStory() {
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const a = animRef.current;
-    if (!a) return;
+    if (!a || reduce) return;
     const f = frameAt(v);
     a.goToAndStop(f, true);
     let i = CHAPTERS.findIndex((c) => f < c.to);
@@ -84,7 +90,7 @@ export default function ProcessStory() {
     setActive(i);
   });
 
-  /* ── reduced motion: static final frame + step list ── */
+  /* ── reduced motion: one still + step list ── */
   if (reduce) {
     return (
       <section className="section bg-cream-50">

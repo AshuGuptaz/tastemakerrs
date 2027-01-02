@@ -1,8 +1,5 @@
-"use client";
-
 import Image from "next/image";
-import type { ReactNode } from "react";
-import { useReducedMotion } from "framer-motion";
+import type { CSSProperties, ReactNode } from "react";
 import TextReveal, { type RevealSegment } from "@/components/ui/TextReveal";
 
 /**
@@ -37,7 +34,6 @@ export default function PageHeader({
   subtitle?: string;
   photo: keyof typeof PHOTOS;
 }) {
-  const reduce = useReducedMotion();
   const { src, pos, wall, zoom, dark } = PHOTOS[photo];
   const words = titleSegments?.reduce((n, s) => n + s.text.trim().split(/\s+/).length, 0) ?? 0;
   const titleCls = `text-balance font-display text-[clamp(2.5rem,6.2vw,6rem)] font-semibold leading-[0.98] ${dark ? "text-cream" : "text-cocoa"}`;
@@ -56,7 +52,7 @@ export default function PageHeader({
           fill
           priority
           sizes="(max-width: 768px) 100vw, 56vw"
-          className={`object-cover ${reduce ? "" : "header-settle"}`}
+          className="header-settle object-cover"
           style={{ objectPosition: pos, scale: zoom }}
         />
       </div>
@@ -71,8 +67,8 @@ export default function PageHeader({
           )}
           {subtitle && (
             <p
-              className={`mt-5 max-w-md text-pretty leading-relaxed md:text-lg ${dark ? "text-cream/90" : "text-ink-soft"} ${reduce ? "" : "reveal-rise"}`}
-              style={reduce ? undefined : ({ "--rise": "12px", animationDelay: `${HEADLINE_START_MS + words * WORD_STAGGER_MS}ms` } as React.CSSProperties)}
+              className={`mt-5 max-w-md text-pretty leading-relaxed md:text-lg ${dark ? "text-cream/90" : "text-ink-soft"} reveal-rise`}
+              style={{ "--rise": "12px", animationDelay: `${HEADLINE_START_MS + words * WORD_STAGGER_MS}ms` } as CSSProperties}
             >
               {subtitle}
             </p>

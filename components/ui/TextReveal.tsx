@@ -5,7 +5,8 @@
  * Awwwards style): each word rises out of an overflow-hidden clip while a blur
  * resolves, staggered across the line. Adapted from the KokonutUI text-reveal
  * pattern to this project's stack — `m` (LazyMotion domMax, not a standalone
- * `motion/react` import), flame-toned accent segments, and reduced-motion safe.
+ * `motion/react` import), flame-toned accent segments, and reduced-motion safe
+ * (globals.css switches `.reveal-word` off; the markup must stay the same as the server's).
  *
  * Renders real word text inside the clip (not a canvas/image), so the headline
  * stays selectable and crawlable — the animation is pure progressive polish.
@@ -67,19 +68,6 @@ export default function TextReveal({
   const words = segments.flatMap((s, si) =>
     s.text.split(" ").filter(Boolean).map((w, wi) => ({ w, className: s.className, key: `${si}-${wi}` }))
   );
-
-  if (reduce && !onView) {
-    return (
-      <Tag className={className}>
-        {segments.map((s, i) => (
-          <span key={i} className={s.className}>
-            {i > 0 ? " " : ""}
-            {s.text}
-          </span>
-        ))}
-      </Tag>
-    );
-  }
 
   return (
     // aria-label carries the full phrase so assistive tech reads it as one line,
