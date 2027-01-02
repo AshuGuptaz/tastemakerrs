@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import CurrentYear from "@/components/ui/CurrentYear";
 import PipedWordmark from "@/components/ui/PipedWordmark";
 import { whatsappLink } from "@/lib/site";
 
@@ -78,7 +79,7 @@ export default function Footer() {
       </div>
 
       <div className="container-x flex flex-col gap-4 pb-8 pt-4 text-sm text-cream/85 md:flex-row md:justify-between md:pb-10">
-        <p>© {new Date().getFullYear()} The Taste Makerrs</p>
+        <p>© <CurrentYear built={new Date().getFullYear()} /> The Taste Makerrs</p>
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
           {POLICIES.map((l) => (
             <li key={l.href}><Link href={l.href} className={draw}>{l.label}</Link></li>
